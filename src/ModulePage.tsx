@@ -94,9 +94,9 @@ export default function ModulePage({moduleId}:{moduleId:string}){
   setDepartments(d.data||[]);setEmployees(e.data||[]);setLoading(false)
  }
  useEffect(()=>{void load()},[moduleId])
- const visible=rows.filter(r=>JSON.stringify({...r,...(r.form_data||{})}).toLowerCase().includes(search.toLowerCase()))
+ const visible=rows.filter(r=>(isPermanentInfo?`${r.main_code||''} ${r.full_name||''}`:JSON.stringify({...r,...(r.form_data||{})})).toLowerCase().includes(search.toLowerCase()))
  function startNew(){setEditing(null);setForm(blank(fields));setError('');setMessage('')}
- function editPermanentInfo(r:Row){setEditing(r.id);setForm({...blank(permanentInfoFields),...r,salary_amount:r.salary_amount??''});setError('');setMessage('')}
+ function editPermanentInfo(r:Row){setEditing(r.id);const values={...blank(permanentInfoFields),...r,salary_amount:r.salary_amount??''};for(const field of permanentInfoFields){if(field.type==='date'&&values[field.key])values[field.key]=String(values[field.key]).slice(0,10).replace(/-/g,'/')}setForm(values);setError('');setMessage('')}
  function editRow(r:Row){setEditing(r.id);setForm({...blank(fields),...(r.form_data||{}),...r.form_data,...r});setError('');setMessage('')}
  async function save(e:FormEvent){
   e.preventDefault();if(!supabase)return
@@ -107,7 +107,7 @@ export default function ModulePage({moduleId}:{moduleId:string}){
   let result:any
   if(isPermanentInfo){
    const standalone:Row={};
-   for(const field of permanentInfoFields){const value=form[field.key];standalone[field.key]=value===''||value===undefined?null:(field.key==='salary_amount'?Number(value):value)}
+   for(const field of permanentInfoFields){const value=form[field.key];standalone[field.key]=value===''||value===undefined?null:field.key==='salary_amount'?Number(value):field.type==='date'?String(value).replace(/\//g,'-'):value}
    standalone.department_name=standalone.department_name||'';
    standalone.full_name=standalone.full_name||'';
    standalone.updated_at=new Date().toISOString();
@@ -155,16 +155,16 @@ export default function ModulePage({moduleId}:{moduleId:string}){
  const display=(r:Row,k:string)=>{const x=r.form_data?.[k]??r[k];if(k==='department_id')return departments.find(d=>d.id===x)?.department_name||'—';if(k==='employee_id')return employees.find(d=>d.id===x)?.full_name||'—';return x??'—'}
  if(isInfo&&isPermanentInfo)return <section className="panel data-module" dir="rtl">
   <ModuleHeader title={title} onRefresh={load}/>
-  <div className="searchbox"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="گەڕان بە کۆدی سەرەکی یان ناوی چواری"/></div>
+  <div className="module-toolbar"><div className="searchbox"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="گەڕان بە کۆدی سەرەکی یان ناوی چواری"/></div><button className="primary compact" onClick={startNew}><Plus size={15}/> تۆماری نوێ</button></div>
   {error&&<p className="error">{error}</p>}{message&&<p className="success">{message}</p>}
-  {Object.keys(form).length>0&&<form className="record-form" onSubmit={save}><div className="form-heading"><h3>دەستکاریکردنی زانیاری فەرمانبەر</h3><button type="button" className="icon-btn" onClick={()=>setForm({})}><X size={18}/></button></div>
+  {Object.keys(form).length>0&&<form className="record-form" onSubmit={save}><div className="form-heading"><h3>{editing?'دەستکاریکردنی زانیاری فەرمانبەر':'تۆماری نوێی زانیاری فەرمانبەری هەمیشەیی'}</h3><button type="button" className="icon-btn" onClick={()=>{setForm({});setEditing(null)}}><X size={18}/></button></div>
    <div className="record-grid">{permanentInfoFields.map(field=><label key={field.key} className={field.key==='notes'?'wide':''}><span>{field.label}{field.key==='salary_amount'?' — دینار':''}</span>
-    {field.type==='textarea'?<textarea value={form[field.key]||''} onChange={e=>setForm((v:Row)=>({...v,[field.key]:e.target.value}))}/>:field.type==='select'?<select value={form[field.key]||''} onChange={e=>setForm((v:Row)=>({...v,[field.key]:e.target.value}))}><option value="">هەڵبژێرە</option>{(field.options||[]).map(o=><option key={o} value={o}>{o}</option>)}</select>:<input type={field.type==='number'?'number':'text'} placeholder={field.key.includes('date')||field.key==='effective_date'?'YYYY/MM/DD':field.key==='certificate_year'?'2025-2026':undefined} value={form[field.key]??''} onChange={e=>setForm((v:Row)=>({...v,[field.key]:e.target.value}))}/>}
+    {field.type==='textarea'?<textarea value={form[field.key]||''} onChange={e=>setForm((v:Row)=>({...v,[field.key]:e.target.value}))}/>:field.type==='select'?<select value={form[field.key]||''} onChange={e=>setForm((v:Row)=>({...v,[field.key]:e.target.value}))}><option value="">هەڵبژێرە</option>{(field.options||[]).map(o=><option key={o} value={o}>{o}</option>)}</select>:<input type={field.type==='number'?'number':'text'} inputMode={field.key==='upn'?'numeric':undefined} maxLength={field.key==='upn'?13:undefined} placeholder={field.key.includes('date')||field.key==='effective_date'?'YYYY/MM/DD':field.key==='certificate_year'?'2025-2026':undefined} value={form[field.key]??''} onChange={e=>setForm((v:Row)=>({...v,[field.key]:field.key==='upn'?e.target.value.replace(/[^0-9]/g,'').slice(0,13):e.target.value}))}/>}
     {['biometric_code','upn'].includes(field.key)&&form[field.key]&&<div className="barcode-preview" aria-label={field.label}><div className="barcode-bars" role="img" aria-label={field.label}>{Array.from({length:Math.max(48,String(form[field.key]).length*6)},(_,i)=><i key={i} style={{width:(String(form[field.key]).charCodeAt(i%String(form[field.key]).length)+i*7)%3===0?'3px':'1px'}}/>)}</div><small>{form[field.key]}</small></div>}
    </label>)}</div>
-   <div className="form-actions"><button className="primary compact" disabled={saving}><Save size={15}/>{saving?'پاشەکەوت دەکرێت...':'پاشەکەوتکردن'}</button><button type="button" className="secondary" onClick={()=>setForm({})}>داخستن</button></div>
+   <div className="form-actions"><button className="primary compact" disabled={saving}><Save size={15}/>{saving?'پاشەکەوت دەکرێت...':'پاشەکەوتکردن'}</button><button type="button" className="secondary" onClick={()=>{setForm({});setEditing(null)}}>داخستن</button></div>
   </form>}
-  {loading?<p className="muted">چاوەڕێ بکە...</p>:<div className="data-table-wrap"><table className="data-table"><thead><tr>{permanentInfoFields.map(f=><th key={f.key}>{f.label}</th>)}<th>کردار</th></tr></thead><tbody>{visible.map(r=><tr key={r.id}>{permanentInfoFields.map(f=><td key={f.key}>{f.key==='salary_amount'&&r[f.key]!=null?Number(r[f.key]).toLocaleString('en-US')+' دینار':(r[f.key]??'—')}</td>)}<td><button className="secondary" onClick={()=>editPermanentInfo(r)}>دەستکاری</button></td></tr>)}</tbody></table></div>}
+  {loading?<p className="muted">چاوەڕێ بکە...</p>:<div className="data-table-wrap"><table className="data-table"><thead><tr>{permanentInfoFields.map(f=><th key={f.key}>{f.label}</th>)}<th>کردار</th></tr></thead><tbody>{visible.map(r=><tr key={r.id}>{permanentInfoFields.map(f=><td key={f.key}>{f.key==='salary_amount'&&r[f.key]!=null?Number(r[f.key]).toLocaleString('en-US')+' دینار':(r[f.key]??'—')}</td>)}<td><div className="row-actions"><button className="secondary" onClick={()=>editPermanentInfo(r)}>دەستکاری</button><button className="danger-btn" onClick={()=>void remove(r.id)}><Archive size={13}/></button></div></td></tr>)}</tbody></table></div>}
   {!loading&&visible.length===0&&<p className="muted empty-result">هیچ تۆمارێک نەدۆزرایەوە.</p>}
  </section>
  if(isInfo)return <section className="panel data-module" dir="rtl"><ModuleHeader title={title} onRefresh={load}/><div className="searchbox"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="گەڕان بە ژمارە یان ناوی فەرمانبەر"/></div>{loading?<p className="muted">چاوەڕێ بکە...</p>:<div className="data-table-wrap"><table className="data-table"><thead><tr>{['employee_no','full_name','department_id','biometric_code','upn'].map((k,i)=><th key={k}>{['ژمارە','ناوی چواری','ناوی فەرمانگە','کۆدی بایۆمێتری','کۆدی UPN'][i]}</th>)}</tr></thead><tbody>{visible.map(r=><tr key={r.id}>{['employee_no','full_name','department_id','biometric_code','upn'].map(k=><td key={k}>{display(r,k)}</td>)}</tr>)}</tbody></table></div>}{error&&<p className="error">{error}</p>}</section>
