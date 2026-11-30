@@ -31,7 +31,7 @@ const permanentInfoFields:Field[]=[
  f('salary_amount','بڕی مووچە','number'),f('biometric_code','کۆدی بایۆمێتری'),
  f('upn','کۆدی UPN'),f('milak_change','گۆڕانکاری میلاكات'),
  f('effective_date','بەرواری دەستبەكاربون','date'),f('institution_name','ناوی دامەزراوە'),
- f('residence_address','شوێنی نیشتەجێ بون'),f('notes','تێبینی','textarea')
+ f('residence_address','شوێنی نیشتەجێ بون'),f('residence_address_detail','ناونیشانی نیشتەجێ بوون'),f('notes','تێبینی','textarea')
 ]
 
 const contractFields:Field[]=[...common,...names,...identity,note]
