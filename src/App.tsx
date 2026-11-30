@@ -64,8 +64,11 @@ export default function App() {
       if (node.nodeType === Node.ELEMENT_NODE) {
         const element = node as HTMLElement
         if (element.matches('script,style,code,pre,[contenteditable="true"]')) return
-        if (element instanceof HTMLInputElement && element.type !== 'password' && document.activeElement !== element) element.value = arabicDigits(element.value)
-        if (element instanceof HTMLTextAreaElement && document.activeElement !== element) element.value = arabicDigits(element.value)
+        const fields = element.matches('input,textarea') ? [element] : Array.from(element.querySelectorAll('input,textarea'))
+        fields.forEach(field => {
+          if (field instanceof HTMLInputElement && field.type !== 'password' && document.activeElement !== field) field.value = arabicDigits(field.value)
+          if (field instanceof HTMLTextAreaElement && document.activeElement !== field) field.value = arabicDigits(field.value)
+        })
         for (const attr of ['placeholder','title','aria-label','alt']) {
           const value = element.getAttribute(attr)
           if (value && /[0-9]/.test(value)) element.setAttribute(attr, arabicDigits(value))
