@@ -96,10 +96,14 @@ export default function App() {
   function handleGlobalKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement
     if (event.key === 'F2') {
-      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+      const field = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement
+        ? target
+        : target.closest('label')?.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input,textarea,select')
+      if (field) {
         event.preventDefault()
-        target.focus()
-        target.setSelectionRange(target.value.length, target.value.length)
+        field.focus()
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.setSelectionRange(field.value.length, field.value.length)
+        else field.click()
       } else {
         const row = target.closest('tr')
         const edit = row?.querySelector<HTMLButtonElement>('.row-actions button.secondary')
@@ -161,7 +165,7 @@ export default function App() {
     if (!supabase || !newAccountPassword) return
     setPasswordSaving(true); setPasswordMessage(''); setPasswordError('')
     const { error } = await supabase.auth.updateUser({ password: newAccountPassword })
-    if (error) setPasswordError(error.message || 'گۆڕینی وشەی نهێنی سەرکەوتوو نەبوو.')
+    if (error) setPasswordError('گۆڕینی وشەی نهێنی سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')
     else { setPasswordMessage('وشەی نهێنی بە سەرکەوتوویی گۆڕدرا.'); setNewAccountPassword(''); setShowAccountPassword(false) }
     setPasswordSaving(false)
   }
