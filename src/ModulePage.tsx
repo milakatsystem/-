@@ -113,7 +113,7 @@ export default function ModulePage({moduleId}:{moduleId:string}){
  async function save(e:FormEvent){
   e.preventDefault();if(!supabase)return
   if(form.upn&&!/^[0-9]{13}$/.test(latinDigits(String(form.upn)))){setError('سەرپەرشتیاری میلاكات: تكایە ئاگاداربە! ئەم خانەیە سنوردارە و هیچ جۆرە هەڵەیەك وەرناگرێت، تكایە هەڵكەت راست بكەرەوە.');return}
-  if(employeeType==='permanent'){const invalid=fields.find(field=>field.type==='date'&&form[field.key]&&!/^\\d{4}\\/\\d{2}\\/\\d{2}$/.test(String(form[field.key])));if(invalid){setError('بەروار دەبێت بەم شێوەیە بێت: 2026/11/30');return}}
+  if(employeeType==='permanent'){const invalid=fields.find(field=>field.type==='date'&&form[field.key]&&!/^\d{4}\/\d{2}\/\d{2}$/.test(String(form[field.key])));if(invalid){setError('بەروار دەبێت بەم شێوەیە بێت: 2026/11/30');return}}
   setSaving(true);setError('');setMessage('')
   const data:Row={};for(const field of fields){const v=form[field.key];if(v!==''&&v!==undefined&&v!==null)data[field.key]=field.key==='upn'?latinDigits(String(v)):field.key==='salary_amount'&&employeeType==='permanent'?moneyToNumber(String(v)):field.type==='date'&&employeeType==='permanent'?dateToDb(String(v)):field.type==='number'?Number(v):v}
   const payload:Row={form_data:data}
