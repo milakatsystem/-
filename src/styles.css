@@ -246,3 +246,23 @@ footer{color:#91a8ba}
 .editable-combo-option{display:block;width:100%;padding:9px 11px;border:0;border-radius:6px;background:transparent;color:#edf4f8;text-align:right;cursor:pointer;font:inherit}
 .editable-combo-option:hover,.editable-combo-option.active{background:#254a61;color:#fff}
 .editable-combo-empty{padding:10px;color:#bdcbd5;font-size:13px}
+
+
+/* Permanent employee managed combobox popovers */
+.managed-combo{position:relative;min-width:0;width:100%}
+.managed-combo-line{display:flex;align-items:center;gap:5px;width:100%}
+.managed-combo-input{flex:1;min-width:0}
+.managed-combo-open{flex:0 0 36px;height:36px;border:1px solid #52738a;border-radius:8px;background:#17384d;color:#f4f8fb;font-size:17px;cursor:pointer}
+.managed-combo-popover{position:absolute;z-index:6000;top:calc(100% + 6px);right:0;width:min(390px,calc(100vw - 40px));max-height: min(70vh,520px);overflow:auto;padding:12px;border:1px solid #52738a;border-radius:12px;background:#102638;color:#edf4f8;box-shadow:0 16px 38px rgba(0,0,0,.48)}
+.managed-combo-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:9px;border-bottom:1px solid #38566b}
+.managed-combo-head button{border:0;background:transparent;color:#fff;font-size:22px;cursor:pointer}
+.managed-combo-editor{display:grid;gap:9px;padding:11px 0;border-bottom:1px solid #38566b}
+.managed-combo-editor label{display:grid;gap:5px;color:#dce7ee;font-size:13px}
+.managed-combo-editor input{width:100%;min-width:0;box-sizing:border-box;padding:9px;border:1px solid #52738a;border-radius:7px;background:#0b1d2b;color:#fff}
+.managed-combo-actions{display:flex;gap:7px;flex-wrap:wrap}
+.managed-combo-records{display:grid;gap:6px;padding-top:9px}
+.managed-combo-record{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px;border:1px solid #29485e;border-radius:7px}
+.managed-combo-record>span{min-width:0;overflow-wrap:anywhere;font-size:13px}
+.managed-combo-record>div{display:flex;gap:5px;flex-shrink:0}
+.managed-combo-record button{padding:5px 8px;border:1px solid #52738a;border-radius:6px;background:#1a3b50;color:#fff;cursor:pointer;font-size:12px}
+.managed-combo-error{color:#ff9b9b;font-size:13px}
