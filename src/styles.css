@@ -266,3 +266,12 @@ footer{color:#91a8ba}
 .managed-combo-record>div{display:flex;gap:5px;flex-shrink:0}
 .managed-combo-record button{padding:5px 8px;border:1px solid #52738a;border-radius:6px;background:#1a3b50;color:#fff;cursor:pointer;font-size:12px}
 .managed-combo-error{color:#ff9b9b;font-size:13px}
+
+/* White field headings across all Milakat modules */
+.record-grid label>span,
+.data-table th,
+.field-label,
+.create-user-form label,
+.managed-combo-editor label,
+.data-module .panel-head h2,
+.form-heading h3{color:#fff!important}
