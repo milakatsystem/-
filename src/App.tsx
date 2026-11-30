@@ -98,7 +98,7 @@ export default function App() {
     if (index >= 0 && index < nodes.length - 1) nodes[index + 1].focus()
     else if (index === nodes.length - 1) (form as HTMLFormElement).requestSubmit()
   }
-  function handleGlobalKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+  function handleGlobalKeyDown(event: KeyboardEvent<HTMLElement>) {
     const target = event.target as HTMLElement
     if (event.key === 'F2') {
       const field = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement
