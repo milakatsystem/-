@@ -222,3 +222,10 @@ footer{color:#91a8ba}
 .icon-btn{color:#b8ccda}
 .icon-btn:hover{background:#1b3b51;color:#fff}
 @media(max-width:760px){.sidebar{box-shadow:-15px 0 45px #0009}.scrim{background:#020b14c9}}
+
+
+/* Editable comboboxes and permanent employee form */
+.editable-combo{display:flex;align-items:center;gap:4px;width:100%;min-width:0}
+.editable-combo input{flex:1;min-width:0;width:100%}
+.editable-combo button{flex:0 0 30px;height:34px;border:1px solid #426176;border-radius:7px;background:#17384d;color:#e9f2f8;font-size:18px;line-height:1}
+.record-grid input:focus-visible,.record-grid textarea:focus-visible,.editable-combo input:focus-visible{outline:2px solid #d8b96f;outline-offset:1px}
