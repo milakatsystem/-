@@ -92,6 +92,7 @@ export default function ModulePage({moduleId}:{moduleId:string}){
  const fields=useMemo(()=>isPermanentInfo?permanentInfoFields:employeeType==='permanent'?permanentFields:employeeType==='contract'?contractFields:employeeType==='daily_wage'?dailyFields:isMovement?movementFields[moduleId]||[]:config?.fields||[],[employeeType,isMovement,moduleId,config,isPermanentInfo])
  const title=titles[moduleId]||config?.title||'بەش'
  async function load(){
+  setRows([]);setDepartments([]);setEmployees([]);setAddressOptions([]);setGradeOptions([]);setOptionRows([]);
   if(!supabase){setError('پەیوەندی بە داتابەیس ئامادە نییە.');setLoading(false);return}
   setLoading(true);setError('')
   let data:Row[]|null=null,err:any=null
@@ -103,7 +104,7 @@ export default function ModulePage({moduleId}:{moduleId:string}){
   const [d,e,a,g,o]=await Promise.all([supabase.from('departments').select('*').order('department_name'),supabase.from('employees').select('id,employee_no,full_name,upn,department_id,status,employment_type,gender,certificate,milak_type').order('employee_no').limit(5000),supabase.from('employee_addresses').select('*').order('sort_order'),supabase.from('pay_grades').select('grade').order('grade'),supabase.from('permanent_employee_form_options').select('*').order('field_key').order('value')])
   setDepartments(d.data||[]);setEmployees(e.data||[]);setAddressOptions(a.data||[]);setGradeOptions(g.data||[]);setOptionRows(o.data||[]);setLoading(false)
  }
- useEffect(()=>{void load();if(moduleId==='permanent'||moduleId==='contract'){setForm(blank(moduleId==='permanent'?permanentFields:contractFields));setEditing(null);setFocusMainCode(true)}else{setForm({});setEditing(null)}},[moduleId])
+ useEffect(()=>{let active=true;setRows([]);setDepartments([]);setEmployees([]);setAddressOptions([]);setGradeOptions([]);setOptionRows([]);setForm(blank(fields));setEditing(null);setSearch('');setError('');setMessage('');setLoading(true);setSaving(false);setUpnWarning(false);setDuplicateUpnWarning(false);setFocusMainCode(moduleId==='permanent'||moduleId==='contract');void load();return()=>{active=false}},[moduleId])
  useEffect(()=>{if(focusMainCode){document.getElementById('permanent-main-code')?.focus();setFocusMainCode(false)}},[focusMainCode])
  const visible=rows.filter(r=>(!employeeType||r.employment_type===employeeType)&&(isPermanentInfo?`${r.main_code||''} ${r.full_name||''}`:JSON.stringify({...r,...(r.form_data||{})})).toLowerCase().includes(search.toLowerCase())).sort((a,b)=>employeeType==='permanent'?Number(latinDigits(String(a.employee_no||0)))-Number(latinDigits(String(b.employee_no||0))):0)
  function startNew(){setEditing(null);const next:Row=blank(fields);setForm(next);setError('');setMessage('');if(employeeType==='permanent'||employeeType==='contract')setFocusMainCode(true)}
