@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import JsBarcode from 'jsbarcode'
 import type { FormEvent } from 'react'
 import { Search, Plus, Save, RefreshCw, Archive, X } from 'lucide-react'
 import { supabase } from './lib/supabase'
@@ -160,7 +161,7 @@ export default function ModulePage({moduleId}:{moduleId:string}){
   {Object.keys(form).length>0&&<form className="record-form" onSubmit={save}><div className="form-heading"><h3>{editing?'دەستکاریکردنی زانیاری فەرمانبەر':'تۆماری نوێی زانیاری فەرمانبەری هەمیشەیی'}</h3><button type="button" className="icon-btn" onClick={()=>{setForm({});setEditing(null)}}><X size={18}/></button></div>
    <div className="record-grid">{permanentInfoFields.map(field=><label key={field.key} className={field.key==='notes'?'wide':''}><span>{field.label}{field.key==='salary_amount'?' — دینار':''}</span>
     {field.type==='textarea'?<textarea value={form[field.key]||''} onChange={e=>setForm((v:Row)=>({...v,[field.key]:e.target.value}))}/>:field.type==='select'?<select value={form[field.key]||''} onChange={e=>setForm((v:Row)=>({...v,[field.key]:e.target.value}))}><option value="">هەڵبژێرە</option>{(field.options||[]).map(o=><option key={o} value={o}>{o}</option>)}</select>:<input type={field.type==='number'?'number':'text'} inputMode={field.key==='upn'?'numeric':undefined} maxLength={field.key==='upn'?13:undefined} placeholder={field.key.includes('date')||field.key==='effective_date'?'YYYY/MM/DD':field.key==='certificate_year'?'2025-2026':undefined} value={form[field.key]??''} onChange={e=>setForm((v:Row)=>({...v,[field.key]:field.key==='upn'?e.target.value.replace(/[^0-9]/g,'').slice(0,13):e.target.value}))}/>}
-    {['biometric_code','upn'].includes(field.key)&&form[field.key]&&<div className="barcode-preview" aria-label={field.label}><div className="barcode-bars" role="img" aria-label={field.label}>{Array.from({length:Math.max(48,String(form[field.key]).length*6)},(_,i)=><i key={i} style={{width:(String(form[field.key]).charCodeAt(i%String(form[field.key]).length)+i*7)%3===0?'3px':'1px'}}/>)}</div><small>{form[field.key]}</small></div>}
+    {['biometric_code','upn'].includes(field.key)&&form[field.key]&&<Barcode value={String(form[field.key])} label={field.label}/ >}
    </label>)}</div>
    <div className="form-actions"><button className="primary compact" disabled={saving}><Save size={15}/>{saving?'پاشەکەوت دەکرێت...':'پاشەکەوتکردن'}</button><button type="button" className="secondary" onClick={()=>{setForm({});setEditing(null)}}>داخستن</button></div>
   </form>}
@@ -181,4 +182,5 @@ export default function ModulePage({moduleId}:{moduleId:string}){
   {!loading&&visible.length===0&&<p className="muted empty-result">هیچ تۆمارێک نەدۆزرایەوە.</p>}
  </section>
 }
+function Barcode({value,label}:{value:string;label:string}){const svg=useRef<SVGSVGElement|null>(null);useEffect(()=>{if(!svg.current)return;try{JsBarcode(svg.current,value,{format:'CODE128',displayValue:false,margin:0,height:42,width:1.6,background:'#ffffff',lineColor:'#102536'});}catch{svg.current.innerHTML=''}},[value]);return <div className="barcode-preview" aria-label={label}><svg ref={svg} role="img" aria-label={label}/><small>{value}</small></div>}
 function ModuleHeader({title,onRefresh}:{title:string;onRefresh:()=>void}){return <div className="panel-head"><div><h2>{title}</h2><p className="muted">تۆمار و بەڕێوەبردنی زانیاریی ئەم بەشە بە جیاوازی</p></div><button className="secondary refresh-btn" onClick={onRefresh}><RefreshCw size={14}/> نوێکردنەوە</button></div>}
