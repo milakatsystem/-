@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import JsBarcode from 'jsbarcode'
 import type { FormEvent } from 'react'
 import { Search, Plus, Save, RefreshCw, Archive, X } from 'lucide-react'
