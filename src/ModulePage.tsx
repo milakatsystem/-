@@ -20,7 +20,7 @@ const identity=[
 ]
 const grade=[f('grade','پلە'),f('stage','قۆناغ')]
 const note=f('notes','تێبینی','textarea')
-const permanentFields:Field[]=[...common,...grade,...names,...identity,note]
+const permanentFields:Field[]=[...common,...grade,...names,...identity,f('residence_address','ناونیشانی نیشتەجێ بون'),note]
 
 const permanentInfoFields:Field[]=[
  f('main_code','کۆدی سەرەکی','text',true),f('department_name','ناوی فەرمانگە','text',true),
