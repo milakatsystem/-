@@ -28,6 +28,8 @@ const sections = [
   { id: 'qr', title: 'کۆدی QR و بارکۆدی فەرمانبەران', icon: Fingerprint, group: 'زانیاری و خزمەتگوزارییەکان' },
 ]
 const digits = (s: string) => s.replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
+const arabicDigits = (s: string) => String(s).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
+
 type User = { id?: string; email?: string; user_metadata?: { username?: string } }
 export default function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -47,6 +49,84 @@ export default function App() {
   const [passwordMessage, setPasswordMessage] = useState('')
   const [passwordError, setPasswordError] = useState('')
   const [isSystemAdmin, setIsSystemAdmin] = useState(false)
+  useEffect(() => {
+    const root = document.body
+    const convertNode = (node: Node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const parent = node.parentElement
+        if (parent && !parent.closest('script,style,textarea,code,pre,[contenteditable="true"]')) {
+          const value = node.nodeValue || ''
+          const converted = arabicDigits(value)
+          if (converted !== value) node.nodeValue = converted
+        }
+        return
+      }
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        const element = node as HTMLElement
+        if (element.matches('script,style,textarea,code,pre,[contenteditable="true"]')) return
+        for (const attr of ['placeholder','title','aria-label','alt']) {
+          const value = element.getAttribute(attr)
+          if (value && /[0-9]/.test(value)) element.setAttribute(attr, arabicDigits(value))
+        }
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+        let child: Node | null
+        while ((child = walker.nextNode())) convertNode(child)
+      }
+    }
+    convertNode(root)
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'characterData' && record.target.nodeType === Node.TEXT_NODE) convertNode(record.target)
+        record.addedNodes.forEach(convertNode)
+        if (record.type === 'attributes' && record.target instanceof Element) convertNode(record.target)
+      }
+    })
+    observer.observe(root, {subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','alt']})
+    return () => observer.disconnect()
+  }, [])
+  function focusNextField(target: HTMLElement) {
+    const form = target.closest('form')
+    if (!form) return
+    const nodes = Array.from(form.querySelectorAll<HTMLElement>('input:not([type="hidden"]),select,textarea,button[type="submit"]'))
+      .filter(el => !el.hasAttribute('disabled') && el.tabIndex !== -1 && !(el instanceof HTMLInputElement && el.type === 'password'))
+    const index = nodes.indexOf(target)
+    if (index >= 0 && index < nodes.length - 1) nodes[index + 1].focus()
+    else if (index === nodes.length - 1) (form as HTMLFormElement).requestSubmit()
+  }
+  function handleGlobalKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const target = event.target as HTMLElement
+    if (event.key === 'F2') {
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
+        event.preventDefault()
+        target.focus()
+        target.setSelectionRange(target.value.length, target.value.length)
+      } else {
+        const row = target.closest('tr')
+        const edit = row?.querySelector<HTMLButtonElement>('.row-actions button.secondary')
+        if (edit) { event.preventDefault(); edit.click() }
+      }
+      return
+    }
+    if (event.key !== 'Enter' || event.shiftKey || target instanceof HTMLTextAreaElement) return
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return
+    if (target instanceof HTMLInputElement && target.type === 'password') return
+    if (target.closest('.record-form,.editable-combo,.managed-combo-editor')) return
+    if (!target.closest('form')) return
+    event.preventDefault()
+    event.stopPropagation()
+    focusNextField(target)
+  }
+  function handleInputFocus(event: React.FocusEvent<HTMLDivElement>) {
+    const target = event.target
+    if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.type === 'password')) target.value = digits(target.value)
+  }
+  function handleInputBlur(event: React.FocusEvent<HTMLDivElement>) {
+    const target = event.target
+    if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.type === 'password')) {
+      window.requestAnimationFrame(() => { target.value = arabicDigits(target.value) })
+    }
+  }
+
   useEffect(() => {
     if (!supabase) { setLoading(false); return }
     supabase.auth.getSession().then(({ data }) => { setUser(data.session?.user ?? null); setLoading(false) })
@@ -115,19 +195,19 @@ export default function App() {
           <button className="primary full login-submit" type="submit">چوونەژوورەوە</button>
           {loginError && <p className="error login-error">{loginError}</p>}
         </form>
-        <div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار بە Supabase Auth' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div>
+        <div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار و دەسەڵاتەکان' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div>
       </div>
     </section>
   </main>
   const selected = sections.find(s => s.id === page)
   const grouped = ['فەرمانبەران','گۆڕانکارییەکانی فەرمانبەران','بەڕێوەبردنی دامەزراوەکان','زانیاری و خزمەتگوزارییەکان']
-  return <div className="app-shell" onChangeCapture={event=>{const target=event.target as HTMLInputElement;if(target instanceof HTMLInputElement && (target.type==='number' || target.inputMode==='numeric' || target.dataset.numeric==='true')) target.value=target.value.replace(/[٠-٩۰-۹]/g,d=>String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d)%10))}}>
+  return <div className="app-shell" onKeyDownCapture={handleGlobalKeyDown} onFocusCapture={handleInputFocus} onBlur={handleInputBlur}>
     <aside className={sidebarOpen?'sidebar open':'sidebar'}><div className="side-brand"><div className="brand-mark small"><ShieldCheck size={23}/></div><div><b>سیستەمی میلاكات</b><small>بەڕێوەبردنی میلاكات</small></div><button className="icon-btn mobile-close" onClick={()=>setSidebarOpen(false)}><X/></button></div><button className={'nav-item '+(page==='dashboard'?'active':'')} onClick={()=>{setPage('dashboard');setSidebarOpen(false)}}><LayoutDashboard size={18}/> پوختەی گشتی</button>{grouped.map(g=><div className="nav-group" key={g}><p>{g}</p>{filtered.filter(s=>s.group===g).map(s=><button key={s.id} className={'nav-item '+(page===s.id?'active':'')} onClick={()=>{setPage(s.id);setSidebarOpen(false)}}><s.icon size={17}/><span>{s.title}</span></button>)}</div>)}<div className="side-bottom">{isSystemAdmin && <button className={'nav-item '+(page==='users'?'active':'')} onClick={()=>setPage('users')}><Users size={18}/> بەکارهێنەران و مۆڵەتەکان</button>}<button className="nav-item" onClick={()=>setPage('settings')}><Settings size={18}/> ڕێکخستنەکان</button><button className="nav-item logout" onClick={logout}><LogOut size={18}/> چوونەدەرەوە</button></div></aside>
     {sidebarOpen && <div className="scrim" onClick={()=>setSidebarOpen(false)} />}
     <main className="main-area"><header className="topbar"><button className="icon-btn menu-btn" onClick={()=>setSidebarOpen(true)}><Menu/></button><div className="breadcrumb">سیستەمی میلاكات <span>/</span> {selected?.title ?? (page==='dashboard'?'پوختەی گشتی':page==='users'?'بەکارهێنەران و مۆڵەتەکان':'ڕێکخستنەکان')}</div><div className="top-actions"><span className="user-pill"><span className="online-dot"/>{isSystemAdmin ? 'سەرپەرشتیاری میلاكات' : (user.user_metadata?.username || user.email || 'بەکارهێنەر')}</span><button className="icon-btn" title="ئاگادارکردنەوە"><Bell size={18}/></button></div></header>
       <div className="content"><div className="welcome-row"><div><p className="eyebrow">بەخێربێیتەوە</p><h1>{selected?.title ?? (page==='dashboard'?'پوختەی گشتی':page==='users'?'بەکارهێنەران و مۆڵەتەکان':'ڕێکخستنەکان')}</h1><p className="muted">بەڕێوەبردنی زانیاری و داتاکانی سیستەمی میلاكات</p></div><div className="today"><CalendarDays size={18}/>{new Date().toLocaleDateString('en-CA').replace(/-/g, '/')}</div></div>
       {page==='settings' ? <section className="panel password-settings"><div className="panel-head"><div><h2>گۆڕینی وشەی نهێنی</h2><p className="muted">وشەی نهێنی نوێ بۆ هەژمارەکەت دیاری بکە.</p></div></div><form onSubmit={changePassword} className="password-change-form"><label>وشەی نهێنی نوێ</label><div className="password-field"><input type={showAccountPassword ? "text" : "password"} value={newAccountPassword} onChange={e=>setNewAccountPassword(e.target.value)} placeholder="وشەی نهێنی نوێ" required/><button className="password-toggle" type="button" onClick={()=>setShowAccountPassword(v=>!v)} aria-label={showAccountPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showAccountPassword ? "شاردنەوە" : "نیشاندان"}>{showAccountPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div><button className="primary" type="submit" disabled={passwordSaving}>{passwordSaving ? "تکایە چاوەڕێ بکە..." : "گۆڕینی وشەی نهێنی"}</button>{passwordMessage && <p className="success">{passwordMessage}</p>}{passwordError && <p className="error">{passwordError}</p>}</form></section> : page==='users' && isSystemAdmin ? <AdminUsers/> : page==='dashboard' ? <><div className="stats-grid"><Stat icon={Users} label="کۆی فەرمانبەران" value="—" hint="داتاکان پاش پەیوەستکردنی مۆدیوڵەکان دەردەکەون"/><Stat icon={Building2} label="کۆی دامەزراوەکان" value="—" hint="—"/><Stat icon={FileBarChart} label="ڕاپۆرتەکان" value="18" hint="بەشی بەڕێوەبردن و زانیاری"/><Stat icon={ShieldCheck} label="پاراستنی سیستەم" value="چالاک" hint="دەسەڵاتەکان لەسەر بنەمای ڕۆڵ و مۆڵەت"/></div><section className="panel"><div className="panel-head"><div><h2>بەشەکانی سیستەم</h2><p className="muted">بەشێک هەڵبژێرە بۆ چوونە ناوی</p></div><div className="searchbox"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="گەڕان لە بەشەکان..."/></div></div><div className="module-grid">{filtered.map(s=><button className="module-card" key={s.id} onClick={()=>setPage(s.id)}><span className="module-icon"><s.icon size={20}/></span><b>{s.title}</b><ChevronDown className="module-arrow" size={16}/></button>)}</div></section></> : selected ? <ModulePage key={page} moduleId={page}/> : <section className="panel module-panel"><div className="empty-icon"><FolderOpen size={30}/></div><h2>ڕێکخستنەکان</h2><p className="muted">بەشی ڕێکخستنەکان</p></section>}
-      <footer>© {digits(String(new Date().getFullYear()))} سیستەمی میلاكات <span>•</span> هەموو مافەکان پارێزراون</footer></div></main>
+      <footer>سەرجەم مافەکان پارێزراوە بۆ (بەرێوەبەرایەتی ئاوی دەوروبەری سلێمانی/سەرپەرشتیاری میلاكات ساڵی {new Date().getFullYear()}/2026) ©</footer></div></main>
   </div>
 }
 function Stat({icon:Icon,label,value,hint}:{icon:typeof Users,label:string,value:string,hint:string}) { return <article className="stat-card"><div className="stat-top"><span>{label}</span><span className="stat-icon"><Icon size={19}/></span></div><strong>{value}</strong><small>{hint}</small></article> }
