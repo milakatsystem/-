@@ -97,7 +97,7 @@ export default function ModulePage({moduleId}:{moduleId:string}){
  useEffect(()=>{void load()},[moduleId])
  const visible=rows.filter(r=>(isPermanentInfo?`${r.main_code||''} ${r.full_name||''}`:JSON.stringify({...r,...(r.form_data||{})})).toLowerCase().includes(search.toLowerCase()))
  function startNew(){setEditing(null);setForm(blank(fields));setError('');setMessage('')}
- function editPermanentInfo(r:Row){setEditing(r.id);const values={...blank(permanentInfoFields),...r,salary_amount:r.salary_amount??''};for(const field of permanentInfoFields){if(field.type==='date'&&values[field.key])values[field.key]=String(values[field.key]).slice(0,10).replace(/-/g,'/')}setForm(values);setError('');setMessage('')}
+ function editPermanentInfo(r:Row){setEditing(r.id);const values:Row={...blank(permanentInfoFields),...r,salary_amount:r.salary_amount??''};for(const field of permanentInfoFields){if(field.type==='date'&&values[field.key])values[field.key]=String(values[field.key]).slice(0,10).replace(/-/g,'/')}setForm(values);setError('');setMessage('')}
  function editRow(r:Row){setEditing(r.id);setForm({...blank(fields),...(r.form_data||{}),...r.form_data,...r});setError('');setMessage('')}
  async function save(e:FormEvent){
   e.preventDefault();if(!supabase)return
