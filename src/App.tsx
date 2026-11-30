@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, KeyboardEvent, FocusEvent } from 'react'
 import { Activity, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, Eye, EyeOff, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, ShieldCheck, UserCog, Users, X } from 'lucide-react'
 import { supabase, supabaseReady } from './lib/supabase'
 import AdminUsers from './AdminUsers'
@@ -93,7 +93,7 @@ export default function App() {
     if (index >= 0 && index < nodes.length - 1) nodes[index + 1].focus()
     else if (index === nodes.length - 1) (form as HTMLFormElement).requestSubmit()
   }
-  function handleGlobalKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+  function handleGlobalKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const target = event.target as HTMLElement
     if (event.key === 'F2') {
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) {
@@ -108,6 +108,7 @@ export default function App() {
       return
     }
     if (event.key !== 'Enter' || event.shiftKey || target instanceof HTMLTextAreaElement) return
+    if (target.id === 'permanent-upn' || target.id === 'contract-upn') return
     if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return
     if (target instanceof HTMLInputElement && target.type === 'password') return
     if (target.closest('.editable-combo,.managed-combo-editor')) return
@@ -116,11 +117,11 @@ export default function App() {
     event.stopPropagation()
     focusNextField(target)
   }
-  function handleInputFocus(event: React.FocusEvent<HTMLDivElement>) {
+  function handleInputFocus(event: FocusEvent<HTMLDivElement>) {
     const target = event.target
     if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.type === 'password')) target.value = digits(target.value)
   }
-  function handleInputBlur(event: React.FocusEvent<HTMLDivElement>) {
+  function handleInputBlur(event: FocusEvent<HTMLDivElement>) {
     const target = event.target
     if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.type === 'password')) {
       window.requestAnimationFrame(() => { target.value = arabicDigits(target.value) })
