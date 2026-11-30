@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { FormEvent, KeyboardEvent, FocusEvent } from 'react'
+import type { FormEvent, KeyboardEvent, FocusEvent, ChangeEvent } from 'react'
 import { Activity, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, Eye, EyeOff, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, ShieldCheck, UserCog, Users, X } from 'lucide-react'
 import { supabase, supabaseReady } from './lib/supabase'
 import AdminUsers from './AdminUsers'
@@ -66,8 +66,8 @@ export default function App() {
         if (element.matches('script,style,code,pre,[contenteditable="true"]')) return
         const fields = element.matches('input,textarea') ? [element] : Array.from(element.querySelectorAll('input,textarea'))
         fields.forEach(field => {
-          if (field instanceof HTMLInputElement && field.type !== 'password' && document.activeElement !== field) field.value = arabicDigits(field.value)
-          if (field instanceof HTMLTextAreaElement && document.activeElement !== field) field.value = arabicDigits(field.value)
+          if (field instanceof HTMLInputElement && field.type !== 'password') field.value = arabicDigits(field.value)
+          if (field instanceof HTMLTextAreaElement) field.value = arabicDigits(field.value)
         })
         for (const attr of ['placeholder','title','aria-label','alt']) {
           const value = element.getAttribute(attr)
@@ -126,9 +126,22 @@ export default function App() {
     event.stopPropagation()
     focusNextField(target)
   }
-  function handleInputFocus(event: FocusEvent<HTMLDivElement>) {
+  function handleInputFocus(event: FocusEvent<HTMLElement>) {
     const target = event.target
-    if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.type === 'password')) target.value = digits(target.value)
+    if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.type === 'password')) target.value = arabicDigits(target.value)
+  }
+  function handleDisplayedDigits(event: ChangeEvent<HTMLElement>) {
+    const target = event.target
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) || (target instanceof HTMLInputElement && target.type === 'password')) return
+    window.requestAnimationFrame(() => {
+      if (!target.isConnected) return
+      const value = arabicDigits(target.value)
+      if (value !== target.value) {
+        const start = target.selectionStart, end = target.selectionEnd
+        target.value = value
+        if (document.activeElement === target && start !== null && end !== null) target.setSelectionRange(start, end)
+      }
+    })
   }
   function handleInputBlur(event: FocusEvent<HTMLDivElement>) {
     const target = event.target
@@ -160,7 +173,7 @@ export default function App() {
   async function login(e: FormEvent) {
     e.preventDefault(); setLoginError('')
     if (!supabase) { setLoginError('پەیوەندی بە داتابەیس ئامادە نییە. ڕێکخستنی ژینگە پێویستە.'); return }
-    const { data, error } = await supabase.functions.invoke('milakat-username-login', { body: { username, password } })
+    const { data, error } = await supabase.functions.invoke('milakat-username-login', { body: { username: digits(username), password } })
     if (error || data?.error || !data?.session) setLoginError('چوونەژوورەوە سەرکەوتوو نەبوو. ناوی بەکارهێنەر و وشەی نهێنی بپشکنە.')
     else { const { error: sessionError } = await supabase.auth.setSession(data.session); if (sessionError) setLoginError('نەتوانرا چوونەژوورەوە تەواو بکرێت.') }
   }
@@ -175,7 +188,7 @@ export default function App() {
     setPasswordSaving(false)
   }
   if (loading) return <div className="loading">سیستەمی میلاكات <span className="spinner" /></div>
-  if (!user) return <main className="login-wrap" dir="rtl" onKeyDownCapture={handleGlobalKeyDown}>
+  if (!user) return <main className="login-wrap" dir="rtl" onKeyDownCapture={handleGlobalKeyDown} onFocusCapture={handleInputFocus} onBlurCapture={handleInputBlur} onChange={handleDisplayedDigits}>
     <section className="login-card">
       <header className="login-institution">
         <div className="login-emblem-wrap">
