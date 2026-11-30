@@ -1,0 +1,133 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
+import { Activity, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, Eye, EyeOff, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, ShieldCheck, UserCog, Users, X } from 'lucide-react'
+import { supabase, supabaseReady } from './lib/supabase'
+import AdminUsers from './AdminUsers'
+import ModulePage from './ModulePage'
+
+const sections = [
+  { id: 'permanent', title: 'فەرمانبەرانی هەمیشەیی', icon: Users, group: 'فەرمانبەران' },
+  { id: 'contract', title: 'فەرمانبەرانی گرێبەست', icon: Users, group: 'فەرمانبەران' },
+  { id: 'daily', title: 'فەرمانبەرانی کرێی ڕۆژانە', icon: Users, group: 'فەرمانبەران' },
+  { id: 'add-permanent', title: 'زیادبوونی فەرمانبەرانی هەمیشەیی', icon: Activity, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'add-contract', title: 'زیادبوونی فەرمانبەرانی گرێبەست', icon: Activity, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'reduce-permanent', title: 'کەمبوونی فەرمانبەرانی هەمیشەیی', icon: Archive, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'reduce-contract', title: 'کەمبوونی فەرمانبەرانی گرێبەست', icon: Archive, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'hire-permanent', title: 'دامەزراندنی فەرمانبەری هەمیشەیی', icon: BadgeCheck, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'hire-contract', title: 'دامەزراندنی فەرمانبەری گرێبەست', icon: BadgeCheck, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'transfer-permanent', title: 'تەنسیبی فەرمانبەرانی هەمیشەیی', icon: ArrowDownUp, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'transfer-contract', title: 'تەنسیبی فەرمانبەرانی گرێبەست', icon: ArrowDownUp, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'departments', title: 'کۆدی دامەزراوە و زانیاری فەرمانگەکان', icon: Building2, group: 'بەڕێوەبردنی دامەزراوەکان' },
+  { id: 'responsibles', title: 'لێپرسراوی فەرمانگە', icon: UserCog, group: 'بەڕێوەبردنی دامەزراوەکان' },
+  { id: 'permanent-info', title: 'زانیاری فەرمانبەری هەمیشەیی', icon: FileText, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'contract-info', title: 'زانیاری فەرمانبەری گرێبەست', icon: FileText, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'salary', title: 'مووچە و پلە و قۆناغ', icon: Banknote, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'unpaid', title: 'مۆڵەتی بێ مووچە', icon: CalendarDays, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'addresses', title: 'ناونیشانی فەرمانبەرێتی بە کوردی و عەرەبی', icon: BookOpen, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'attachments', title: 'هاوپێچ و بەڵگەنامەکانی فەرمانبەران', icon: FolderOpen, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'qr', title: 'کۆدی QR و بارکۆدی فەرمانبەران', icon: Fingerprint, group: 'زانیاری و خزمەتگوزارییەکان' },
+]
+const digits = (s: string) => s.replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
+type User = { id?: string; email?: string; user_metadata?: { username?: string } }
+export default function App() {
+  const [user, setUser] = useState<User | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState('dashboard')
+  const [query, setQuery] = useState('')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [loginError, setLoginError] = useState('')
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const usernameInputRef = useRef<HTMLInputElement>(null)
+  const passwordInputRef = useRef<HTMLInputElement>(null)
+  const [newAccountPassword, setNewAccountPassword] = useState('')
+  const [showAccountPassword, setShowAccountPassword] = useState(false)
+  const [passwordSaving, setPasswordSaving] = useState(false)
+  const [passwordMessage, setPasswordMessage] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+  const [isSystemAdmin, setIsSystemAdmin] = useState(false)
+  useEffect(() => {
+    if (!supabase) { setLoading(false); return }
+    supabase.auth.getSession().then(({ data }) => { setUser(data.session?.user ?? null); setLoading(false) })
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => { setUser(session?.user ?? null); setIsSystemAdmin(false) })
+    return () => data.subscription.unsubscribe()
+  }, [])
+  useEffect(() => {
+    let active = true
+    async function checkRole() {
+      if (!supabase || !user?.id) { if (active) setIsSystemAdmin(false); return }
+      const { data, error } = await supabase.rpc('milakat_is_system_admin')
+      if (active) setIsSystemAdmin(!error && data === true)
+    }
+    void checkRole()
+    return () => { active = false }
+  }, [user?.id])
+  useEffect(() => {
+    if (!loading && !user) usernameInputRef.current?.focus()
+  }, [loading, user])
+  const filtered = useMemo(() => sections.filter(s => s.title.includes(query.trim())), [query])
+  async function login(e: FormEvent) {
+    e.preventDefault(); setLoginError('')
+    if (!supabase) { setLoginError('پەیوەندی بە داتابەیس ئامادە نییە. ڕێکخستنی ژینگە پێویستە.'); return }
+    const { data, error } = await supabase.functions.invoke('milakat-username-login', { body: { username, password } })
+    if (error || data?.error || !data?.session) setLoginError(data?.error || 'چوونەژوورەوە سەرکەوتوو نەبوو. ناوی بەکارهێنەر و وشەی نهێنی بپشکنە.')
+    else { const { error: sessionError } = await supabase.auth.setSession(data.session); if (sessionError) setLoginError('نەتوانرا چوونەژوورەوە تەواو بکرێت.') }
+  }
+  async function logout() { await supabase?.auth.signOut(); setPage('dashboard') }
+  async function changePassword(e: FormEvent) {
+    e.preventDefault()
+    if (!supabase || !newAccountPassword) return
+    setPasswordSaving(true); setPasswordMessage(''); setPasswordError('')
+    const { error } = await supabase.auth.updateUser({ password: newAccountPassword })
+    if (error) setPasswordError(error.message || 'گۆڕینی وشەی نهێنی سەرکەوتوو نەبوو.')
+    else { setPasswordMessage('وشەی نهێنی بە سەرکەوتوویی گۆڕدرا.'); setNewAccountPassword(''); setShowAccountPassword(false) }
+    setPasswordSaving(false)
+  }
+  if (loading) return <div className="loading">سیستەمی میلاكات <span className="spinner" /></div>
+  if (!user) return <main className="login-wrap" dir="rtl">
+    <section className="login-card">
+      <header className="login-institution">
+        <div className="login-emblem-wrap">
+          <img className="login-emblem" src="https://gov.krd/media/2893/krg_logo_2480x2056.png" alt="لۆگۆی حکومەتی هەرێمی کوردستان" />
+        </div>
+        <div className="login-institution-text">
+          <p>حکومەتی هەرێمی کوردستان - عێراق</p>
+          <p>سەرۆکایەتی ئەنجومەنی وەزیران</p>
+          <p>وەزارەتی شارەوانی و گەشتوگوزار</p>
+          <p>بەڕێوەبەرایەتی گشتی ئاو و ئاوەڕۆ</p>
+          <p className="directorate-name">بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی</p>
+          <h1>سیستەمی میلاكات</h1>
+        </div>
+      </header>
+      <div className="login-divider"><span></span></div>
+      <div className="login-form-area">
+        <div className="login-form-heading">
+          <div className="login-lock-mark"><ShieldCheck size={22}/></div>
+          <h2>چوونەژوورەوە</h2>
+          <p>بۆ بەردەوامبوون، زانیاری هەژمارەکەت بنووسە.</p>
+        </div>
+        <form onSubmit={login}>
+          <label>ناوی بەکارهێنەر</label>
+          <input ref={usernameInputRef} autoFocus type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
+          <label>وشەی نهێنی</label>
+          <div className="password-field"><input ref={passwordInputRef} dir="ltr" style={{textAlign:"left"}} type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="current-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowPassword(v=>!v);passwordInputRef.current?.focus()}} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
+          <button className="primary full login-submit" type="submit">چوونەژوورەوە</button>
+          {loginError && <p className="error login-error">{loginError}</p>}
+        </form>
+        <div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار بە Supabase Auth' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div>
+      </div>
+    </section>
+  </main>
+  const selected = sections.find(s => s.id === page)
+  const grouped = ['فەرمانبەران','گۆڕانکارییەکانی فەرمانبەران','بەڕێوەبردنی دامەزراوەکان','زانیاری و خزمەتگوزارییەکان']
+  return <div className="app-shell" onChangeCapture={event=>{const target=event.target as HTMLInputElement;if(target instanceof HTMLInputElement && (target.type==='number' || target.inputMode==='numeric' || target.dataset.numeric==='true')) target.value=target.value.replace(/[٠-٩۰-۹]/g,d=>String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d)%10))}}>
+    <aside className={sidebarOpen?'sidebar open':'sidebar'}><div className="side-brand"><div className="brand-mark small"><ShieldCheck size={23}/></div><div><b>سیستەمی میلاكات</b><small>بەڕێوەبردنی میلاكات</small></div><button className="icon-btn mobile-close" onClick={()=>setSidebarOpen(false)}><X/></button></div><button className={'nav-item '+(page==='dashboard'?'active':'')} onClick={()=>{setPage('dashboard');setSidebarOpen(false)}}><LayoutDashboard size={18}/> پوختەی گشتی</button>{grouped.map(g=><div className="nav-group" key={g}><p>{g}</p>{filtered.filter(s=>s.group===g).map(s=><button key={s.id} className={'nav-item '+(page===s.id?'active':'')} onClick={()=>{setPage(s.id);setSidebarOpen(false)}}><s.icon size={17}/><span>{s.title}</span></button>)}</div>)}<div className="side-bottom">{isSystemAdmin && <button className={'nav-item '+(page==='users'?'active':'')} onClick={()=>setPage('users')}><Users size={18}/> بەکارهێنەران و مۆڵەتەکان</button>}<button className="nav-item" onClick={()=>setPage('settings')}><Settings size={18}/> ڕێکخستنەکان</button><button className="nav-item logout" onClick={logout}><LogOut size={18}/> چوونەدەرەوە</button></div></aside>
+    {sidebarOpen && <div className="scrim" onClick={()=>setSidebarOpen(false)} />}
+    <main className="main-area"><header className="topbar"><button className="icon-btn menu-btn" onClick={()=>setSidebarOpen(true)}><Menu/></button><div className="breadcrumb">سیستەمی میلاكات <span>/</span> {selected?.title ?? (page==='dashboard'?'پوختەی گشتی':page==='users'?'بەکارهێنەران و مۆڵەتەکان':'ڕێکخستنەکان')}</div><div className="top-actions"><span className="user-pill"><span className="online-dot"/>{isSystemAdmin ? 'سەرپەرشتیاری میلاكات' : (user.user_metadata?.username || user.email || 'بەکارهێنەر')}</span><button className="icon-btn" title="ئاگادارکردنەوە"><Bell size={18}/></button></div></header>
+      <div className="content"><div className="welcome-row"><div><p className="eyebrow">بەخێربێیتەوە</p><h1>{selected?.title ?? (page==='dashboard'?'پوختەی گشتی':page==='users'?'بەکارهێنەران و مۆڵەتەکان':'ڕێکخستنەکان')}</h1><p className="muted">بەڕێوەبردنی زانیاری و داتاکانی سیستەمی میلاكات</p></div><div className="today"><CalendarDays size={18}/>{new Date().toLocaleDateString('en-CA').replace(/-/g, '/')}</div></div>
+      {page==='settings' ? <section className="panel password-settings"><div className="panel-head"><div><h2>گۆڕینی وشەی نهێنی</h2><p className="muted">وشەی نهێنی نوێ بۆ هەژمارەکەت دیاری بکە.</p></div></div><form onSubmit={changePassword} className="password-change-form"><label>وشەی نهێنی نوێ</label><div className="password-field"><input type={showAccountPassword ? "text" : "password"} value={newAccountPassword} onChange={e=>setNewAccountPassword(e.target.value)} placeholder="وشەی نهێنی نوێ" required/><button className="password-toggle" type="button" onClick={()=>setShowAccountPassword(v=>!v)} aria-label={showAccountPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showAccountPassword ? "شاردنەوە" : "نیشاندان"}>{showAccountPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div><button className="primary" type="submit" disabled={passwordSaving}>{passwordSaving ? "تکایە چاوەڕێ بکە..." : "گۆڕینی وشەی نهێنی"}</button>{passwordMessage && <p className="success">{passwordMessage}</p>}{passwordError && <p className="error">{passwordError}</p>}</form></section> : page==='users' && isSystemAdmin ? <AdminUsers/> : page==='dashboard' ? <><div className="stats-grid"><Stat icon={Users} label="کۆی فەرمانبەران" value="—" hint="داتاکان پاش پەیوەستکردنی مۆدیوڵەکان دەردەکەون"/><Stat icon={Building2} label="کۆی دامەزراوەکان" value="—" hint="—"/><Stat icon={FileBarChart} label="ڕاپۆرتەکان" value="18" hint="بەشی بەڕێوەبردن و زانیاری"/><Stat icon={ShieldCheck} label="پاراستنی سیستەم" value="چالاک" hint="دەسەڵاتەکان لەسەر بنەمای ڕۆڵ و مۆڵەت"/></div><section className="panel"><div className="panel-head"><div><h2>بەشەکانی سیستەم</h2><p className="muted">بەشێک هەڵبژێرە بۆ چوونە ناوی</p></div><div className="searchbox"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="گەڕان لە بەشەکان..."/></div></div><div className="module-grid">{filtered.map(s=><button className="module-card" key={s.id} onClick={()=>setPage(s.id)}><span className="module-icon"><s.icon size={20}/></span><b>{s.title}</b><ChevronDown className="module-arrow" size={16}/></button>)}</div></section></> : selected ? <ModulePage key={page} moduleId={page}/> : <section className="panel module-panel"><div className="empty-icon"><FolderOpen size={30}/></div><h2>ڕێکخستنەکان</h2><p className="muted">بەشی ڕێکخستنەکان</p></section>}
+      <footer>© {digits(String(new Date().getFullYear()))} سیستەمی میلاكات <span>•</span> هەموو مافەکان پارێزراون</footer></div></main>
+  </div>
+}
+function Stat({icon:Icon,label,value,hint}:{icon:typeof Users,label:string,value:string,hint:string}) { return <article className="stat-card"><div className="stat-top"><span>{label}</span><span className="stat-icon"><Icon size={19}/></span></div><strong>{value}</strong><small>{hint}</small></article> }
