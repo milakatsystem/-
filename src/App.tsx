@@ -151,7 +151,7 @@ export default function App() {
     e.preventDefault(); setLoginError('')
     if (!supabase) { setLoginError('پەیوەندی بە داتابەیس ئامادە نییە. ڕێکخستنی ژینگە پێویستە.'); return }
     const { data, error } = await supabase.functions.invoke('milakat-username-login', { body: { username, password } })
-    if (error || data?.error || !data?.session) setLoginError(data?.error || 'چوونەژوورەوە سەرکەوتوو نەبوو. ناوی بەکارهێنەر و وشەی نهێنی بپشکنە.')
+    if (error || data?.error || !data?.session) setLoginError('چوونەژوورەوە سەرکەوتوو نەبوو. ناوی بەکارهێنەر و وشەی نهێنی بپشکنە.')
     else { const { error: sessionError } = await supabase.auth.setSession(data.session); if (sessionError) setLoginError('نەتوانرا چوونەژوورەوە تەواو بکرێت.') }
   }
   async function logout() { await supabase?.auth.signOut(); setPage('dashboard') }
