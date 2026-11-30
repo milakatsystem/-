@@ -57,7 +57,7 @@ export default function AdminUsers() {
     setCreating(true)
     setError('')
     setMessage('')
-    const { data, error: createError } = await supabase.functions.invoke('milakat-admin-create-user', { body: { username: newUsername, password: newPassword } })
+    const { data, error: createError } = await supabase.functions.invoke('milakat-admin-create-user', { body: { username: newUsername.replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10)), password: newPassword } })
     if (createError || data?.error) setError(data?.error || 'دروستکردنی هەژمار سەرکەوتوو نەبوو.')
     else {
       setMessage('هەژماری نوێ بە سەرکەوتوویی دروست کرا؛ ڕۆڵی سەرەتایی: بینەر.')
