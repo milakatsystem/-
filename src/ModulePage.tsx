@@ -22,14 +22,14 @@ const note=f('notes','تێبینی','textarea')
 const permanentFields:Field[]=[...common,...grade,...names,...identity,note]
 
 const permanentInfoFields:Field[]=[
- f('main_code','کۆدی سەرەکی'),f('department_name','ناوی فەرمانگە'),
- f('full_name','ناوی چواری'),{...f('gender','ڕەگەز','select'),options:['نێر','مێ']},
- f('date_of_birth','بەرواری لە دایکبون'),f('certificate','بڕوانامە'),f('specialization','پسپۆڕی'),
+ f('main_code','کۆدی سەرەکی','text',true),f('department_name','ناوی فەرمانگە','text',true),
+ f('full_name','ناوی چواری','text',true),{...f('gender','ڕەگەز','select'),options:['نێر','مێ']},
+ f('date_of_birth','بەرواری لە دایکبون','date'),f('certificate','بڕوانامە'),f('specialization','پسپۆڕی'),
  f('certificate_year','ساڵی بڕوانامە'),f('grade','پلە'),f('stage','قۆناغ'),
- f('employee_address','ناونیشانی فەرمانبەری'),f('employment_date','بەرواری دامەزراندن'),
+ f('employee_address','ناونیشانی فەرمانبەری'),f('employment_date','بەرواری دامەزراندن','date'),
  f('salary_amount','بڕی مووچە','number'),f('biometric_code','کۆدی بایۆمێتری'),
  f('upn','کۆدی UPN'),f('milak_change','گۆڕانکاری میلاكات'),
- f('effective_date','بەرواری دەستبەكاربون'),f('institution_name','ناوی دامەزراوە'),
+ f('effective_date','بەرواری دەستبەكاربون','date'),f('institution_name','ناوی دامەزراوە'),
  f('residence_address','شوێنی نیشتەجێ بون'),f('notes','تێبینی','textarea')
 ]
 
@@ -85,7 +85,8 @@ export default function ModulePage({moduleId}:{moduleId:string}){
   if(!supabase){setError('پەیوەندی بە داتابەیس ئامادە نییە.');setLoading(false);return}
   setLoading(true);setError('')
   let data:Row[]|null=null,err:any=null
-  if(employeeType||isInfo){let q=supabase.from('employees').select('*').order('created_at',{ascending:false}).limit(500);if(employeeType)q=q.eq('employment_type',employeeType);if(moduleId==='permanent-info')q=q.eq('employment_type','permanent');if(moduleId==='contract-info')q=q.eq('employment_type','contract');const x=await q;data=x.data;err=x.error}
+  if(isPermanentInfo){const x=await supabase.from('permanent_employee_information').select('*').order('created_at',{ascending:false}).limit(500);data=x.data;err=x.error}
+  else if(employeeType||isInfo){let q=supabase.from('employees').select('*').order('created_at',{ascending:false}).limit(500);if(employeeType)q=q.eq('employment_type',employeeType);if(moduleId==='contract-info')q=q.eq('employment_type','contract');const x=await q;data=x.data;err=x.error}
   else if(isMovement){const x=await supabase.from('employee_movements').select('*').eq('movement_type',movementTypes[moduleId]).order('created_at',{ascending:false}).limit(300);data=x.data;err=x.error}
   else if(config){const x=await supabase.from(config.table as any).select('*').order('created_at',{ascending:false}).limit(300);data=x.data;err=x.error}
   if(err)setError(err.message);setRows(data||[])
@@ -95,7 +96,7 @@ export default function ModulePage({moduleId}:{moduleId:string}){
  useEffect(()=>{void load()},[moduleId])
  const visible=rows.filter(r=>JSON.stringify({...r,...(r.form_data||{})}).toLowerCase().includes(search.toLowerCase()))
  function startNew(){setEditing(null);setForm(blank(fields));setError('');setMessage('')}
- function editPermanentInfo(r:Row){const dep=departments.find(d=>d.id===r.department_id);setEditing(r.id);setForm({...blank(permanentInfoFields),...(r.form_data||{}),main_code:r.form_data?.main_code||dep?.main_code||'',department_name:r.form_data?.department_name||dep?.department_name||'',full_name:r.form_data?.full_name||r.full_name||'',gender:r.form_data?.gender||r.gender||'',date_of_birth:r.form_data?.date_of_birth||r.date_of_birth||'',certificate:r.form_data?.certificate||r.certificate||'',specialization:r.form_data?.specialization||r.specialization||'',certificate_year:r.form_data?.certificate_year||r.certificate_year||'',employee_address:r.form_data?.employee_address||r.employee_address||'',employment_date:r.form_data?.employment_date||r.employment_date||'',salary_amount:r.form_data?.salary_amount??r.salary_amount??'',biometric_code:r.form_data?.biometric_code||r.biometric_code||'',upn:r.form_data?.upn||r.upn||'',institution_name:r.form_data?.institution_name||r.institution_name||'',residence_address:r.form_data?.residence_address||r.residence_address||'',notes:r.form_data?.notes||r.notes||''});setError('');setMessage('')}
+ function editPermanentInfo(r:Row){setEditing(r.id);setForm({...blank(permanentInfoFields),...r,salary_amount:r.salary_amount??''});setError('');setMessage('')}
  function editRow(r:Row){setEditing(r.id);setForm({...blank(fields),...(r.form_data||{}),...r.form_data,...r});setError('');setMessage('')}
  async function save(e:FormEvent){
   e.preventDefault();if(!supabase)return
@@ -105,12 +106,14 @@ export default function ModulePage({moduleId}:{moduleId:string}){
   const payload:Row={form_data:data}
   let result:any
   if(isPermanentInfo){
-   const dep=departments.find(x=>String(x.main_code)===String(form.main_code));
-   if(!dep){setError('کۆدی سەرەکی لە بەشی کۆدی دامەزراوە نەدۆزرایەوە.');setSaving(false);return}
-   const fullName=String(form.full_name||'');
-   const data:Row={...form};delete data.id;
-   const update={department_id:dep.id,full_name:fullName,first_name:fullName.split(/\\s+/)[0]||'',gender:data.gender||null,certificate:data.certificate||null,specialization:data.specialization||null,certificate_year:data.certificate_year||null,employee_address:data.employee_address||null,date_of_birth:data.date_of_birth||null,employment_date:data.employment_date||null,salary_amount:data.salary_amount===''?null:Number(data.salary_amount),biometric_code:data.biometric_code||null,upn:data.upn||null,notes:data.notes||null,institution_name:data.institution_name||null,residence_address:data.residence_address||null,form_data:data};
-   result=await supabase.from('employees').update(update).eq('id',editing).select('id').single();
+   const standalone:Row={};
+   for(const field of permanentInfoFields){const value=form[field.key];standalone[field.key]=value===''||value===undefined?null:(field.key==='salary_amount'?Number(value):value)}
+   standalone.department_name=standalone.department_name||'';
+   standalone.full_name=standalone.full_name||'';
+   standalone.updated_at=new Date().toISOString();
+   result=editing
+    ?await supabase.from('permanent_employee_information').update(standalone).eq('id',editing).select('id').single()
+    :await supabase.from('permanent_employee_information').insert(standalone).select('id').single();
   }else if(employeeType){
    const fullName=employeeType==='daily_wage'?String(data.full_name||''):[data.first_name,data.second_name,data.third_name,data.fourth_name].filter(Boolean).join(' ')
    const dep=departments.find(x=>String(x.main_code)===String(data.main_code))
@@ -148,7 +151,7 @@ export default function ModulePage({moduleId}:{moduleId:string}){
   else{setMessage('زانیارییەکان پاشەکەوت کران.');startNew();await load()}
   setSaving(false)
  }
- async function remove(id:string){if(!supabase||!confirm('دڵنیایت لە سڕینەوەی ئەم تۆمارە؟'))return;const q=employeeType?supabase.from('employees').update({status:'inactive'}).eq('id',id):isMovement?supabase.from('employee_movements').delete().eq('id',id):supabase.from(config!.table as any).delete().eq('id',id);const r=await q;if(r.error)setError(r.error.message);else await load()}
+ async function remove(id:string){if(!supabase||!confirm('دڵنیایت لە سڕینەوەی ئەم تۆمارە؟'))return;const q=isPermanentInfo?supabase.from('permanent_employee_information').delete().eq('id',id):employeeType?supabase.from('employees').update({status:'inactive'}).eq('id',id):isMovement?supabase.from('employee_movements').delete().eq('id',id):supabase.from(config!.table as any).delete().eq('id',id);const r=await q;if(r.error)setError(r.error.message);else await load()}
  const display=(r:Row,k:string)=>{const x=r.form_data?.[k]??r[k];if(k==='department_id')return departments.find(d=>d.id===x)?.department_name||'—';if(k==='employee_id')return employees.find(d=>d.id===x)?.full_name||'—';return x??'—'}
  if(isInfo&&isPermanentInfo)return <section className="panel data-module" dir="rtl">
   <ModuleHeader title={title} onRefresh={load}/>
@@ -157,11 +160,11 @@ export default function ModulePage({moduleId}:{moduleId:string}){
   {Object.keys(form).length>0&&<form className="record-form" onSubmit={save}><div className="form-heading"><h3>دەستکاریکردنی زانیاری فەرمانبەر</h3><button type="button" className="icon-btn" onClick={()=>setForm({})}><X size={18}/></button></div>
    <div className="record-grid">{permanentInfoFields.map(field=><label key={field.key} className={field.key==='notes'?'wide':''}><span>{field.label}{field.key==='salary_amount'?' — دینار':''}</span>
     {field.type==='textarea'?<textarea value={form[field.key]||''} onChange={e=>setForm((v:Row)=>({...v,[field.key]:e.target.value}))}/>:field.type==='select'?<select value={form[field.key]||''} onChange={e=>setForm((v:Row)=>({...v,[field.key]:e.target.value}))}><option value="">هەڵبژێرە</option>{(field.options||[]).map(o=><option key={o} value={o}>{o}</option>)}</select>:<input type={field.type==='number'?'number':'text'} placeholder={field.key.includes('date')||field.key==='effective_date'?'YYYY/MM/DD':field.key==='certificate_year'?'2025-2026':undefined} value={form[field.key]??''} onChange={e=>setForm((v:Row)=>({...v,[field.key]:e.target.value}))}/>}
-    {['biometric_code','upn'].includes(field.key)&&form[field.key]&&<div className="barcode-preview" aria-label={field.label}><div className="barcode-bars">{Array.from({length:48},(_,i)=><i key={i} style={{width:(i%4===0||i%7===0)?'3px':'1px',opacity:((String(form[field.key]).charCodeAt(i%String(form[field.key]).length)||i)*i)%5===0?.55:1}}/>)}</div><small>{form[field.key]}</small></div>}
+    {['biometric_code','upn'].includes(field.key)&&form[field.key]&&<div className="barcode-preview" aria-label={field.label}><div className="barcode-bars" role="img" aria-label={field.label}>{Array.from({length:Math.max(48,String(form[field.key]).length*6)},(_,i)=><i key={i} style={{width:(String(form[field.key]).charCodeAt(i%String(form[field.key]).length)+i*7)%3===0?'3px':'1px'}}/>)}</div><small>{form[field.key]}</small></div>}
    </label>)}</div>
    <div className="form-actions"><button className="primary compact" disabled={saving}><Save size={15}/>{saving?'پاشەکەوت دەکرێت...':'پاشەکەوتکردن'}</button><button type="button" className="secondary" onClick={()=>setForm({})}>داخستن</button></div>
   </form>}
-  {loading?<p className="muted">چاوەڕێ بکە...</p>:<div className="data-table-wrap"><table className="data-table"><thead><tr>{permanentInfoFields.map(f=><th key={f.key}>{f.label}</th>)}<th>کردار</th></tr></thead><tbody>{visible.map(r=><tr key={r.id}>{permanentInfoFields.map(f=><td key={f.key}>{f.key==='main_code'?(r.form_data?.main_code||departments.find(d=>d.id===r.department_id)?.main_code||'—'):f.key==='department_name'?(r.form_data?.department_name||departments.find(d=>d.id===r.department_id)?.department_name||'—'):f.key==='full_name'?(r.form_data?.full_name||r.full_name||'—'):f.key==='grade'||f.key==='stage'?(r.form_data?.[f.key]||'—'):(r.form_data?.[f.key]??r[f.key]??'—')}</td>)}<td><button className="secondary" onClick={()=>editPermanentInfo(r)}>دەستکاری</button></td></tr>)}</tbody></table></div>}
+  {loading?<p className="muted">چاوەڕێ بکە...</p>:<div className="data-table-wrap"><table className="data-table"><thead><tr>{permanentInfoFields.map(f=><th key={f.key}>{f.label}</th>)}<th>کردار</th></tr></thead><tbody>{visible.map(r=><tr key={r.id}>{permanentInfoFields.map(f=><td key={f.key}>{f.key==='salary_amount'&&r[f.key]!=null?Number(r[f.key]).toLocaleString('en-US')+' دینار':(r[f.key]??'—')}</td>)}<td><button className="secondary" onClick={()=>editPermanentInfo(r)}>دەستکاری</button></td></tr>)}</tbody></table></div>}
   {!loading&&visible.length===0&&<p className="muted empty-result">هیچ تۆمارێک نەدۆزرایەوە.</p>}
  </section>
  if(isInfo)return <section className="panel data-module" dir="rtl"><ModuleHeader title={title} onRefresh={load}/><div className="searchbox"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="گەڕان بە ژمارە یان ناوی فەرمانبەر"/></div>{loading?<p className="muted">چاوەڕێ بکە...</p>:<div className="data-table-wrap"><table className="data-table"><thead><tr>{['employee_no','full_name','department_id','biometric_code','upn'].map((k,i)=><th key={k}>{['ژمارە','ناوی چواری','ناوی فەرمانگە','کۆدی بایۆمێتری','کۆدی UPN'][i]}</th>)}</tr></thead><tbody>{visible.map(r=><tr key={r.id}>{['employee_no','full_name','department_id','biometric_code','upn'].map(k=><td key={k}>{display(r,k)}</td>)}</tr>)}</tbody></table></div>}{error&&<p className="error">{error}</p>}</section>
