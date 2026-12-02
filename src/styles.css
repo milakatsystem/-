@@ -667,3 +667,49 @@ footer{color:#91a8ba}
 .dashboard-delete-card label{display:block;margin:12px 0 7px;color:#fff;font-size:13px}
 .dashboard-delete-card input{width:100%;padding:12px;border:1px solid #9b5360;border-radius:8px;background:#081a28;color:#fff;font:inherit}
 @media(max-width:760px){.dashboard-data-grid{grid-template-columns:1fr}.dashboard-data-card{padding:14px}}
+
+
+/* Increase typography across all working modules, excluding dashboard and settings */
+.data-module .panel-head h2{font-size:19px!important;line-height:1.8}
+.data-module .panel-head .muted,
+.data-module>.muted,
+.data-module>.error,
+.data-module>.success{font-size:14px!important;line-height:2}
+.data-module .record-form .form-heading h3,
+.data-module .attachment-image-frame .form-heading h3{font-size:16px!important;line-height:1.8}
+.data-module .record-grid label>span,
+.data-module .employee-qr-fields label span,
+.data-module .employee-qr-search>label{font-size:13px!important;line-height:1.8}
+.data-module .record-grid input,
+.data-module .record-grid select,
+.data-module .record-grid textarea,
+.data-module .record-grid .locked-employee-value,
+.data-module .employee-qr-locked-field,
+.data-module .editable-combo-control input{font-size:14px!important;line-height:1.8}
+.data-module .data-table th,
+.data-module .data-table td{font-size:13px!important;line-height:1.8}
+.data-module .module-toolbar .searchbox input,
+.data-module .employee-qr-searchbox input,
+.data-module .permanent-employee-search-input{font-size:16px!important}
+.data-module .module-toolbar button,
+.data-module .form-actions button,
+.data-module .row-actions button,
+.data-module .employee-qr-results button,
+.data-module .employee-qr-clear-button,
+.data-module .permanent-employee-search-button,
+.data-module .permanent-employee-clear-button,
+.data-module .refresh-btn{font-size:14px!important;line-height:1.7}
+.data-module .employee-qr-preview h3{font-size:17px!important}
+.data-module .employee-qr-preview button{font-size:14px!important}
+.data-module .permanent-employee-options button,
+.data-module .permanent-employee-options p{font-size:14px!important;line-height:1.8}
+@media(max-width:760px){
+  .data-module .record-grid label>span,
+  .data-module .employee-qr-fields label span{font-size:13px!important}
+  .data-module .record-grid input,
+  .data-module .record-grid select,
+  .data-module .record-grid textarea,
+  .data-module .record-grid .locked-employee-value,
+  .data-module .data-table th,
+  .data-module .data-table td{font-size:14px!important}
+}
