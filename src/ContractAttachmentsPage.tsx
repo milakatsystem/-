@@ -63,7 +63,8 @@ export default function ContractAttachmentsPage() {
     setAttachmentUrls(Object.fromEntries(urlEntries))
   }
 
-  useEffect(() => { void loadEmployees(); employeeSearchRef.current?.focus() }, [])
+  useEffect(() => { void loadEmployees() }, [])
+  useEffect(() => { if (!loading) employeeSearchRef.current?.focus() }, [loading])
   useEffect(() => { void loadAttachments(selectedEmployeeId) }, [selectedEmployeeId])
   const selectedFilePreview = useMemo(() => file && file.type.startsWith('image/') ? URL.createObjectURL(file) : '', [file])
   useEffect(() => () => { if (selectedFilePreview) URL.revokeObjectURL(selectedFilePreview) }, [selectedFilePreview])
