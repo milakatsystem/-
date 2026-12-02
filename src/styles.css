@@ -599,3 +599,7 @@ footer{color:#91a8ba}
 .nav-item.logout svg,.nav-item.logout span,.nav-item.logout *{color:#fff!important}
 .nav-item.logout:hover{background:#741522!important;color:#fff!important;border-color:#8f1d2d!important}
 .nav-item.logout:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+
+/* Make the sign-out label more prominent */
+.nav-item.logout{font-size:16px!important;font-weight:800!important;}
