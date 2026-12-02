@@ -1,0 +1,157 @@
+import { useEffect, useMemo, useState } from 'react'
+import { Archive, Download, FilePlus2, RefreshCw, Search, X } from 'lucide-react'
+import { supabase } from './lib/supabase'
+
+type Row = Record<string, any>
+type Employee = Row & { department?: Row | null }
+
+const digits = (value: string) => value.replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
+const employeeName = (employee: Employee) => [employee.first_name, employee.second_name, employee.third_name, employee.fourth_name].filter(Boolean).join(' ') || employee.full_name || ''
+const dateLabel = (value: any) => value ? String(value).slice(0, 10).replace(/-/g, '/') : ''
+
+export default function PermanentAttachmentsPage() {
+  const [departments, setDepartments] = useState<Row[]>([])
+  const [employees, setEmployees] = useState<Employee[]>([])
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState('')
+  const [attachments, setAttachments] = useState<Row[]>([])
+  const [file, setFile] = useState<File | null>(null)
+  const [search, setSearch] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+
+  const selectedEmployee = employees.find(employee => employee.id === selectedEmployeeId) || null
+  const department = selectedEmployee?.department || departments.find(item => item.id === selectedEmployee?.department_id) || null
+  const visibleEmployees = useMemo(() => {
+    const q = digits(search.trim()).toLocaleLowerCase()
+    return employees.filter(employee => !q || [employee.employee_no, employee.upn, employeeName(employee), employee.department?.department_name, employee.department?.main_code].some(value => String(value || '').toLocaleLowerCase().includes(q)))
+  }, [employees, search])
+
+  async function loadEmployees() {
+    if (!supabase) { setError('پەیوەندی بە داتابەیس ئامادە نییە.'); setLoading(false); return }
+    setLoading(true); setError('')
+    const [departmentResult, employeeResult] = await Promise.all([
+      supabase.from('departments').select('id,main_code,governorate,district,department_name').order('main_code'),
+      supabase.from('employees').select('id,employee_no,department_id,employment_type,first_name,second_name,third_name,fourth_name,full_name,gender,date_of_birth,milak_type,employee_address,upn,residence_address,form_data,status').eq('employment_type', 'permanent').neq('status', 'inactive').order('employee_no').limit(5000)
+    ])
+    if (departmentResult.error || employeeResult.error) {
+      setError('بارکردنی زانیاری فەرمانبەرانی هەمیشەیی سەرکەوتوو نەبوو. مۆڵەتی بینینی زانیارییەکان بپشکنە.')
+      setLoading(false); return
+    }
+    const deps = departmentResult.data || []
+    setDepartments(deps)
+    setEmployees((employeeResult.data || []).map((employee: Row) => ({ ...employee, department: deps.find((dep: Row) => dep.id === employee.department_id) || null })))
+    setLoading(false)
+  }
+
+  async function loadAttachments(employeeId: string) {
+    if (!supabase || !employeeId) { setAttachments([]); return }
+    const result = await supabase.from('employee_attachments').select('*').eq('employee_id', employeeId).eq('attachment_type', 'permanent').order('uploaded_at', { ascending: false })
+    if (result.error) { setError('بارکردنی هاوپێچەکان سەرکەوتوو نەبوو. مۆڵەتی هاوپێچکردن بپشکنە.'); return }
+    setAttachments(result.data || [])
+  }
+
+  useEffect(() => { void loadEmployees() }, [])
+  useEffect(() => { void loadAttachments(selectedEmployeeId) }, [selectedEmployeeId])
+
+  async function uploadAttachment(event: React.FormEvent) {
+    event.preventDefault()
+    if (!supabase || !selectedEmployee || !file) return
+    setSaving(true); setError(''); setMessage('')
+    const safeName = file.name.replace(/[^\p{L}\p{N}._-]+/gu, '_').slice(-140) || 'document'
+    const path = `${selectedEmployee.id}/${Date.now()}-${safeName}`
+    const uploaded = await supabase.storage.from('employee-attachments').upload(path, file, { upsert: false, contentType: file.type || undefined })
+    if (uploaded.error) {
+      setError('بارکردنی فایل سەرکەوتوو نەبوو. مۆڵەتی هاوپێچکردن و قەبارەی فایل بپشکنە.')
+      setSaving(false); return
+    }
+    const saved = await supabase.from('employee_attachments').insert({
+      employee_id: selectedEmployee.id,
+      attachment_type: 'permanent',
+      storage_path: path,
+      file_name: file.name,
+      content_type: file.type || null
+    }).select('*').single()
+    if (saved.error) {
+      await supabase.storage.from('employee-attachments').remove([path])
+      setError('فایلەکە بارکرا، بەڵام تۆمارکردنی زانیاریی هاوپێچەکە سەرکەوتوو نەبوو.')
+      setSaving(false); return
+    }
+    setFile(null)
+    const input = document.getElementById('permanent-attachment-file') as HTMLInputElement | null
+    if (input) input.value = ''
+    setMessage('هاوپێچەکە بە سەرکەوتوویی بارکرا.')
+    await loadAttachments(selectedEmployee.id)
+    setSaving(false)
+  }
+
+  async function downloadAttachment(attachment: Row) {
+    if (!supabase) return
+    setError('')
+    const result = await supabase.storage.from('employee-attachments').createSignedUrl(attachment.storage_path, 60)
+    if (result.error || !result.data?.signedUrl) { setError('کردنەوەی فایل سەرکەوتوو نەبوو. مۆڵەتی بینینی هاوپێچەکان بپشکنە.'); return }
+    window.open(result.data.signedUrl, '_blank', 'noopener,noreferrer')
+  }
+
+  async function deleteAttachment(attachment: Row) {
+    if (!supabase || !window.confirm('دڵنیایت لە سڕینەوەی ئەم هاوپێچە؟')) return
+    setError(''); setMessage('')
+    const removed = await supabase.storage.from('employee-attachments').remove([attachment.storage_path])
+    if (removed.error) { setError('سڕینەوەی فایل سەرکەوتوو نەبوو.'); return }
+    const record = await supabase.from('employee_attachments').delete().eq('id', attachment.id)
+    if (record.error) { setError('فایلەکە سڕایەوە، بەڵام سڕینەوەی تۆماری هاوپێچەکە تەواو نەبوو.'); return }
+    setMessage('هاوپێچەکە سڕایەوە.')
+    await loadAttachments(selectedEmployeeId)
+  }
+
+  const fullName = selectedEmployee ? employeeName(selectedEmployee) : ''
+  const employeeData = selectedEmployee?.form_data || {}
+  const residence = employeeData.residence_address || employeeData.residence_place || selectedEmployee?.residence_address || ''
+  const fields = [
+    ['کۆدی سەرەکی', department?.main_code || ''],
+    ['ناوی پارێزگا', department?.governorate || ''],
+    ['ناوی قەزا', department?.district || ''],
+    ['ناوی فەرمانگە', department?.department_name || ''],
+    ['ژمارە', selectedEmployee?.employee_no || ''],
+    ['ناوی چواری فەرمانبەر', fullName],
+    ['ناونیشانی فەرمانبەری', selectedEmployee?.employee_address || employeeData.employee_address || ''],
+    ['ڕەگەز', selectedEmployee?.gender || employeeData.gender || ''],
+    ['بەرواری لە دایکبون', dateLabel(selectedEmployee?.date_of_birth || employeeData.date_of_birth)],
+    ['جۆری میلاک', selectedEmployee?.milak_type || employeeData.milak_type || ''],
+    ['شوێنی نیشتەجێ بون', residence],
+    ['کۆدی UPN', selectedEmployee?.upn || employeeData.upn || '']
+  ]
+
+  return <section className="panel data-module" dir="rtl">
+    <div className="panel-head">
+      <div><h2>هاوپێچی فەرمانبەرانی هەمیشەیی</h2><p className="muted">هەڵبژاردنی فەرمانبەر و بارکردن و بەڕێوەبردنی هاوپێچەکانی</p></div>
+      <button className="secondary refresh-btn" type="button" onClick={() => void loadEmployees()}><RefreshCw size={14}/> نوێکردنەوە</button>
+    </div>
+    {error && <p className="error">{error}</p>}
+    {message && <p className="success">{message}</p>}
+    <div className="record-form">
+      <div className="form-heading"><h3>هەڵبژاردنی فەرمانبەر</h3></div>
+      <div className="record-grid">
+        <label><span>گەڕان بە کۆدی سەرەکی، ژمارە، ناو یان UPN</span><div className="searchbox"><Search size={16}/><input value={search} onChange={event => setSearch(digits(event.target.value))} placeholder="زانیاری فەرمانبەر بنووسە..."/></div></label>
+        <label><span>فەرمانبەرانی هەمیشەیی</span><select value={selectedEmployeeId} onChange={event => setSelectedEmployeeId(event.target.value)} disabled={loading}><option value="">فەرمانبەر هەڵبژێرە</option>{visibleEmployees.map(employee => <option key={employee.id} value={employee.id}>{employee.department?.main_code || '—'} | {employee.employee_no || '—'} | {employeeName(employee)} | {employee.upn || ''}</option>)}</select></label>
+      </div>
+      {loading && <p className="muted">چاوەڕێ بکە...</p>}
+      {!loading && employees.length === 0 && <p className="muted">هیچ فەرمانبەرێکی هەمیشەیی نەدۆزرایەوە.</p>}
+      {selectedEmployee && <div className="record-grid attachment-employee-details">{fields.map(([label, value]) => <label key={label}><span>{label}</span><input value={value || '—'} readOnly aria-readonly="true"/></label>)}</div>}
+    </div>
+    {selectedEmployee && <>
+      <form className="record-form" onSubmit={uploadAttachment}>
+        <div className="form-heading"><h3>زیادکردنی هاوپێچ</h3></div>
+        <div className="record-grid">
+          <label className="wide"><span>فایلی هاوپێچ</span><input id="permanent-attachment-file" type="file" onChange={event => setFile(event.target.files?.[0] || null)} required/></label>
+        </div>
+        <div className="form-actions"><button className="primary compact" type="submit" disabled={!file || saving}><FilePlus2 size={15}/>{saving ? 'باردەکرێت...' : 'بارکردنی هاوپێچ'}</button><button className="secondary" type="button" onClick={() => { setFile(null); const input = document.getElementById('permanent-attachment-file') as HTMLInputElement | null; if (input) input.value = '' }}><X size={14}/> پاککردنەوە</button></div>
+      </form>
+      <div className="data-table-wrap"><table className="data-table"><thead><tr><th>ناوی فایل</th><th>جۆری فایل</th><th>بەرواری بارکردن</th><th>کردار</th></tr></thead><tbody>
+        {attachments.map(attachment => <tr key={attachment.id}><td>{attachment.file_name}</td><td>{attachment.content_type || '—'}</td><td>{dateLabel(attachment.uploaded_at)}</td><td><div className="row-actions"><button type="button" className="secondary" onClick={() => void downloadAttachment(attachment)}><Download size={13}/> کردنەوە</button><button type="button" className="danger-btn" onClick={() => void deleteAttachment(attachment)}><Archive size={13}/> سڕینەوە</button></div></td></tr>)}
+        {attachments.length === 0 && <tr><td colSpan={4}>هیچ هاوپێچێک بۆ ئەم فەرمانبەرە تۆمار نەکراوە.</td></tr>}
+      </tbody></table></div>
+    </>}
+  </section>
+}
