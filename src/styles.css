@@ -639,3 +639,9 @@ footer{color:#91a8ba}
 .topbar .breadcrumb{font-size:17px!important;font-weight:800!important;line-height:1.7;color:#fff!important}
 .topbar .breadcrumb span{font-size:17px!important;font-weight:700!important;color:#d9b86f!important;padding:0 10px}
 @media(max-width:760px){.topbar .breadcrumb{font-size:13px!important}.topbar .breadcrumb span{font-size:13px!important;padding:0 5px}}
+
+
+/* Larger calendar display in the upper-left area of the main dashboard */
+.today{min-height:58px!important;padding:14px 20px!important;gap:12px!important;border:2px solid #66849a!important;border-radius:13px!important;font-size:17px!important;font-weight:800!important;color:#fff!important;box-shadow:0 5px 16px #0003,inset 0 1px 0 #ffffff12!important}
+.today svg{width:23px!important;height:23px!important;flex:0 0 23px;color:#e2c47d!important}
+@media(max-width:760px){.today{min-height:48px!important;padding:10px 13px!important;font-size:14px!important;gap:8px!important}.today svg{width:19px!important;height:19px!important;flex-basis:19px}}
