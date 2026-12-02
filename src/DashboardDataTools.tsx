@@ -1,0 +1,181 @@
+import { useRef, useState } from 'react'
+import { Download, Upload, Trash2, ShieldAlert, Database, FileJson } from 'lucide-react'
+import { supabase } from './lib/supabase'
+
+type EmployeeKind = 'permanent' | 'contract'
+type BackupData = {
+  format: 'milakat-employee-backup'
+  version: 1
+  employment_type: EmployeeKind
+  created_at: string
+  tables: Record<string, any[]>
+  attachment_files: { bucket: string; path: string; file_name: string; content_type: string; base64: string }[]
+}
+const configs: Record<EmployeeKind, { label: string; infoTable: string; detailsTable: string; attachmentTable: string; bucket: string }> = {
+  permanent: { label: 'فەرمانبەرانی هەمیشەیی', infoTable: 'permanent_employee_information', detailsTable: 'permanent_employee_details', attachmentTable: 'employee_attachments', bucket: 'employee-attachments' },
+  contract: { label: 'فەرمانبەرانی گرێبەست', infoTable: 'contract_employee_information', detailsTable: 'contract_employee_details', attachmentTable: 'contract_employee_attachments', bucket: 'contract-employee-attachments' }
+}
+const relatedTables = ['employee_movements', 'unpaid_leaves']
+const chunk = <T,>(items: T[], size = 100) => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size))
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result).split(',')[1] || '')
+    reader.onerror = () => reject(new Error('خوێندنەوەی هاوپێچ سەرکەوتوو نەبوو.'))
+    reader.readAsDataURL(blob)
+  })
+}
+function base64ToBlob(value: string, type: string) {
+  const binary = atob(value)
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return new Blob([bytes], { type: type || 'application/octet-stream' })
+}
+async function fetchAll(table: string, query: any) {
+  const all: any[] = []
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await query.range(offset, offset + 999)
+    if (error) throw error
+    all.push(...(data || []))
+    if (!data || data.length < 1000) break
+  }
+  return all
+}
+async function insertBatches(table: string, rows: any[]) {
+  for (const batch of chunk(rows)) {
+    const { error } = await supabase!.from(table).upsert(batch)
+    if (error) throw error
+  }
+}
+export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
+  const [busy, setBusy] = useState('')
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [deleteKind, setDeleteKind] = useState<EmployeeKind | null>(null)
+  const [confirmation, setConfirmation] = useState('')
+  const permanentFile = useRef<HTMLInputElement>(null)
+  const contractFile = useRef<HTMLInputElement>(null)
+
+  async function exportBackup(kind: EmployeeKind) {
+    if (!supabase) return
+    const cfg = configs[kind]
+    setBusy('backup-' + kind); setMessage(''); setError('')
+    try {
+      const employees = await fetchAll('employees', supabase.from('employees').select('*').eq('employment_type', kind).order('created_at', { ascending: true }))
+      const ids = employees.map((r: any) => r.id).filter(Boolean)
+      const tables: Record<string, any[]> = { employees }
+      const tablesToFetch = [cfg.detailsTable, ...relatedTables, cfg.attachmentTable]
+      for (const table of tablesToFetch) {
+        let rows: any[] = []
+        for (const idsPart of chunk(ids)) {
+          if (idsPart.length) rows.push(...await fetchAll(table, supabase.from(table).select('*').in('employee_id', idsPart)))
+        }
+        tables[table] = rows
+      }
+      tables[cfg.infoTable] = await fetchAll(cfg.infoTable, supabase.from(cfg.infoTable).select('*').order('created_at', { ascending: true }))
+      const attachmentFiles: BackupData['attachment_files'] = []
+      for (const attachment of tables[cfg.attachmentTable] || []) {
+        if (!attachment.storage_path) continue
+        const { data, error: downloadError } = await supabase.storage.from(cfg.bucket).download(attachment.storage_path)
+        if (downloadError) throw downloadError
+        if (data) attachmentFiles.push({ bucket: cfg.bucket, path: attachment.storage_path, file_name: attachment.file_name || attachment.storage_path.split('/').pop() || 'attachment', content_type: attachment.content_type || data.type, base64: await blobToBase64(data) })
+      }
+      const backup: BackupData = { format: 'milakat-employee-backup', version: 1, employment_type: kind, created_at: new Date().toISOString(), tables, attachment_files: attachmentFiles }
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `milakat-${kind}-backup-${new Date().toISOString().slice(0, 10)}.json`
+      document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url)
+      setMessage(`باکەئەپی ${cfg.label} بە سەرکەوتوویی خەزن کرا.`)
+    } catch (e: any) { setError(e?.message || 'دروستکردنی باکەئەپی JSON سەرکەوتوو نەبوو.') }
+    finally { setBusy('') }
+  }
+
+  async function restoreBackup(kind: EmployeeKind, file?: File) {
+    if (!supabase || !file) return
+    const cfg = configs[kind]
+    setBusy('restore-' + kind); setMessage(''); setError('')
+    try {
+      const backup = JSON.parse(await file.text()) as BackupData
+      if (backup.format !== 'milakat-employee-backup' || backup.version !== 1 || backup.employment_type !== kind || !backup.tables || !Array.isArray(backup.tables.employees)) throw new Error('ئەم فایلە باکەئەپی دروستی ئەم جۆرە فەرمانبەرە نییە.')
+      const employees = backup.tables.employees
+      if (employees.some((r: any) => r.employment_type !== kind || !r.id)) throw new Error('ناوەڕۆکی فایلەکە پشتڕاست نەکرایەوە.')
+      await insertBatches('employees', employees)
+      for (const table of [cfg.detailsTable, ...relatedTables, cfg.attachmentTable, cfg.infoTable]) {
+        const rows = backup.tables[table] || []
+        if (rows.length) await insertBatches(table, rows)
+      }
+      for (const item of backup.attachment_files || []) {
+        if (item.bucket !== cfg.bucket || !item.path || !item.base64) continue
+        const { error: uploadError } = await supabase.storage.from(cfg.bucket).upload(item.path, base64ToBlob(item.base64, item.content_type), { upsert: true, contentType: item.content_type || 'application/octet-stream' })
+        if (uploadError) throw uploadError
+      }
+      setMessage(`گەڕاندنەوەی باکەئەپی ${cfg.label} تەواو بوو. ژمارەی فەرمانبەران: ${employees.length}`)
+    } catch (e: any) { setError(e?.message || 'گەڕاندنەوەی باکەئەپی JSON سەرکەوتوو نەبوو.') }
+    finally { setBusy(''); if (kind === 'permanent' && permanentFile.current) permanentFile.current.value = ''; if (kind === 'contract' && contractFile.current) contractFile.current.value = '' }
+  }
+
+  async function deleteAll(kind: EmployeeKind) {
+    if (!supabase || confirmation !== 'سڕینەوەی گشتی') return
+    const cfg = configs[kind]
+    setBusy('delete-' + kind); setMessage(''); setError('')
+    try {
+      const employees = await fetchAll('employees', supabase.from('employees').select('id').eq('employment_type', kind))
+      const ids = employees.map((r: any) => r.id).filter(Boolean)
+      const attachmentRows: any[] = []
+      for (const part of chunk(ids)) {
+        if (!part.length) continue
+        const { data, error: readError } = await supabase.from(cfg.attachmentTable).select('storage_path').in('employee_id', part)
+        if (readError) throw readError
+        attachmentRows.push(...(data || []))
+      }
+      const paths = attachmentRows.map(r => r.storage_path).filter(Boolean)
+      for (const part of chunk(paths, 1000)) {
+        const { error: storageError } = await supabase.storage.from(cfg.bucket).remove(part)
+        if (storageError) throw storageError
+      }
+      for (const table of [cfg.attachmentTable, ...relatedTables, cfg.detailsTable]) {
+        for (const part of chunk(ids)) {
+          if (!part.length) continue
+          const { error: deleteError } = await supabase.from(table).delete().in('employee_id', part)
+          if (deleteError) throw deleteError
+        }
+      }
+      for (const part of chunk(ids)) {
+        if (!part.length) continue
+        const { error: deleteError } = await supabase.from('employees').delete().in('id', part)
+        if (deleteError) throw deleteError
+      }
+      const { error: infoError } = await supabase.from(cfg.infoTable).delete().not('id', 'is', null)
+      if (infoError) throw infoError
+      setMessage(`سڕینەوەی زانیاری ${cfg.label} تەواو بوو. ژمارەی فەرمانبەرە سڕاوەکان: ${ids.length}`)
+      setDeleteKind(null); setConfirmation('')
+    } catch (e: any) { setError(e?.message || 'سڕینەوەی گشتی تەواو نەبوو. تکایە داتاکان بپشکنە.') }
+    finally { setBusy('') }
+  }
+
+  if (!isAdmin) return null
+  const actions: { kind: EmployeeKind; title: string; fileRef: React.RefObject<HTMLInputElement | null> }[] = [
+    { kind: 'permanent', title: configs.permanent.label, fileRef: permanentFile },
+    { kind: 'contract', title: configs.contract.label, fileRef: contractFile }
+  ]
+  return <section className="panel dashboard-data-tools" dir="rtl">
+    <div className="panel-head"><div><h2><Database size={19}/> بەڕێوەبردنی باکەئەپی زانیاری فەرمانبەران</h2><p className="muted">باکەئەپی JSON، گەڕاندنەوەی زانیاری و سڕینەوەی گشتی بە جیاوازی</p></div></div>
+    <div className="dashboard-data-grid">
+      {actions.map(({kind,title,fileRef}) => <article className="dashboard-data-card" key={kind}>
+        <h3>{title}</h3>
+        <div className="dashboard-data-buttons">
+          <button type="button" className="secondary" disabled={!!busy} onClick={() => void exportBackup(kind)}><Download size={16}/>{busy === 'backup-' + kind ? 'باکەئەپی JSON ئامادە دەکرێت...' : 'دروستکردنی باکەئەپی JSON'}</button>
+          <button type="button" className="secondary" disabled={!!busy} onClick={() => fileRef.current?.click()}><Upload size={16}/>گەڕاندنەوەی باکەئەپی JSON</button>
+          <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={e => void restoreBackup(kind, e.target.files?.[0])}/>
+          <button type="button" className="danger-dashboard-button" disabled={!!busy} onClick={() => { setDeleteKind(kind); setConfirmation(''); setError('') }}><Trash2 size={16}/>سڕینەوەی گشتی</button>
+        </div>
+      </article>)}
+    </div>
+    {message && <p className="success dashboard-data-message">{message}</p>}
+    {error && <p className="error dashboard-data-message">{error}</p>}
+    <p className="dashboard-data-note">فایلی باکەئەپ لە کۆمپیوتەرەکەت خەزن دەکرێت و دەتوانیت دواتر هەمان فایل بۆ گەڕاندنەوە هەڵبژێریت. فایلەکانی هاوپێچیش لە ناو JSON ـدا دەخرێن.</p>
+    {deleteKind && <div className="milakat-warning-backdrop" role="alertdialog" aria-modal="true"><div className="milakat-warning-card dashboard-delete-card"><h3><ShieldAlert size={21}/> ئاگاداری سڕینەوەی گشتی</h3><p>ئایا دڵنیایت لە سڕینەوەی هەموو زانیاری و هاوپێچەکانی {configs[deleteKind].label}؟ ئەم کردارە ناگەڕێتەوە.</p><label>بۆ پشتڕاستکردنەوە، ئەم دەقە بنووسە: <b>سڕینەوەی گشتی</b></label><input value={confirmation} onChange={e => setConfirmation(e.target.value)} autoComplete="off" placeholder="سڕینەوەی گشتی"/><div className="form-actions"><button type="button" className="danger-dashboard-button" disabled={confirmation !== 'سڕینەوەی گشتی' || !!busy} onClick={() => void deleteAll(deleteKind)}>{busy === 'delete-' + deleteKind ? 'سڕینەوە دەکرێت...' : 'پشتڕاستکردنەوەی سڕینەوە'}</button><button type="button" className="secondary" disabled={!!busy} onClick={() => {setDeleteKind(null);setConfirmation('')}}>پاشگەزبوونەوە</button></div></div></div>}
+  </section>
+}
