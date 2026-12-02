@@ -161,15 +161,17 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
   if((isIndependentInfo||employeeType==='permanent'||employeeType==='contract'||employeeType==='daily_wage'||moduleId==='reduce-permanent'||moduleId==='reduce-contract'||moduleId==='transfer-permanent'||moduleId==='transfer-contract')&&data.upn&&await hasDuplicateUpn(String(data.upn))){setDuplicateUpnWarning(true);setSaving(false);window.setTimeout(()=>{const input=document.getElementById(`${moduleId}-upn`) as HTMLInputElement|null;input?.focus();input?.select()},0);return}
   const payload:Row={form_data:data}
   let result:any
-  if(isPermanentInfo){
+  if(isIndependentInfo){
+   const infoFields=isPermanentInfo?permanentInfoFields:contractInfoFields;
    const standalone:Row={};
-   for(const field of permanentInfoFields){const raw=form[field.key];const value=field.type==='date'?normalizePermanentDate(String(raw||'')):raw;standalone[field.key]=value===''||value===undefined?null:field.key==='salary_amount'?moneyToNumber(String(value)):field.type==='date'?dateToDb(String(value)):value}
+   for(const field of infoFields){const raw=form[field.key];const value=field.type==='date'?normalizePermanentDate(String(raw||'')):raw;standalone[field.key]=value===''||value===undefined?null:field.key==='salary_amount'?moneyToNumber(String(value)):field.type==='date'?dateToDb(String(value)):value}
    standalone.department_name=standalone.department_name||'';
    standalone.full_name=standalone.full_name||'';
    standalone.updated_at=new Date().toISOString();
+   const infoTable=isPermanentInfo?'permanent_employee_information':'contract_employee_information';
    result=editing
-    ?await supabase.from('permanent_employee_information').update(standalone).eq('id',editing).select('id').single()
-    :await supabase.from('permanent_employee_information').insert(standalone).select('id').single();
+    ?await supabase.from(infoTable).update(standalone).eq('id',editing).select('id').single()
+    :await supabase.from(infoTable).insert(standalone).select('id').single();
   }else if(employeeType){
    const fullName=employeeType==='daily_wage'?String(data.full_name||''):[data.first_name,data.second_name,data.third_name,data.fourth_name].filter(Boolean).join(' ')
    const dep=departments.find(x=>String(x.main_code)===String(data.main_code))
