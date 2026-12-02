@@ -607,3 +607,15 @@ footer{color:#91a8ba}
 
 /* Make the settings navigation label more prominent */
 .nav-item.settings-nav{font-size:16px!important;font-weight:800!important;}
+
+
+/* Header identity: role, account email and live network indicator */
+.top-actions{margin-right:auto}
+.user-identity{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;direction:ltr;text-align:left}
+.user-identity-main{display:flex;align-items:center;gap:9px;direction:ltr}
+.user-identity-main strong{font-size:17px;font-weight:800;line-height:1.5;color:#fff;white-space:nowrap}
+.user-email{font-size:11px;line-height:1.4;color:#c1d0dc;direction:ltr;text-align:left;overflow-wrap:anywhere}
+.network-status{display:inline-flex;align-items:center;justify-content:center;color:#55d69a}
+.network-status svg{stroke-width:2.5}
+.network-status:has(svg.lucide-wifi-off){color:#ff7b82}
+@media(max-width:600px){.user-identity-main strong{font-size:14px}.user-email{font-size:10px}.user-identity{max-width:210px}}
