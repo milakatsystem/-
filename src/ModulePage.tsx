@@ -3,6 +3,7 @@ import JsBarcode from 'jsbarcode'
 import type { FormEvent, KeyboardEvent, ChangeEvent } from 'react'
 import { Search, Plus, Save, RefreshCw, Archive, X, ChevronsRight, ChevronLeft, ChevronRight, ChevronsLeft } from 'lucide-react'
 import { supabase } from './lib/supabase'
+import PermanentAttachmentsPage from './PermanentAttachmentsPage'
 
 type Field = { key:string; label:string; type?:'text'|'date'|'number'|'select'|'textarea'; options?:string[]; required?:boolean; wide?:boolean }
 type Row = Record<string, any>
@@ -99,6 +100,7 @@ export default function ModulePage({moduleId}:{moduleId:string}){
 }
 
 function ModulePageInstance({moduleId}:{moduleId:string}){
+ if(moduleId==='attachments')return <PermanentAttachmentsPage/>
  const [rows,setRows]=useState<Row[]>([]),[departments,setDepartments]=useState<Row[]>([]),[employees,setEmployees]=useState<Row[]>([]),[addressOptions,setAddressOptions]=useState<Row[]>([]),[gradeOptions,setGradeOptions]=useState<Row[]>([]),[optionRows,setOptionRows]=useState<Row[]>([])
  const [form,setForm]=useState<Row>({}),[editing,setEditing]=useState<string|null>(null),[search,setSearch]=useState(''),[employeePage,setEmployeePage]=useState(0)
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[focusMainCode,setFocusMainCode]=useState(false),[addressFocusRequest,setAddressFocusRequest]=useState(0),[upnWarning,setUpnWarning]=useState(false),[identityWarning,setIdentityWarning]=useState(''),[duplicateUpnWarning,setDuplicateUpnWarning]=useState(false)
