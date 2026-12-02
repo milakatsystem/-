@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Download, Upload, Trash2, ShieldAlert, Database, FileJson } from 'lucide-react'
+import { Download, Upload, Trash2, ShieldAlert, Database } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type EmployeeKind = 'permanent' | 'contract'
