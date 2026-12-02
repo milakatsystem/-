@@ -633,3 +633,9 @@ footer{color:#91a8ba}
 /* Larger, clearer sidebar brand and subtitle */
 .side-brand b{font-size:20px!important;font-weight:800!important;color:#fff!important;line-height:1.7}
 .side-brand small{font-size:15px!important;font-weight:600!important;color:#fff!important;line-height:1.7}
+
+
+/* Enlarge the system name and current section in the main page header */
+.topbar .breadcrumb{font-size:17px!important;font-weight:800!important;line-height:1.7;color:#fff!important}
+.topbar .breadcrumb span{font-size:17px!important;font-weight:700!important;color:#d9b86f!important;padding:0 10px}
+@media(max-width:760px){.topbar .breadcrumb{font-size:13px!important}.topbar .breadcrumb span{font-size:13px!important;padding:0 5px}}
