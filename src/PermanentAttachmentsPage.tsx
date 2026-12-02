@@ -52,9 +52,10 @@ export default function PermanentAttachmentsPage() {
     if (result.error) { setError('بارکردنی هاوپێچەکان سەرکەوتوو نەبوو. مۆڵەتی هاوپێچکردن بپشکنە.'); return }
     const rows = result.data || []
     setAttachments(rows)
+    const client = supabase
     const urlEntries = await Promise.all(rows.map(async (attachment: Row) => {
       if (!String(attachment.content_type || '').toLowerCase().startsWith('image/')) return [attachment.id, ''] as const
-      const signed = await supabase.storage.from('employee-attachments').createSignedUrl(attachment.storage_path, 3600)
+      const signed = await client.storage.from('employee-attachments').createSignedUrl(attachment.storage_path, 3600)
       return [attachment.id, signed.data?.signedUrl || ''] as const
     }))
     setAttachmentUrls(Object.fromEntries(urlEntries))
