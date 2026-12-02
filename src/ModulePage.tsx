@@ -34,7 +34,7 @@ const permanentInfoFields:Field[]=[
  f('residence_address','شوێنی نیشتەجێ بون'),f('residence_address_detail','ناونیشانی نیشتەجێ بون'),f('notes','تێبینی','textarea')
 ]
 
-const contractFields:Field[]=[...common,...names,...identity,note]
+const contractFields:Field[]=[...common,...names,...identity,f('residence_place','شوێنی نیشتەجێ بون'),note]
 const contractInfoFields:Field[]=[
  f('main_code','کۆدی سەرەکی','text',true),f('department_name','ناوی فەرمانگە','text',true),
  f('full_name','ناوی چواری','text',true),{...f('gender','ڕەگەز','select'),options:['نێر','مێ']},
