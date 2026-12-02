@@ -592,3 +592,10 @@ footer{color:#91a8ba}
 /* Soft red styling for the sign-out button */
 .nav-item.logout{background:#f6dada;color:#963f45;border:1px solid #e9bfc2}
 .nav-item.logout:hover{background:#efc4c8;color:#7f2932}
+
+
+/* Sign-out button: dark red background with white icon and label */
+.nav-item.logout{background:#8f1d2d!important;color:#fff!important;border:1px solid #a83a49!important}
+.nav-item.logout svg,.nav-item.logout span,.nav-item.logout *{color:#fff!important}
+.nav-item.logout:hover{background:#741522!important;color:#fff!important;border-color:#8f1d2d!important}
+.nav-item.logout:focus-visible{outline:2px solid #fff;outline-offset:2px}
