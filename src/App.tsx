@@ -258,6 +258,7 @@ export default function App() {
         <div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار و دەسەڵاتەکان' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div>
       </div>
     </section>
+    <footer className="login-copyright" onCopy={event=>event.preventDefault()} onCut={event=>event.preventDefault()} onContextMenu={event=>event.preventDefault()} onDragStart={event=>event.preventDefault()} onMouseDown={event=>event.preventDefault()} onSelect={event=>event.preventDefault()}>سەرجەم مافەکان پارێزراوە بۆ (بەرێوەبەرایەتی ئاوی دەوروبەری سلێمانی/سەرپەرشتیاری میلاكات ساڵی 2026/2026)©</footer>
   </main>
   const selected = sections.find(s => s.id === page)
   const grouped = ['فەرمانبەران','گۆڕانکارییەکانی فەرمانبەران','بەڕێوەبردنی دامەزراوەکان','زانیاری و خزمەتگوزارییەکان']
