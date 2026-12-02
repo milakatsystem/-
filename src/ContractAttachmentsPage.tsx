@@ -50,7 +50,7 @@ export default function ContractAttachmentsPage() {
 
   async function loadAttachments(employeeId: string) {
     if (!supabase || !employeeId) { setAttachments([]); return }
-    const result = await supabase.from('contract_employee_attachments').select('*').eq('employee_id', employeeId).eq('attachment_type', 'permanent').order('uploaded_at', { ascending: false })
+    const result = await supabase.from('contract_employee_attachments').select('*').eq('employee_id', employeeId).order('uploaded_at', { ascending: false })
     if (result.error) { setError('بارکردنی هاوپێچەکان سەرکەوتوو نەبوو. مۆڵەتی هاوپێچکردن بپشکنە.'); return }
     const rows = result.data || []
     setAttachments(rows)
