@@ -732,3 +732,12 @@ footer{color:#91a8ba}
     font-size:15px!important;
   }
 }
+
+
+/* Administrator user deletion controls in settings */
+.user-delete-settings{max-width:760px;margin-top:22px}
+.user-delete-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:end;max-width:620px}
+.user-delete-form label{grid-column:1/-1;color:#fff;font-size:14px;font-weight:700}
+.user-delete-form select{width:100%;min-height:46px;padding:10px 12px;border:1px solid #55758a;border-radius:9px;background:#091b2a;color:#fff;font:inherit;font-size:14px}
+.user-delete-form .danger-dashboard-button{min-height:46px}
+@media(max-width:600px){.user-delete-form{grid-template-columns:1fr}.user-delete-form label{grid-column:auto}.user-delete-form .danger-dashboard-button{width:100%}}
