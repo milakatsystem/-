@@ -58,7 +58,7 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
   const contractFile = useRef<HTMLInputElement>(null)
 
   async function exportBackup(kind: EmployeeKind) {
-    if (!supabase) return
+    if (!isAdmin || !supabase) return
     const cfg = configs[kind]
     setBusy('backup-' + kind); setMessage(''); setError('')
     try {
@@ -94,7 +94,7 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
   }
 
   async function restoreBackup(kind: EmployeeKind, file?: File) {
-    if (!supabase || !file) return
+    if (!isAdmin || !supabase || !file) return
     const cfg = configs[kind]
     setBusy('restore-' + kind); setMessage(''); setError('')
     try {
@@ -118,7 +118,7 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
   }
 
   async function deleteAll(kind: EmployeeKind) {
-    if (!supabase || confirmation !== 'سڕینەوەی گشتی') return
+    if (!isAdmin || !supabase || confirmation !== 'سڕینەوەی گشتی') return
     const cfg = configs[kind]
     setBusy('delete-' + kind); setMessage(''); setError('')
     try {
@@ -156,27 +156,27 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
     finally { setBusy('') }
   }
 
-  if (!isAdmin) return null
   const actions: { kind: EmployeeKind; title: string; fileRef: RefObject<HTMLInputElement | null> }[] = [
     { kind: 'permanent', title: configs.permanent.label, fileRef: permanentFile },
     { kind: 'contract', title: configs.contract.label, fileRef: contractFile }
   ]
   return <section className="panel dashboard-data-tools" dir="rtl">
     <div className="panel-head"><div><h2><Database size={19}/> بەڕێوەبردنی باکەئەپی زانیاری فەرمانبەران</h2><p className="muted">باکەئەپی JSON، گەڕاندنەوەی زانیاری و سڕینەوەی گشتی بە جیاوازی</p></div></div>
+    {!isAdmin && <p className="error dashboard-data-message">ئەم ئامرازانە تەنها بۆ سەرپەرشتیاری میلاكات چالاکن. هەژمارەکەت دەسەڵاتی سەرپەرشتیاری نییە.</p>}
     <div className="dashboard-data-grid">
       {actions.map(({kind,title,fileRef}) => <article className="dashboard-data-card" key={kind}>
         <h3>{title}</h3>
         <div className="dashboard-data-buttons">
-          <button type="button" className="secondary" disabled={!!busy} onClick={() => void exportBackup(kind)}><Download size={16}/>{busy === 'backup-' + kind ? 'باکەئەپی JSON ئامادە دەکرێت...' : 'دروستکردنی باکەئەپی JSON'}</button>
-          <button type="button" className="secondary" disabled={!!busy} onClick={() => fileRef.current?.click()}><Upload size={16}/>گەڕاندنەوەی باکەئەپی JSON</button>
+          <button type="button" className="secondary" disabled={!isAdmin || !!busy} onClick={() => void exportBackup(kind)}><Download size={16}/>{busy === 'backup-' + kind ? 'باکەئەپی JSON ئامادە دەکرێت...' : 'دروستکردنی باکەئەپی JSON'}</button>
+          <button type="button" className="secondary" disabled={!isAdmin || !!busy} onClick={() => fileRef.current?.click()}><Upload size={16}/>گەڕاندنەوەی باکەئەپی JSON</button>
           <input ref={fileRef} type="file" accept=".json,application/json" hidden onChange={e => void restoreBackup(kind, e.target.files?.[0])}/>
-          <button type="button" className="danger-dashboard-button" disabled={!!busy} onClick={() => { setDeleteKind(kind); setConfirmation(''); setError('') }}><Trash2 size={16}/>سڕینەوەی گشتی</button>
+          <button type="button" className="danger-dashboard-button" disabled={!isAdmin || !!busy} onClick={() => { setDeleteKind(kind); setConfirmation(''); setError('') }}><Trash2 size={16}/>سڕینەوەی گشتی</button>
         </div>
       </article>)}
     </div>
     {message && <p className="success dashboard-data-message">{message}</p>}
     {error && <p className="error dashboard-data-message">{error}</p>}
     <p className="dashboard-data-note">فایلی باکەئەپ لە کۆمپیوتەرەکەت خەزن دەکرێت و دەتوانیت دواتر هەمان فایل بۆ گەڕاندنەوە هەڵبژێریت. فایلەکانی هاوپێچیش لە ناو JSON ـدا دەخرێن.</p>
-    {deleteKind && <div className="milakat-warning-backdrop" role="alertdialog" aria-modal="true"><div className="milakat-warning-card dashboard-delete-card"><h3><ShieldAlert size={21}/> ئاگاداری سڕینەوەی گشتی</h3><p>ئایا دڵنیایت لە سڕینەوەی هەموو زانیاری و هاوپێچەکانی {configs[deleteKind].label}؟ ئەم کردارە ناگەڕێتەوە.</p><label>بۆ پشتڕاستکردنەوە، ئەم دەقە بنووسە: <b>سڕینەوەی گشتی</b></label><input value={confirmation} onChange={e => setConfirmation(e.target.value)} autoComplete="off" placeholder="سڕینەوەی گشتی"/><div className="form-actions"><button type="button" className="danger-dashboard-button" disabled={confirmation !== 'سڕینەوەی گشتی' || !!busy} onClick={() => void deleteAll(deleteKind)}>{busy === 'delete-' + deleteKind ? 'سڕینەوە دەکرێت...' : 'پشتڕاستکردنەوەی سڕینەوە'}</button><button type="button" className="secondary" disabled={!!busy} onClick={() => {setDeleteKind(null);setConfirmation('')}}>پاشگەزبوونەوە</button></div></div></div>}
+    {deleteKind && <div className="milakat-warning-backdrop" role="alertdialog" aria-modal="true"><div className="milakat-warning-card dashboard-delete-card"><h3><ShieldAlert size={21}/> ئاگاداری سڕینەوەی گشتی</h3><p>ئایا دڵنیایت لە سڕینەوەی هەموو زانیاری و هاوپێچەکانی {configs[deleteKind].label}؟ ئەم کردارە ناگەڕێتەوە.</p><label>بۆ پشتڕاستکردنەوە، ئەم دەقە بنووسە: <b>سڕینەوەی گشتی</b></label><input value={confirmation} onChange={e => setConfirmation(e.target.value)} autoComplete="off" placeholder="سڕینەوەی گشتی"/><div className="form-actions"><button type="button" className="danger-dashboard-button" disabled={!isAdmin || confirmation !== 'سڕینەوەی گشتی' || !!busy} onClick={() => void deleteAll(deleteKind)}>{busy === 'delete-' + deleteKind ? 'سڕینەوە دەکرێت...' : 'پشتڕاستکردنەوەی سڕینەوە'}</button><button type="button" className="secondary" disabled={!!busy} onClick={() => {setDeleteKind(null);setConfirmation('')}}>پاشگەزبوونەوە</button></div></div></div>}
   </section>
 }
