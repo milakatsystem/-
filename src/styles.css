@@ -775,3 +775,19 @@ footer{color:#91a8ba}
   }
   .app-shell .content{padding-bottom:100px}
 }
+
+
+/* Best-effort copy protection for the fixed copyright notice. */
+.app-shell footer{
+  -webkit-user-select:none !important;
+  -moz-user-select:none !important;
+  -ms-user-select:none !important;
+  user-select:none !important;
+  -webkit-touch-callout:none !important;
+  cursor:default;
+}
+.app-shell footer::selection,
+.app-shell footer *::selection{
+  background:transparent !important;
+  color:inherit !important;
+}
