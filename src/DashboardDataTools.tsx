@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import type { RefObject } from 'react'
 import { Download, Upload, Trash2, ShieldAlert, Database } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
