@@ -548,3 +548,24 @@ footer{color:#91a8ba}
   .permanent-employee-searchbar .permanent-employee-search-button{grid-row:2!important}
   .permanent-employee-searchbar .permanent-employee-clear-button{grid-row:3!important}
 }
+
+
+/* Employee QR identity view: read-only, non-selectable fields */
+.employee-qr-search{position:relative;max-width:760px;margin:18px auto 22px}
+.employee-qr-search>label{display:block;margin-bottom:8px;font-weight:700}
+.employee-qr-results{position:absolute;z-index:20;top:100%;right:0;left:0;max-height:300px;overflow:auto;background:var(--panel,#fff);border:1px solid var(--border,#ccd5df);border-radius:10px;box-shadow:0 8px 24px #0002}
+.employee-qr-results button{display:block;width:100%;padding:11px 14px;text-align:right;background:transparent;border:0;border-bottom:1px solid var(--border,#e3e8ed);color:inherit;cursor:pointer}
+.employee-qr-results button:hover{background:var(--surface,#eef4f8)}
+.employee-qr-results p{padding:12px}
+.employee-qr-content{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+.employee-qr-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;user-select:none;-webkit-user-select:none}
+.employee-qr-fields label{display:block;min-width:0}
+.employee-qr-fields label span{display:block;margin-bottom:7px;font-weight:700}
+.employee-qr-locked-field{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--border,#cbd5df);border-radius:9px;background:var(--surface,#f3f6f8);color:var(--text,#172b3a);user-select:none;-webkit-user-select:none;caret-color:transparent;cursor:default}
+.employee-qr-preview{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px;border:1px solid var(--border,#d5dde5);border-radius:14px;background:var(--surface,#f7f9fb)}
+.employee-qr-preview h3{margin:0}
+.employee-qr-preview canvas{max-width:100%;height:auto!important;image-rendering:pixelated;background:#fff;border-radius:8px}
+.employee-qr-preview button{width:100%;justify-content:center}
+.employee-qr-empty{text-align:center;padding:28px 12px}
+@media(max-width:800px){.employee-qr-content{grid-template-columns:1fr}.employee-qr-preview{max-width:360px;width:100%;margin:auto}}
+@media(max-width:560px){.employee-qr-fields{grid-template-columns:1fr}}
