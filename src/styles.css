@@ -624,3 +624,7 @@ footer{color:#91a8ba}
 /* Enlarge the account email beneath the administrator title */
 .user-email{font-size:15px!important;font-weight:600!important;}
 @media(max-width:600px){.user-email{font-size:13px!important}}
+
+
+/* Make the dashboard navigation label more prominent */
+.nav-item.dashboard-nav{font-size:16px!important;font-weight:800!important;}
