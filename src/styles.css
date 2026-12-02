@@ -422,43 +422,68 @@ footer{color:#91a8ba}
 }
 
 
-/* Final proportion pass: give the employee name field maximum horizontal space */
+/* Permanent employee search: full-width name field, actions on a separate row */
+.record-grid > .permanent-employee-picker{
+  grid-column:1 / -1;
+  width:100%;
+  min-width:0;
+}
+.permanent-employee-picker,
+.permanent-employee-picker *{
+  box-sizing:border-box;
+}
 .permanent-employee-searchbar{
   display:grid!important;
-  grid-template-columns:minmax(0,1fr) 112px 136px!important;
-  gap:10px!important;
-  padding:10px!important;
-  align-items:stretch!important;
+  grid-template-columns:minmax(0,1fr) 150px 170px!important;
+  grid-template-rows:auto auto;
+  gap:10px 12px!important;
+  width:100%;
+  min-width:0;
+  padding:12px!important;
+  align-items:stretch;
 }
 .permanent-employee-searchbar .permanent-employee-search-input{
-  min-width:0!important;
+  grid-column:1 / -1!important;
+  grid-row:1;
+  display:block;
   width:100%!important;
-  height:66px!important;
-  min-height:66px!important;
+  min-width:0!important;
+  height:68px!important;
+  min-height:68px!important;
   padding:14px 20px!important;
   direction:rtl;
   text-align:right;
-  font-size:16px!important;
-  letter-spacing:0;
   white-space:nowrap;
+  overflow:hidden;
+  text-overflow:clip;
+  font-size:17px!important;
+  line-height:1.5;
+}
+.permanent-employee-searchbar .permanent-employee-search-button{
+  grid-column:2;
+  grid-row:2;
+}
+.permanent-employee-searchbar .permanent-employee-clear-button{
+  grid-column:3;
+  grid-row:2;
 }
 .permanent-employee-searchbar button{
   width:100%!important;
   min-width:0!important;
-  height:66px!important;
-  min-height:66px!important;
-  padding:8px 9px!important;
-  gap:7px!important;
-  font-size:13px!important;
+  height:52px!important;
+  min-height:52px!important;
+  padding:8px 12px!important;
+  gap:8px!important;
+  font-size:14px!important;
 }
-@media(min-width:1100px){
-  .permanent-employee-searchbar{
-    grid-template-columns:minmax(0,1fr) 118px 142px!important;
-    gap:12px!important;
-  }
-  .permanent-employee-searchbar .permanent-employee-search-input{
-    font-size:17px!important;
-  }
+.permanent-employee-options{
+  width:100%;
+  min-width:0;
+}
+.permanent-employee-options button{
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.8;
 }
 @media(max-width:760px){
   .permanent-employee-searchbar{
@@ -467,19 +492,21 @@ footer{color:#91a8ba}
   }
   .permanent-employee-searchbar .permanent-employee-search-input{
     grid-column:1 / -1!important;
-    height:60px!important;
-    min-height:60px!important;
+    height:62px!important;
+    min-height:62px!important;
+    font-size:16px!important;
   }
-  .permanent-employee-searchbar button{
-    height:52px!important;
-    min-height:52px!important;
-  }
+  .permanent-employee-searchbar .permanent-employee-search-button{grid-column:1;grid-row:2}
+  .permanent-employee-searchbar .permanent-employee-clear-button{grid-column:2;grid-row:2}
 }
 @media(max-width:380px){
   .permanent-employee-searchbar{
     grid-template-columns:minmax(0,1fr)!important;
   }
-  .permanent-employee-searchbar .permanent-employee-search-input{
-    grid-column:auto!important;
+  .permanent-employee-searchbar .permanent-employee-search-button,
+  .permanent-employee-searchbar .permanent-employee-clear-button{
+    grid-column:1;
   }
+  .permanent-employee-searchbar .permanent-employee-search-button{grid-row:2}
+  .permanent-employee-searchbar .permanent-employee-clear-button{grid-row:3}
 }
