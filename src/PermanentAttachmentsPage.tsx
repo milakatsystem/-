@@ -53,7 +53,7 @@ export default function PermanentAttachmentsPage() {
     const rows = result.data || []
     setAttachments(rows)
     const urlEntries = await Promise.all(rows.map(async (attachment: Row) => {
-      if (!String(attachment.content_type || '').toLowerCase().startsWith('image/jpeg')) return [attachment.id, ''] as const
+      if (!String(attachment.content_type || '').toLowerCase().startsWith('image/')) return [attachment.id, ''] as const
       const signed = await supabase.storage.from('employee-attachments').createSignedUrl(attachment.storage_path, 3600)
       return [attachment.id, signed.data?.signedUrl || ''] as const
     }))
@@ -62,17 +62,16 @@ export default function PermanentAttachmentsPage() {
 
   useEffect(() => { void loadEmployees() }, [])
   useEffect(() => { void loadAttachments(selectedEmployeeId) }, [selectedEmployeeId])
-  const selectedFilePreview = useMemo(() => file ? URL.createObjectURL(file) : '', [file])
+  const selectedFilePreview = useMemo(() => file && file.type.startsWith('image/') ? URL.createObjectURL(file) : '', [file])
   useEffect(() => () => { if (selectedFilePreview) URL.revokeObjectURL(selectedFilePreview) }, [selectedFilePreview])
 
   async function uploadAttachment(event: React.FormEvent) {
     event.preventDefault()
     if (!supabase || !selectedEmployee || !file) return
-    if (file.type !== 'image/jpeg' && !/\\.jpe?g$/i.test(file.name)) { setError('تەنها فایلی وێنەی JPG یان JPEG ڕێگەپێدراوە.'); return }
     setSaving(true); setError(''); setMessage('')
     const safeName = file.name.replace(/[^\p{L}\p{N}._-]+/gu, '_').slice(-140) || 'document'
     const path = `${selectedEmployee.id}/${Date.now()}-${safeName}`
-    const uploaded = await supabase.storage.from('employee-attachments').upload(path, file, { upsert: false, contentType: 'image/jpeg' })
+    const uploaded = await supabase.storage.from('employee-attachments').upload(path, file, { upsert: false, contentType: file.type || 'application/octet-stream' })
     if (uploaded.error) {
       setError('بارکردنی فایل سەرکەوتوو نەبوو. مۆڵەتی هاوپێچکردن و قەبارەی فایل بپشکنە.')
       setSaving(false); return
@@ -82,7 +81,7 @@ export default function PermanentAttachmentsPage() {
       attachment_type: 'permanent',
       storage_path: path,
       file_name: file.name,
-      content_type: 'image/jpeg'
+      content_type: file.type || null
     }).select('*').single()
     if (saved.error) {
       await supabase.storage.from('employee-attachments').remove([path])
@@ -155,9 +154,9 @@ export default function PermanentAttachmentsPage() {
       <form className="record-form" onSubmit={uploadAttachment}>
         <div className="form-heading"><h3>زیادکردنی هاوپێچ</h3></div>
         <div className="record-grid">
-          <label className="wide"><span>فایلی هاوپێچ</span><input id="permanent-attachment-file" type="file" accept=".jpg,.jpeg,image/jpeg" onChange={event => { const chosen = event.target.files?.[0] || null; if (chosen && chosen.type !== 'image/jpeg' && !/\\.jpe?g$/i.test(chosen.name)) { setFile(null); setError('تەنها فایلی وێنەی JPG یان JPEG ڕێگەپێدراوە.'); event.currentTarget.value = ''; return } setError(''); setFile(chosen) }} required/></label>
+          <label className="wide"><span>فایلی هاوپێچ</span><input id="permanent-attachment-file" type="file" onChange={event => { setError(''); setFile(event.target.files?.[0] || null) }} required/></label>
         </div>
-        {selectedFilePreview && <div className="attachment-image-frame"><div className="form-heading"><h3>پێشبینینی وێنەی هاوپێچ</h3></div><img src={selectedFilePreview} alt="پێشبینینی وێنەی هاوپێچ" style={{display:'block',width:'100%',maxHeight:'70vh',objectFit:'contain',borderRadius:12,background:'#111827'}}/><p className="muted">{file?.name}</p></div>}
+        {file && <div className="attachment-image-frame"><div className="form-heading"><h3>پێشبینینی وێنەی هاوپێچ</h3></div>{selectedFilePreview ? <img src={selectedFilePreview} alt="پێشبینینی وێنەی هاوپێچ" style={{display:'block',width:'100%',maxHeight:'70vh',objectFit:'contain',borderRadius:12,background:'#111827'}}/> : <p className="muted">ئەم فایلە وێنە نییە؛ بەڵام دەتوانیت باریکەیت. پێشبینین: {file.type || 'جۆری فایل دیاری نەکراوە'}</p>}<p className="muted">{file?.name}</p></div>}
         <div className="form-actions"><button className="primary compact" type="submit" disabled={!file || saving}><FilePlus2 size={15}/>{saving ? 'باردەکرێت...' : 'بارکردنی هاوپێچ'}</button><button className="secondary" type="button" onClick={() => { setFile(null); const input = document.getElementById('permanent-attachment-file') as HTMLInputElement | null; if (input) input.value = '' }}><X size={14}/> پاککردنەوە</button></div>
       </form>
       <div className="data-table-wrap"><table className="data-table"><thead><tr><th>ناوی فایل</th><th>بەرواری بارکردن</th><th>کردار</th></tr></thead><tbody>
