@@ -4,6 +4,7 @@ import type { FormEvent, KeyboardEvent, ChangeEvent } from 'react'
 import { Search, Plus, Save, RefreshCw, Archive, X, ChevronsRight, ChevronLeft, ChevronRight, ChevronsLeft } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import PermanentAttachmentsPage from './PermanentAttachmentsPage'
+import ContractAttachmentsPage from './ContractAttachmentsPage'
 
 type Field = { key:string; label:string; type?:'text'|'date'|'number'|'select'|'textarea'; options?:string[]; required?:boolean; wide?:boolean }
 type Row = Record<string, any>
@@ -79,7 +80,7 @@ const titles:Record<string,string>={
  'hire-permanent':'دامەزراندنی فەرمانبەری هەمیشەیی','hire-contract':'دامەزراندنی فەرمانبەری گرێبەست',
  'transfer-permanent':'تەنسیبی فەرمانبەرانی هەمیشەیی','transfer-contract':'تەنسیبی فەرمانبەرانی گرێبەست',
  'permanent-info':'زانیاری فەرمانبەری هەمیشەیی','contract-info':'زانیاری فەرمانبەری گرێبەست',
- attachments:'هاوپێچی فەرمانبەرانی هەمیشەیی',qr:'کۆدی QR و بارکۆدی فەرمانبەران'
+ attachments:'هاوپێچی فەرمانبەرانی هەمیشەیی','contract-attachments':'هاوپێچی فەرمانبەرانی گرێبەست',qr:'کۆدی QR و بارکۆدی فەرمانبەران'
 }
 const movementTypes:Record<string,string>={'add-permanent':'addition_permanent','add-contract':'addition_contract','reduce-permanent':'departure_permanent','reduce-contract':'departure_contract','hire-permanent':'appointment_permanent','hire-contract':'appointment_contract','transfer-permanent':'secondment_permanent','transfer-contract':'secondment_contract'}
 const blank=(fields:Field[])=>Object.fromEntries(fields.map(x=>[x.key,'']))
@@ -101,6 +102,7 @@ export default function ModulePage({moduleId}:{moduleId:string}){
 
 function ModulePageInstance({moduleId}:{moduleId:string}){
  if(moduleId==='attachments')return <PermanentAttachmentsPage/>
+ if(moduleId==='contract-attachments')return <ContractAttachmentsPage/>
  const [rows,setRows]=useState<Row[]>([]),[departments,setDepartments]=useState<Row[]>([]),[employees,setEmployees]=useState<Row[]>([]),[addressOptions,setAddressOptions]=useState<Row[]>([]),[gradeOptions,setGradeOptions]=useState<Row[]>([]),[optionRows,setOptionRows]=useState<Row[]>([])
  const [form,setForm]=useState<Row>({}),[editing,setEditing]=useState<string|null>(null),[search,setSearch]=useState(''),[employeePage,setEmployeePage]=useState(0)
  const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[focusMainCode,setFocusMainCode]=useState(false),[addressFocusRequest,setAddressFocusRequest]=useState(0),[upnWarning,setUpnWarning]=useState(false),[identityWarning,setIdentityWarning]=useState(''),[duplicateUpnWarning,setDuplicateUpnWarning]=useState(false)
