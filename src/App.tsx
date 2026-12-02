@@ -24,7 +24,7 @@ const sections = [
   { id: 'salary', title: 'مووچە و پلە و قۆناغ', icon: Banknote, group: 'زانیاری و خزمەتگوزارییەکان' },
   { id: 'unpaid', title: 'مۆڵەتی بێ مووچە', icon: CalendarDays, group: 'زانیاری و خزمەتگوزارییەکان' },
   { id: 'addresses', title: 'ناونیشانی فەرمانبەرێتی بە کوردی و عەرەبی', icon: BookOpen, group: 'زانیاری و خزمەتگوزارییەکان' },
-  { id: 'attachments', title: 'هاوپێچ و بەڵگەنامەکانی فەرمانبەران', icon: FolderOpen, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'attachments', title: 'هاوپێچی فەرمانبەرانی هەمیشەیی', icon: FolderOpen, group: 'زانیاری و خزمەتگوزارییەکان' },
   { id: 'qr', title: 'کۆدی QR و بارکۆدی فەرمانبەران', icon: Fingerprint, group: 'زانیاری و خزمەتگوزارییەکان' },
 ]
 const digits = (s: string) => s.replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
