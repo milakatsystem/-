@@ -619,3 +619,8 @@ footer{color:#91a8ba}
 .network-status svg{stroke-width:2.5}
 .network-status:has(svg.lucide-wifi-off){color:#ff7b82}
 @media(max-width:600px){.user-identity-main strong{font-size:14px}.user-email{font-size:10px}.user-identity{max-width:210px}}
+
+
+/* Enlarge the account email beneath the administrator title */
+.user-email{font-size:15px!important;font-weight:600!important;}
+@media(max-width:600px){.user-email{font-size:13px!important}}
