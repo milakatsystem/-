@@ -569,3 +569,22 @@ footer{color:#91a8ba}
 .employee-qr-empty{text-align:center;padding:28px 12px}
 @media(max-width:800px){.employee-qr-content{grid-template-columns:1fr}.employee-qr-preview{max-width:360px;width:100%;margin:auto}}
 @media(max-width:560px){.employee-qr-fields{grid-template-columns:1fr}}
+
+
+/* QR search refinements: prominent wide input, inline clear, visible result list */
+.employee-qr-search{position:relative;max-width:980px;margin:20px auto 0}
+.employee-qr-search>label{display:block;margin-bottom:9px;font-size:15px;font-weight:750;color:var(--text,#142433)}
+.employee-qr-searchbar{display:flex;align-items:stretch;gap:10px;width:100%}
+.employee-qr-searchbox{display:flex;align-items:center;gap:12px;flex:1;min-width:0;min-height:58px;padding:0 17px;border:2px solid #7895aa;border-radius:13px;background:#fff;color:#23394a;box-shadow:0 3px 12px #10253612;transition:border-color .18s,box-shadow .18s}
+.employee-qr-searchbox:focus-within{border-color:#1769aa;box-shadow:0 0 0 4px #1769aa1c}
+.employee-qr-searchbox input{flex:1;min-width:0;height:54px;border:0!important;outline:0!important;background:transparent!important;color:#111!important;font-size:17px;font-weight:600}
+.employee-qr-searchbox input::placeholder{color:#6b7783;font-weight:400}
+.employee-qr-clear-button{flex:0 0 145px;min-width:125px;border:1px solid #9aaab8;border-radius:12px;background:#e9eef2;color:#172b3a;font-weight:700;cursor:pointer}
+.employee-qr-clear-button:hover{background:#dce5eb}
+.employee-qr-results{position:static;z-index:auto;max-height:270px;overflow:auto;margin-top:9px;background:#fff;border:1px solid #cbd5df;border-radius:12px;box-shadow:0 5px 18px #10253612}
+.employee-qr-results button{display:block;width:100%;padding:12px 16px;text-align:right;background:#fff;border:0;border-bottom:1px solid #e5e9ed;color:#111!important;font-size:15px;font-weight:600;cursor:pointer}
+.employee-qr-results button:hover,.employee-qr-results button:focus{background:#edf4f8;color:#000!important}
+.employee-qr-results p{padding:12px;color:#111}
+.employee-qr-content{margin-top:34px}
+.employee-qr-empty{margin-top:32px}
+@media(max-width:560px){.employee-qr-searchbar{flex-direction:column}.employee-qr-clear-button{flex-basis:auto;min-height:48px;width:100%}.employee-qr-searchbox{min-height:54px}.employee-qr-searchbox input{font-size:15px}}
