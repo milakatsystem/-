@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent, FocusEvent, ChangeEvent } from 'react'
-import { Activity, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, Eye, EyeOff, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, ShieldCheck, UserCog, Users, Trash2, X, Wifi, WifiOff } from 'lucide-react'
+import { Activity, Database, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, Eye, EyeOff, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, ShieldCheck, UserCog, Users, Trash2, X, Wifi, WifiOff } from 'lucide-react'
 import { supabase, supabaseReady } from './lib/supabase'
 import ModulePage from './ModulePage'
 import DashboardDataTools from './DashboardDataTools'
