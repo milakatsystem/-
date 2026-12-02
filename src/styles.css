@@ -588,3 +588,7 @@ footer{color:#91a8ba}
 .employee-qr-content{margin-top:34px}
 .employee-qr-empty{margin-top:32px}
 @media(max-width:560px){.employee-qr-searchbar{flex-direction:column}.employee-qr-clear-button{flex-basis:auto;min-height:48px;width:100%}.employee-qr-searchbox{min-height:54px}.employee-qr-searchbox input{font-size:15px}}
+
+/* Soft red styling for the sign-out button */
+.nav-item.logout{background:#f6dada;color:#963f45;border:1px solid #e9bfc2}
+.nav-item.logout:hover{background:#efc4c8;color:#7f2932}
