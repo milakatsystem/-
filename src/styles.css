@@ -603,3 +603,7 @@ footer{color:#91a8ba}
 
 /* Make the sign-out label more prominent */
 .nav-item.logout{font-size:16px!important;font-weight:800!important;}
+
+
+/* Make the settings navigation label more prominent */
+.nav-item.settings-nav{font-size:16px!important;font-weight:800!important;}
