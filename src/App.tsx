@@ -159,13 +159,14 @@ export default function App() {
   useEffect(() => {
     if (!supabase) { setLoading(false); return }
     supabase.auth.getSession().then(({ data }) => { setUser(data.session?.user ?? null); setLoading(false) })
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => { setUser(session?.user ?? null); setIsSystemAdmin(false) })
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => { setUser(session?.user ?? null) })
     return () => data.subscription.unsubscribe()
   }, [])
   useEffect(() => {
     let active = true
     async function checkRole() {
       if (!supabase || !user?.id) { if (active) setIsSystemAdmin(false); return }
+      if (active) setIsSystemAdmin(false)
       const { data, error } = await supabase.rpc('milakat_is_system_admin')
       if (active) setIsSystemAdmin(!error && data === true)
     }
