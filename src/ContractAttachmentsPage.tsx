@@ -151,7 +151,7 @@ export default function ContractAttachmentsPage() {
         </label>
       </div>
       {loading && <p className="muted">چاوەڕێ بکە...</p>}
-      {!loading && employees.length === 0 && <p className="muted">هیچ فەرمانبەرێکی هەمیشەیی نەدۆزرایەوە.</p>}
+      {!loading && employees.length === 0 && <p className="muted">هیچ فەرمانبەرێکی گرێبەست نەدۆزرایەوە.</p>}
       {selectedEmployee && <div className="record-grid attachment-employee-details locked-employee-details" onCopy={event => event.preventDefault()} onCut={event => event.preventDefault()} onContextMenu={event => event.preventDefault()}>{fields.map(([label, value]) => <label key={label}><span>{label}</span><div className="locked-employee-value" aria-readonly="true" tabIndex={-1}><LockKeyhole size={14}/><span>{value || '—'}</span></div></label>)}</div>}
     </div>
     {selectedEmployee && <>
