@@ -78,7 +78,7 @@ const titles:Record<string,string>={
  'hire-permanent':'دامەزراندنی فەرمانبەری هەمیشەیی','hire-contract':'دامەزراندنی فەرمانبەری گرێبەست',
  'transfer-permanent':'تەنسیبی فەرمانبەرانی هەمیشەیی','transfer-contract':'تەنسیبی فەرمانبەرانی گرێبەست',
  'permanent-info':'زانیاری فەرمانبەری هەمیشەیی','contract-info':'زانیاری فەرمانبەری گرێبەست',
- attachments:'هاوپێچی فەرمانبەرانی هەمیشەیی',qr:'کۆدی QR و بارکۆدی فەرمانبەران'
+ attachments:'هاوپێچی فەرمانبەران',qr:'کۆدی QR و بارکۆدی فەرمانبەران'
 }
 const movementTypes:Record<string,string>={'add-permanent':'addition_permanent','add-contract':'addition_contract','reduce-permanent':'departure_permanent','reduce-contract':'departure_contract','hire-permanent':'appointment_permanent','hire-contract':'appointment_contract','transfer-permanent':'secondment_permanent','transfer-contract':'secondment_contract'}
 const blank=(fields:Field[])=>Object.fromEntries(fields.map(x=>[x.key,'']))
