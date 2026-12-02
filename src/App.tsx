@@ -27,6 +27,7 @@ const sections = [
   { id: 'attachments', title: 'هاوپێچی فەرمانبەرانی هەمیشەیی', icon: FolderOpen, group: 'زانیاری و خزمەتگوزارییەکان' },
   { id: 'contract-attachments', title: 'هاوپێچی فەرمانبەرانی گرێبەست', icon: FolderOpen, group: 'زانیاری و خزمەتگوزارییەکان' },
   { id: 'qr', title: 'کۆدی QR ی فەرمانبەرانی هەمیشەیی', icon: Fingerprint, group: 'زانیاری و خزمەتگوزارییەکان' },
+  { id: 'contract-qr', title: 'کۆدی QR ی فەرمانبەرانی گرێبەست', icon: Fingerprint, group: 'زانیاری و خزمەتگوزارییەکان' },
 ]
 const digits = (s: string) => s.replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
 const arabicDigits = (s: string) => String(s).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
