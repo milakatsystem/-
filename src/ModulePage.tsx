@@ -246,6 +246,8 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
  if(moduleId==='qr'){
   const selectedQrEmployee=rows.find(r=>r.id===selectedQrEmployeeId)||null;
   const qrName=(r:Row)=>[r.first_name,r.second_name,r.third_name,r.fourth_name].filter(Boolean).join(' ')||r.full_name||'';
+  const qrSearchValue=latinDigits(search.trim()).toLocaleLowerCase();
+  const qrSearchResults=rows.filter(r=>r.employment_type==='permanent'&&r.status!=='inactive'&&(!qrSearchValue||(/^\\d+$/.test(qrSearchValue)?latinDigits(String(r.employee_no??'')).trim()===qrSearchValue:qrName(r).toLocaleLowerCase().includes(qrSearchValue))));
   const qrDepartment=(r:Row)=>r.department_name||departments.find(d=>d.id===r.department_id)?.department_name||r.form_data?.department_name||'';
   const qrDate=(v:any)=>v?dateToUi(String(v)):'';
   const qrValues=selectedQrEmployee?[
@@ -268,7 +270,7 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
      <div className="employee-qr-searchbox"><Search size={19}/><input ref={qrSearchInputRef} id="employee-qr-search-input" value={search} onChange={e=>{setSearch(latinDigits(e.target.value));setSelectedQrEmployeeId('')}} placeholder="ژمارە یان ناوی چواری فەرمانبەر بنووسە..." autoComplete="off"/></div>
      <button type="button" className="employee-qr-clear-button" onClick={()=>{setSearch('');setSelectedQrEmployeeId('');qrSearchInputRef.current?.focus()}}>پاککردنەوە</button>
     </div>
-    {search.trim()!==''&&!selectedQrEmployeeId&&<div className="employee-qr-results">{visible.slice(0,80).map(r=><button type="button" key={r.id} onClick={()=>{setSelectedQrEmployeeId(r.id);setSearch('')}}>{r.employee_no||'—'} | {qrName(r)}</button>)}{visible.length===0&&<p>هیچ فەرمانبەرێکی هەمیشەیی بەو ناو یان ژمارەیە نەدۆزرایەوە.</p>}</div>}
+    {search.trim()!==''&&!selectedQrEmployeeId&&<div className="employee-qr-results">{qrSearchResults.slice(0,80).map(r=><button type="button" key={r.id} onClick={()=>{setSelectedQrEmployeeId(r.id);setSearch('')}}>{r.employee_no||'—'} | {qrName(r)}</button>)}{qrSearchResults.length===0&&<p>هیچ فەرمانبەرێکی هەمیشەیی بەو ناو یان ژمارەیە نەدۆزرایەوە.</p>}</div>}
    </div>
    {loading?<p className="muted">چاوەڕێ بکە...</p>:selectedQrEmployee?<div className="employee-qr-content">
     <div className="employee-qr-fields" onCopy={preventCopy} onCut={preventCopy} onPaste={preventCopy} onContextMenu={preventCopy} onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&['a','c','x'].includes(e.key.toLowerCase()))e.preventDefault()}}>
