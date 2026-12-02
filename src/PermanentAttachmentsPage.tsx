@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Archive, Download, FilePlus2, RefreshCw, Search, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Archive, Download, FilePlus2, RefreshCw, Search, X, LockKeyhole } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type Row = Record<string, any>
@@ -21,12 +21,14 @@ export default function PermanentAttachmentsPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [employeePickerOpen, setEmployeePickerOpen] = useState(false)
+  const employeeSearchRef = useRef<HTMLInputElement>(null)
 
   const selectedEmployee = employees.find(employee => employee.id === selectedEmployeeId) || null
   const department = selectedEmployee?.department || departments.find(item => item.id === selectedEmployee?.department_id) || null
   const visibleEmployees = useMemo(() => {
     const q = digits(search.trim()).toLocaleLowerCase()
-    return employees.filter(employee => !q || [employee.employee_no, employee.upn, employeeName(employee), employee.department?.department_name, employee.department?.main_code].some(value => String(value || '').toLocaleLowerCase().includes(q)))
+    return employees.filter(employee => !q || [employee.employee_no, employeeName(employee)].some(value => digits(String(value || '')).toLocaleLowerCase().includes(q)))
   }, [employees, search])
 
   async function loadEmployees() {
@@ -61,7 +63,7 @@ export default function PermanentAttachmentsPage() {
     setAttachmentUrls(Object.fromEntries(urlEntries))
   }
 
-  useEffect(() => { void loadEmployees() }, [])
+  useEffect(() => { void loadEmployees(); employeeSearchRef.current?.focus() }, [])
   useEffect(() => { void loadAttachments(selectedEmployeeId) }, [selectedEmployeeId])
   const selectedFilePreview = useMemo(() => file && file.type.startsWith('image/') ? URL.createObjectURL(file) : '', [file])
   useEffect(() => () => { if (selectedFilePreview) URL.revokeObjectURL(selectedFilePreview) }, [selectedFilePreview])
@@ -144,12 +146,13 @@ export default function PermanentAttachmentsPage() {
     <div className="record-form">
       <div className="form-heading"><h3>هەڵبژاردنی فەرمانبەر</h3></div>
       <div className="record-grid">
-        <label><span>گەڕان بە کۆدی سەرەکی، ژمارە، ناو یان UPN</span><div className="searchbox"><Search size={16}/><input value={search} onChange={event => setSearch(digits(event.target.value))} placeholder="زانیاری فەرمانبەر بنووسە..."/></div></label>
-        <label><span>فەرمانبەرانی هەمیشەیی</span><select value={selectedEmployeeId} onChange={event => setSelectedEmployeeId(event.target.value)} disabled={loading}><option value="">فەرمانبەر هەڵبژێرە</option>{visibleEmployees.map(employee => <option key={employee.id} value={employee.id}>{employee.department?.main_code || '—'} | {employee.employee_no || '—'} | {employeeName(employee)} | {employee.upn || ''}</option>)}</select></label>
+        <label className="permanent-employee-picker"><span>فەرمانبەری هەمیشەیی (گەڕان بە ژمارە یان ناوی فەرمانبەر)</span><div className="searchbox"><Search size={16}/><input ref={employeeSearchRef} value={search} onFocus={() => setEmployeePickerOpen(true)} onChange={event => { setSearch(digits(event.target.value)); setSelectedEmployeeId(''); setEmployeePickerOpen(true) }} onKeyDown={event => { if (event.key === 'F2') { event.preventDefault(); setEmployeePickerOpen(true); employeeSearchRef.current?.focus() } if (event.key === 'Escape') setEmployeePickerOpen(false); if (event.key === 'Enter' && employeePickerOpen && visibleEmployees.length) { event.preventDefault(); setSelectedEmployeeId(visibleEmployees[0].id); setSearch(employeeName(visibleEmployees[0])); setEmployeePickerOpen(false) } }} placeholder="ژمارە یان ناوی فەرمانبەر بنووسە..." disabled={loading}/></div>
+          {employeePickerOpen && !loading && <div className="permanent-employee-options" role="listbox">{visibleEmployees.slice(0,100).map(employee => <button type="button" role="option" aria-selected={selectedEmployeeId===employee.id} key={employee.id} onMouseDown={event => event.preventDefault()} onClick={() => { setSelectedEmployeeId(employee.id); setSearch(employeeName(employee)); setEmployeePickerOpen(false); }}>{employee.employee_no || '—'} | {employeeName(employee)}</button>)}{visibleEmployees.length===0 && <p>هیچ فەرمانبەرێک بەو ژمارە یان ناوە نەدۆزرایەوە.</p>}{visibleEmployees.length>100 && <p>بۆ وردترکردنەوەی گەڕان، ژمارە یان ناوی فەرمانبەر تەواوتر بنووسە.</p>}</div>}
+        </label>
       </div>
       {loading && <p className="muted">چاوەڕێ بکە...</p>}
       {!loading && employees.length === 0 && <p className="muted">هیچ فەرمانبەرێکی هەمیشەیی نەدۆزرایەوە.</p>}
-      {selectedEmployee && <div className="record-grid attachment-employee-details">{fields.map(([label, value]) => <label key={label}><span>{label}</span><input value={value || '—'} readOnly aria-readonly="true"/></label>)}</div>}
+      {selectedEmployee && <div className="record-grid attachment-employee-details locked-employee-details" onCopy={event => event.preventDefault()} onCut={event => event.preventDefault()} onContextMenu={event => event.preventDefault()}>{fields.map(([label, value]) => <label key={label}><span>{label}</span><div className="locked-employee-value" aria-readonly="true" tabIndex={-1}><LockKeyhole size={14}/><span>{value || '—'}</span></div></label>)}</div>}
     </div>
     {selectedEmployee && <>
       <form className="record-form" onSubmit={uploadAttachment}>
