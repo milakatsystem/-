@@ -791,3 +791,52 @@ footer{color:#91a8ba}
   background:transparent !important;
   color:inherit !important;
 }
+
+
+/* Login page typography and fixed, non-selectable copyright footer. */
+.login-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:28px 18px 86px;
+}
+.login-wrap .login-form-heading h2{font-size:25px}
+.login-wrap .login-form-heading p{font-size:15px;line-height:1.9}
+.login-wrap .login-card label{font-size:16px}
+.login-wrap .login-card input{font-size:16px}
+.login-wrap .login-submit{font-size:18px!important}
+.login-copyright{
+  position:fixed;
+  right:0;
+  left:0;
+  bottom:0;
+  z-index:20;
+  width:100%;
+  margin:0;
+  padding:14px 18px calc(14px + env(safe-area-inset-bottom));
+  background:#0d2030;
+  border-top:1px solid #355166;
+  box-shadow:0 -5px 18px rgba(0,0,0,.2);
+  color:#d2e0e9;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.8;
+  text-align:center;
+  -webkit-user-select:none!important;
+  -moz-user-select:none!important;
+  -ms-user-select:none!important;
+  user-select:none!important;
+  -webkit-touch-callout:none!important;
+  cursor:default;
+}
+.login-copyright::selection{background:transparent!important;color:inherit!important}
+@media(max-width:650px){
+  .login-wrap{padding:20px 12px 92px}
+  .login-wrap .login-form-heading h2{font-size:23px}
+  .login-wrap .login-form-heading p{font-size:14px}
+  .login-wrap .login-card label{font-size:15px}
+  .login-wrap .login-card input{font-size:16px}
+  .login-wrap .login-submit{font-size:17px!important}
+  .login-copyright{font-size:10px;padding:11px 10px calc(11px + env(safe-area-inset-bottom))}
+}
