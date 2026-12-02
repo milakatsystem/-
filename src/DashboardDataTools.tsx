@@ -156,7 +156,7 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
     finally { setBusy('') }
   }
 
-  const actions: { kind: EmployeeKind; title: string; fileRef: RefObject<HTMLInputElement | null> }[] = [
+  const actions: { kind: EmployeeKind; title: string; fileRef: typeof permanentFile }[] = [
     { kind: 'permanent', title: configs.permanent.label, fileRef: permanentFile },
     { kind: 'contract', title: configs.contract.label, fileRef: contractFile }
   ]
