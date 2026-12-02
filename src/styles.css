@@ -713,3 +713,22 @@ footer{color:#91a8ba}
   .data-module .data-table th,
   .data-module .data-table td{font-size:14px!important}
 }
+
+
+/* Enlarge only the module buttons in the main sidebar.
+   Keep the dashboard and settings buttons unchanged. */
+.nav-group .nav-item{
+  font-size:16px!important;
+  font-weight:750!important;
+  line-height:1.85!important;
+}
+.nav-group .nav-item svg{
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+}
+@media(max-width:760px){
+  .nav-group .nav-item{
+    font-size:15px!important;
+  }
+}
