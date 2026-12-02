@@ -293,3 +293,13 @@ footer{color:#91a8ba}
 .responsibility-picker-window footer button{padding:8px 11px;border:1px solid #52738a;border-radius:8px;background:#17384d;color:#fff;font:inherit;cursor:pointer}
 .responsibility-picker-window footer .responsibility-picker-use{background:#1d6078;border-color:#4c91a9}
 .responsibility-picker-window footer button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Permanent attachments: employee picker and protected read-only details */
+.permanent-employee-picker{position:relative;z-index:20}
+.permanent-employee-options{position:absolute;top:calc(100% + 5px);right:0;left:0;max-height:340px;overflow:auto;padding:6px;border:1px solid #52738a;border-radius:10px;background:#102638;box-shadow:0 14px 34px #0008;z-index:7000}
+.permanent-employee-options button{display:block;width:100%;padding:10px 12px;border:0;border-radius:7px;background:transparent;color:#edf4f8;text-align:right;font:inherit;cursor:pointer}
+.permanent-employee-options button:hover,.permanent-employee-options button[aria-selected=true]{background:#254a61}
+.permanent-employee-options p{padding:8px 10px;color:#bdcbd5}
+.locked-employee-details .locked-employee-value{display:flex;align-items:center;gap:8px;min-height:40px;box-sizing:border-box;padding:9px 11px;border:1px solid #345064;border-radius:8px;background:#0b1d2b;color:#e4edf4;cursor:default;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.locked-employee-details .locked-employee-value>span{overflow-wrap:anywhere}
+.locked-employee-details label{cursor:default}
