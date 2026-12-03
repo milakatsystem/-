@@ -44,6 +44,14 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [loginError, setLoginError] = useState('')
+  const [recoveryOpen, setRecoveryOpen] = useState(false)
+  const [recoveryStage, setRecoveryStage] = useState<'request'|'verify'>('request')
+  const [recoveryDisplayName, setRecoveryDisplayName] = useState('')
+  const [recoveryUsername, setRecoveryUsername] = useState('')
+  const [recoveryToken, setRecoveryToken] = useState('')
+  const [recoveryMessage, setRecoveryMessage] = useState('')
+  const [recoveryError, setRecoveryError] = useState('')
+  const [recoveryBusy, setRecoveryBusy] = useState(false)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -224,6 +232,44 @@ export default function App() {
     if (error || data?.error || !data?.session) setLoginError('چوونەژوورەوە سەرکەوتوو نەبوو. ناوی بەکارهێنەر و وشەی نهێنی بپشکنە.')
     else { const { error: sessionError } = await supabase.auth.setSession(data.session); if (sessionError) setLoginError('نەتوانرا چوونەژوورەوە تەواو بکرێت.') }
   }
+  async function requestRecovery(e: FormEvent) {
+    e.preventDefault()
+    if (!supabase || recoveryBusy) return
+    setRecoveryBusy(true); setRecoveryError(''); setRecoveryMessage('')
+    const { data, error } = await supabase.functions.invoke('milakat-recovery-request', { body: { display_name: recoveryDisplayName.trim() } })
+    if (error || data?.error) setRecoveryError('ناردنی داواکاری سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')
+    else {
+      setRecoveryStage('verify')
+      setRecoveryMessage(data?.message || 'ئەگەر ناوی خوازراو بە هەژمارێکی دروست بگونجێت، کۆدی فریاکەوتن بۆ ئیمەیڵی تۆمارکراو نێردراوە.')
+    }
+    setRecoveryBusy(false)
+  }
+  async function verifyRecovery(e: FormEvent) {
+    e.preventDefault()
+    if (!supabase || recoveryBusy) return
+    setRecoveryBusy(true); setRecoveryError('')
+    const { data, error } = await supabase.functions.invoke('milakat-recovery-verify', { body: { username: recoveryUsername.trim(), display_name: recoveryDisplayName.trim(), token: digits(recoveryToken) } })
+    if (error || data?.error || !data?.session) {
+      setRecoveryError(data?.error || 'پشتڕاستکردنەوەی کۆدی فریاکەوتن سەرکەوتوو نەبوو.')
+    } else {
+      const { error: sessionError } = await supabase.auth.setSession(data.session)
+      if (sessionError) setRecoveryError('نەتوانرا چوونەژوورەوە تەواو بکرێت.')
+      else {
+        setRecoveryOpen(false)
+        setRecoveryStage('request')
+        setRecoveryDisplayName(''); setRecoveryUsername(''); setRecoveryToken('')
+        setRecoveryMessage(''); setRecoveryError('')
+        setPasswordMessage('پشتڕاستکردنەوە سەرکەوتوو بوو. تکایە لەم بەشەدا وشەی نهێنی نوێ دابنێ.')
+        setPage('settings')
+      }
+    }
+    setRecoveryBusy(false)
+  }
+  function closeRecovery() {
+    setRecoveryOpen(false); setRecoveryStage('request')
+    setRecoveryDisplayName(''); setRecoveryUsername(''); setRecoveryToken('')
+    setRecoveryMessage(''); setRecoveryError('')
+  }
   async function logout() {
     await supabase?.auth.signOut()
     setUsername('')
@@ -274,10 +320,36 @@ export default function App() {
           <div className="password-field"><input ref={passwordInputRef} dir="ltr" style={{textAlign:"left"}} type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="current-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowPassword(v=>!v);passwordInputRef.current?.focus()}} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
           <button className="primary full login-submit" type="submit">چوونەژوورەوە</button>
           {loginError && <p className="error login-error">{loginError}</p>}
+          <button className="recovery-link" type="button" onClick={()=>{setRecoveryOpen(true);setRecoveryError('');setRecoveryMessage('')}}>وشەی نهێنیم لەبیرکردوە</button>
         </form>
         <div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار و دەسەڵاتەکان' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div>
       </div>
     </section>
+    {recoveryOpen && <div className="recovery-backdrop" role="presentation">
+      <section className="recovery-modal" role="dialog" aria-modal="true" aria-labelledby="recovery-title" dir="rtl">
+        <button type="button" className="recovery-close" onClick={closeRecovery} aria-label="داخستن"><X/></button>
+        <div className="recovery-admin-heading"><ShieldCheck size={22}/><h2 id="recovery-title">سەرپەرشتیاری میلاكات</h2></div>
+        <div className="recovery-warning">ئاگاداربە! کۆدی فریاکەوتن تەنها بۆ یەکجار بەکاردێت. دوای چوونەژوورەوە بۆ ناو سیستەمی میلاكات، تکایە سەردانی بەشی ڕێکخستنەکان بکە و وشەی نهێنی نوێ تۆمار بکە.</div>
+        {recoveryStage === 'request' ? <form onSubmit={requestRecovery}>
+          <p className="recovery-instruction">ناوی خوازراو بنووسە؛ ئەگەر لەگەڵ هەژمارێکی تاک بگونجێت، کۆدی فریاکەوتن بۆ ئیمەیڵی تۆمارکراوی هەژمارەکە دەنێردرێت.</p>
+          <label>ناوی خوازراو</label>
+          <input value={recoveryDisplayName} onChange={e=>setRecoveryDisplayName(e.target.value)} autoComplete="name" required/>
+          <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'ناردنی کۆدی فریاکەوتن'}</button>
+        </form> : <form onSubmit={verifyRecovery}>
+          <p className="recovery-instruction">{recoveryMessage}</p>
+          <label>ناوی بەکارهێنەر</label>
+          <input value={recoveryUsername} onChange={e=>setRecoveryUsername(e.target.value)} autoComplete="username" required/>
+          <label>ناوی خوازراو</label>
+          <input value={recoveryDisplayName} onChange={e=>setRecoveryDisplayName(e.target.value)} required/>
+          <label>کۆدی فریاکەوتن</label>
+          <input className="recovery-code-input" dir="ltr" inputMode="numeric" maxLength={6} value={recoveryToken} onChange={e=>setRecoveryToken(digits(e.target.value).replace(/[^0-9]/g,'').slice(0,6))} placeholder="000000" required/>
+          <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'پشتڕاستکردنەوە...' : 'پشتڕاستکردنەوە و چوونەژوورەوە'}</button>
+        </form>}
+        {recoveryMessage && recoveryStage === 'request' && <p className="recovery-success">{recoveryMessage}</p>}
+        {recoveryError && <p className="error">{recoveryError}</p>}
+        <button type="button" className="secondary recovery-return" onClick={closeRecovery}>گەڕانەوە بۆ پەڕەی چوونەژوورەوە</button>
+      </section>
+    </div>}
     <footer className="login-copyright" onCopy={event=>event.preventDefault()} onCut={event=>event.preventDefault()} onContextMenu={event=>event.preventDefault()} onDragStart={event=>event.preventDefault()} onMouseDown={event=>event.preventDefault()} onSelect={event=>event.preventDefault()}>سەرجەم مافەکان پارێزراوە بۆ (بەرێوەبەرایەتی ئاوی دەوروبەری سلێمانی/سەرپەرشتیاری میلاكات ساڵی 2026/2026)©</footer>
   </main>
   const selected = sections.find(s => s.id === page)
