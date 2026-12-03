@@ -885,3 +885,22 @@ footer{color:#91a8ba}
   .storage-stat-card strong{font-size:27px}
   .storage-stat-card small{font-size:11px}
 }
+
+
+/* Increase the overall size of each live monitoring metric frame */
+.storage-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.storage-stat-card{min-height:245px;padding:30px 28px 24px;border-radius:18px}
+.storage-stat-card .stat-top{font-size:17px;gap:15px}
+.storage-stat-card .stat-top svg{width:31px;height:31px;flex-basis:31px}
+.storage-stat-card strong{font-size:clamp(34px,3.5vw,44px);margin:18px 0 8px}
+.storage-stat-card small{font-size:14px}
+.storage-level{margin-top:19px;gap:15px}
+.storage-level-bars{gap:7px;height:23px}
+.storage-level-bars i{width:15px}
+.storage-level span{font-size:13px}
+@media(max-width:650px){
+  .storage-stats{grid-template-columns:1fr;gap:16px}
+  .storage-stat-card{min-height:220px;padding:24px 22px}
+  .storage-stat-card .stat-top{font-size:16px}
+  .storage-stat-card strong{font-size:34px}
+}
