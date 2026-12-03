@@ -93,7 +93,7 @@ export default function AdminUsers() {
 
   return <section className="panel admin-users" dir="rtl">
     <div className="panel-head">
-      <div><h2>بەڕێوەبردنی بەکارهێنەران و مۆڵەتەکان</h2><p className="muted">تەنها سەرپەرشتیاری میلاكات دەتوانێت دەسەڵاتەکان دیاری بکات.</p></div>
+      <div><h2>بەڕێوەبردنی بەکارهێنەران</h2><p className="muted">تەنها سەرپەرشتیاری میلاكات دەتوانێت دەسەڵاتەکان دیاری بکات.</p></div>
       <button className="secondary" onClick={() => void load()}>نوێکردنەوە</button>
     </div>
     {error && <p className="error">{error}</p>}
