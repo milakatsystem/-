@@ -98,8 +98,10 @@ export default function AdminUsers() {
     if (updateFailure) setError(updateFailure)
     else {
       setMessage(editPassword ? 'زانیاری و وشەی نهێنی بە سەرکەوتوویی پاشەکەوت کران.' : 'زانیاری بە سەرکەوتوویی پاشەکەوت کرا.')
-      setEditPassword('')
       await load()
+      setEditDisplayName('')
+      setEditPassword('')
+      setShowEditPassword(false)
     }
     setUpdatingUser(false)
   }
