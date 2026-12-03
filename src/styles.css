@@ -1032,3 +1032,37 @@ footer{color:#91a8ba}
 .recovery-success{color:#8ce0b8;font-size:13px;line-height:1.9}
 .recovery-return{display:block;width:100%;margin-top:15px;background:#173a52;border-color:#5b7c93;color:#fff}
 @media(max-width:600px){.recovery-modal{padding:28px 17px 20px}.recovery-admin-heading h2{font-size:18px}.recovery-warning{font-size:13px}}
+
+
+/* Distinctive, prominent forgot-password action on the login page */
+.login-wrap .recovery-link{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  width:min(100%,340px);
+  min-height:48px;
+  margin:18px auto 0;
+  padding:11px 20px;
+  border:1px solid #7c9cf5;
+  border-radius:12px;
+  background:linear-gradient(135deg,#6546d8 0%,#2866c9 55%,#167e9b 100%);
+  box-shadow:0 7px 20px rgba(30,80,170,.32),inset 0 1px 0 rgba(255,255,255,.22);
+  color:#fff;
+  font-size:15px;
+  font-weight:900;
+  line-height:1.6;
+  text-decoration:none;
+  cursor:pointer;
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+.login-wrap .recovery-link:hover{
+  filter:brightness(1.12);
+  transform:translateY(-2px);
+  box-shadow:0 10px 24px rgba(30,80,170,.42),inset 0 1px 0 rgba(255,255,255,.25);
+}
+.login-wrap .recovery-link:focus-visible{
+  outline:3px solid #f5d76e;
+  outline-offset:3px;
+}
+.login-wrap .recovery-link:active{transform:translateY(0);filter:brightness(.98)}
