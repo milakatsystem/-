@@ -133,6 +133,12 @@ export default function App() {
     }
     if (event.key !== 'Enter' || event.shiftKey || target instanceof HTMLTextAreaElement) return
     if (target.id === 'permanent-upn' || target.id === 'contract-upn') return
+    if (target instanceof HTMLInputElement && target.type === 'password' && target.closest('.login-form-area form')) {
+      event.preventDefault()
+      event.stopPropagation()
+      ;(target.closest('form') as HTMLFormElement).requestSubmit()
+      return
+    }
     if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return
     if (target instanceof HTMLInputElement && target.type === 'password') return
     if (target.closest('.editable-combo,.managed-combo-editor')) return
