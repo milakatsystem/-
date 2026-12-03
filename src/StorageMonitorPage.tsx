@@ -48,14 +48,6 @@ export default function StorageMonitorPage() {
       <div className="storage-updated"><Activity size={15}/><span>دوا نوێکردنەوە: {updatedAt||'چاوەڕێ بکە'}</span></div>
     </section>
 
-    <section className="panel">
-      <div className="panel-head"><div><h2>شوێنی پاشەکەوتکردنی فایلەکان</h2><p className="muted">Bucket ـە ڕاستەقینەکانی Supabase Storage</p></div><Server size={21}/></div>
-      {!metrics?.buckets?.length?<p className="muted">هیچ شوێنێکی پاشەکەوتکردن نەدۆزرایەوە.</p>:<div className="storage-table-wrap"><table className="storage-table"><thead><tr><th>ناوی شوێن</th><th>جۆری دەستگەیشتن</th><th>ژمارەی فایل</th><th>قەبارەی فایلەکان</th></tr></thead><tbody>{metrics.buckets.map(bucket=><tr key={bucket.id}><td>{bucket.name}</td><td>{bucket.is_public?'گشتی':'پارێزراو'}</td><td>{bucket.file_count}</td><td>{formatBytes(bucket.file_bytes)}</td></tr>)}</tbody></table></div>}
-    </section>
 
-    <section className="panel">
-      <div className="panel-head"><div><h2>قەبارەی خشتەکانی داتابەیس</h2><p className="muted">ژمارەی تۆمارەکان لە ئاماری PostgreSQL ـەوەیە و نزیکەییە</p></div></div>
-      {!metrics?.tables?.length?<p className="muted">هیچ خشتەیەک نییە.</p>:<div className="storage-table-wrap"><table className="storage-table"><thead><tr><th>ناوی خشتە</th><th>ژمارەی تۆمار (نزیکەیی)</th><th>قەبارە</th></tr></thead><tbody>{metrics.tables.map(table=><tr key={table.name}><td>{table.name}</td><td>{table.estimated_rows.toLocaleString('en-US')}</td><td>{formatBytes(table.size_bytes)}</td></tr>)}</tbody></table></div>}
-    </section>
   </div>
 }
