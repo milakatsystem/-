@@ -224,7 +224,17 @@ export default function App() {
     if (error || data?.error || !data?.session) setLoginError('چوونەژوورەوە سەرکەوتوو نەبوو. ناوی بەکارهێنەر و وشەی نهێنی بپشکنە.')
     else { const { error: sessionError } = await supabase.auth.setSession(data.session); if (sessionError) setLoginError('نەتوانرا چوونەژوورەوە تەواو بکرێت.') }
   }
-  async function logout() { await supabase?.auth.signOut(); setPage('dashboard') }
+  async function logout() {
+    await supabase?.auth.signOut()
+    setUsername('')
+    setPassword('')
+    setShowPassword(false)
+    setLoginError('')
+    setPage('dashboard')
+    setSidebarOpen(false)
+    usernameInputRef.current?.blur()
+    passwordInputRef.current?.blur()
+  }
   async function changePassword(e: FormEvent) {
     e.preventDefault()
     if (!supabase || !newAccountPassword) return
