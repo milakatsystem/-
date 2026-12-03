@@ -85,7 +85,17 @@ export default function AdminUsers() {
         ...(editPassword.trim() ? { password: editPassword } : {}),
       }
     })
-    if (updateError || data?.error) setError(data?.error || 'نوێکردنەوەی زانیاری بەکارهێنەر سەرکەوتوو نەبوو.')
+    let updateFailure = data?.error || ''
+    if (updateError) {
+      try {
+        const response = (updateError as unknown as { context?: Response }).context
+        const body = response ? await response.clone().json() as { error?: string } : null
+        updateFailure = body?.error || updateError.message
+      } catch {
+        updateFailure = updateError.message
+      }
+    }
+    if (updateFailure) setError(updateFailure)
     else {
       setMessage(editPassword ? 'زانیاری و وشەی نهێنی بە سەرکەوتوویی پاشەکەوت کران.' : 'زانیاری بە سەرکەوتوویی پاشەکەوت کرا.')
       setEditPassword('')
