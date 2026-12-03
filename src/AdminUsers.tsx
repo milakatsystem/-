@@ -79,7 +79,11 @@ export default function AdminUsers() {
     setError('')
     setMessage('')
     const { data, error: updateError } = await supabase.functions.invoke('milakat-admin-update-user', {
-      body: { user_id: selectedId, display_name: editDisplayName.trim(), password: editPassword }
+      body: {
+        user_id: selectedId,
+        display_name: editDisplayName.trim(),
+        ...(editPassword.trim() ? { password: editPassword } : {}),
+      }
     })
     if (updateError || data?.error) setError(data?.error || 'نوێکردنەوەی زانیاری بەکارهێنەر سەرکەوتوو نەبوو.')
     else {
@@ -123,7 +127,7 @@ export default function AdminUsers() {
             <h3>دەستکاریکردنی زانیاری بەکارهێنەر</h3>
             <label className="field-label">ناوی خوازراو</label>
             <input type="text" value={editDisplayName} onChange={e=>setEditDisplayName(e.target.value)} placeholder="ناوی خوازراو" maxLength={100} required />
-            <label className="field-label">وشەی نهێنی نوێ</label>
+            <label className="field-label">وشەی نهێنی نوێ (ئارەزوومەندانە)</label>
             <div className="password-field"><input dir="ltr" style={{textAlign:"left"}} type={showEditPassword ? "text" : "password"} value={editPassword} onChange={e=>setEditPassword(e.target.value)} placeholder="ئەگەر ناتەوێت بیگۆڕیت بەتاڵی بهێڵە" autoComplete="new-password" /><button className="password-toggle" type="button" onClick={()=>setShowEditPassword(v=>!v)} aria-label={showEditPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showEditPassword ? "شاردنەوە" : "نیشاندان"}>{showEditPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div>
             <button className="primary" type="submit" disabled={updatingUser}>{updatingUser ? 'نوێکردنەوە دەکرێت...' : 'پاشەکەوتکردنی زانیاری'}</button>
           </form>
