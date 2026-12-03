@@ -4,7 +4,7 @@ import type { FormEvent } from 'react'
 import { supabase } from './lib/supabase'
 
 type Permission = { code: string; name: string }
-type AdminUser = { user_id: string; username: string | null; role_code: string | null; permissions: string[] }
+type AdminUser = { user_id: string; username: string | null; email?: string | null; display_name?: string | null; role_code: string | null; permissions: string[] }
 type Payload = { users: AdminUser[]; permission_catalog: Permission[] }
 
 const roleNames: Record<string, string> = {
@@ -27,6 +27,10 @@ export default function AdminUsers() {
   const [newPassword, setNewPassword] = useState('')
   const [showNewPassword, setShowNewPassword] = useState(false)
   const [creating, setCreating] = useState(false)
+  const [editDisplayName, setEditDisplayName] = useState('')
+  const [editPassword, setEditPassword] = useState('')
+  const [showEditPassword, setShowEditPassword] = useState(false)
+  const [updatingUser, setUpdatingUser] = useState(false)
 
   async function load() {
     if (!supabase) return
@@ -47,6 +51,9 @@ export default function AdminUsers() {
     setSelectedId(user.user_id)
     setRole(user.role_code && user.role_code !== 'system_admin' ? user.role_code : 'viewer')
     setPermissions(user.permissions ?? [])
+    setEditDisplayName(user.display_name ?? '')
+    setEditPassword('')
+    setShowEditPassword(false)
     setMessage('')
   }
 
@@ -68,6 +75,24 @@ export default function AdminUsers() {
       await load()
     }
     setCreating(false)
+  }
+
+  async function updateSelectedUser(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!supabase || !selectedId) return
+    setUpdatingUser(true)
+    setError('')
+    setMessage('')
+    const { data, error: updateError } = await supabase.functions.invoke('milakat-admin-update-user', {
+      body: { user_id: selectedId, display_name: editDisplayName.trim(), password: editPassword }
+    })
+    if (updateError || data?.error) setError(data?.error || 'نوێکردنەوەی زانیاری بەکارهێنەر سەرکەوتوو نەبوو.')
+    else {
+      setMessage(editPassword ? 'ناوی خوازراو و وشەی نهێنی بە سەرکەوتوویی نوێکرانەوە.' : 'ناوی خوازراو بە سەرکەوتوویی نوێکرایەوە.')
+      setEditPassword('')
+      await load()
+    }
+    setUpdatingUser(false)
   }
 
   async function save() {
@@ -109,15 +134,24 @@ export default function AdminUsers() {
     <div className="admin-layout">
       <div className="user-list">
         <h3>لیستی بەکارهێنەران</h3>
-        {payload.users.map(u => <button key={u.user_id} className={'user-row '+(selectedId===u.user_id?'chosen':'')} onClick={() => choose(u)}>
-          <span className="user-row-email">{u.username || 'ناوی بەکارهێنەر نییە'}</span>
+        {payload.users.map(u => <button key={u.user_id} type="button" className={'user-row '+(selectedId===u.user_id?'chosen':'')} onClick={() => choose(u)}>
+          <span className="user-row-email">{u.email || u.username || 'ناوی بەکارهێنەر نییە'}</span>
+          {u.display_name && <span className="user-row-display-name">{u.display_name}</span>}
           <small>{u.role_code === 'system_admin' ? 'سەرپەرشتیاری میلاكات' : roleNames[u.role_code || ''] || 'بێ ڕۆڵ'}</small>
         </button>)}
         {!payload.users.length && <p className="muted">هیچ بەکارهێنەرێک نییە.</p>}
       </div>
       <div className="access-editor">
         {selected ? <>
-          <div className="selected-user"><span className="online-dot" />{selected.username || selected.user_id}</div>
+          <div className="selected-user"><span className="online-dot" />{selected.email || selected.username || selected.user_id}</div>
+          <form className="edit-user-form" onSubmit={updateSelectedUser}>
+            <h3>دەستکاریکردنی زانیاری بەکارهێنەر</h3>
+            <label className="field-label">ناوی خوازراو</label>
+            <input type="text" value={editDisplayName} onChange={e=>setEditDisplayName(e.target.value)} placeholder="ناوی خوازراو" maxLength={100} required />
+            <label className="field-label">وشەی نهێنی نوێ</label>
+            <div className="password-field"><input dir="ltr" style={{textAlign:"left"}} type={showEditPassword ? "text" : "password"} value={editPassword} onChange={e=>setEditPassword(e.target.value)} placeholder="ئەگەر ناتەوێت بیگۆڕیت بەتاڵی بهێڵە" autoComplete="new-password" /><button className="password-toggle" type="button" onClick={()=>setShowEditPassword(v=>!v)} aria-label={showEditPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showEditPassword ? "شاردنەوە" : "نیشاندان"}>{showEditPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div>
+            <button className="primary" type="submit" disabled={updatingUser}>{updatingUser ? 'نوێکردنەوە دەکرێت...' : 'پاشەکەوتکردنی زانیاری'}</button>
+          </form>
           <label className="field-label">ڕۆڵی بەکارهێنەر</label>
           <select value={role} onChange={e => setRole(e.target.value)}>
             <option value="department_manager">بەڕێوەبەری فەرمانگە</option>
@@ -133,7 +167,7 @@ export default function AdminUsers() {
           </div>
           <button className="primary save-access" disabled={saving} onClick={() => void save()}>{saving ? 'پاشەکەوت دەکرێت...' : 'پاشەکەوتکردنی دەسەڵاتەکان'}</button>
           {message && <p className="success">{message}</p>}
-        </> : <p className="muted">بەکارهێنەرێک هەڵبژێرە بۆ دیاریکردنی دەسەڵاتەکانی.</p>}
+        </> : null}
       </div>
     </div>
     <div className="notice"><span>تێبینی: ڕۆڵی سەرپەرشتیاری میلاكات پارێزراوە و لەم بەشەدا ناتوانرێت بگۆڕدرێت یان بە کەسێکی تر بدرێت.</span></div>
