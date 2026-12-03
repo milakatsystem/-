@@ -153,12 +153,6 @@ export default function AdminUsers() {
             <div className="password-field"><input dir="ltr" style={{textAlign:"left"}} type={showEditPassword ? "text" : "password"} value={editPassword} onChange={e=>setEditPassword(e.target.value)} placeholder="ئەگەر ناتەوێت بیگۆڕیت بەتاڵی بهێڵە" autoComplete="new-password" /><button className="password-toggle" type="button" onClick={()=>setShowEditPassword(v=>!v)} aria-label={showEditPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showEditPassword ? "شاردنەوە" : "نیشاندان"}>{showEditPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div>
             <button className="primary" type="submit" disabled={updatingUser}>{updatingUser ? 'نوێکردنەوە دەکرێت...' : 'پاشەکەوتکردنی زانیاری'}</button>
           </form>
-          <label className="field-label">ڕۆڵی بەکارهێنەر</label>
-          <select value={role} onChange={e => setRole(e.target.value)}>
-            <option value="department_manager">بەڕێوەبەری فەرمانگە</option>
-            <option value="data_entry">تۆمارکاری داتا</option>
-            <option value="viewer">بینەر</option>
-          </select>
           <h3>مۆڵەتەکان</h3>
           <div className="permission-list">
             {payload.permission_catalog.map(p => <label className="permission-row" key={p.code}>
