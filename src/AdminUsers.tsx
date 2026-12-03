@@ -81,7 +81,7 @@ export default function AdminUsers() {
     const { data, error: updateError } = await supabase.functions.invoke('milakat-admin-update-user', {
       body: {
         user_id: selectedId,
-        display_name: editDisplayName.trim(),
+        display_name: editDisplayName.trim() || selected?.display_name?.trim() || selected?.username || selected?.email || 'بەکارهێنەر',
         ...(editPassword.trim() ? { password: editPassword } : {}),
       }
     })
