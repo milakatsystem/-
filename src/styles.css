@@ -1013,3 +1013,22 @@ footer{color:#91a8ba}
 .admin-users .user-list .user-row small{
   color:#a9c2d4!important;
 }
+
+/* Secure one-time email recovery dialog */
+.recovery-link{display:block;margin:15px auto 0;border:0;background:transparent;color:#9bd0f5;font:inherit;font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.recovery-backdrop{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:#020914d9;backdrop-filter:blur(6px)}
+.recovery-modal{position:relative;width:min(520px,100%);max-height:min(90vh,800px);overflow:auto;padding:30px 28px 24px;border:1px solid #49677e;border-radius:18px;background:linear-gradient(145deg,#102e45,#0a2032);box-shadow:0 24px 80px #0009;color:#fff}
+.recovery-close{position:absolute;top:12px;left:12px;display:grid;place-items:center;width:35px;height:35px;border:1px solid #46647b;border-radius:8px;background:#173a52;color:#fff}
+.recovery-admin-heading{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;color:#fff}
+.recovery-admin-heading svg{color:#f0c66e}
+.recovery-admin-heading h2{margin:0;font-size:20px;font-weight:900}
+.recovery-warning{margin:0 0 17px;padding:13px 14px;border:1px solid #b64c54;border-right:4px solid #f04452;border-radius:10px;background:#461c28;color:#ffb9bd;font-size:14px;font-weight:800;line-height:2}
+.recovery-modal form{text-align:right;margin-top:10px}
+.recovery-modal label{display:block;margin:13px 0 7px;color:#f0f5f9;font-size:14px;font-weight:700}
+.recovery-modal input{width:100%;min-height:45px;padding:11px 12px;border:1px solid #67869c;border-radius:8px;background:#f8fbff;color:#172b43;font:inherit;font-size:15px}
+.recovery-modal .recovery-code-input{direction:ltr;text-align:center;letter-spacing:8px;font-size:22px;font-weight:900}
+.recovery-instruction{color:#d8e7f1;font-size:13px;line-height:2}
+.recovery-modal .primary{font-size:14px;min-height:45px}
+.recovery-success{color:#8ce0b8;font-size:13px;line-height:1.9}
+.recovery-return{display:block;width:100%;margin-top:15px;background:#173a52;border-color:#5b7c93;color:#fff}
+@media(max-width:600px){.recovery-modal{padding:28px 17px 20px}.recovery-admin-heading h2{font-size:18px}.recovery-warning{font-size:13px}}
