@@ -13,7 +13,7 @@ const roleNames: Record<string, string> = {
 }
 
 export default function AdminUsers() {
-  const [payload, setPayload] = useState<Payload>({ users: [], permission_catalog: [] })
+  const [payload, setPayload] = useState<Payload>({ users: [] })
   const [selectedId, setSelectedId] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
