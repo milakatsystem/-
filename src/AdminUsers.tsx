@@ -41,7 +41,8 @@ export default function AdminUsers() {
     else {
       const result = data as Payload
       setPayload(result)
-      const first = result.users.find(u => u.role_code !== 'system_admin')
+      const current = result.users.find(u => u.user_id === selectedId)
+      const first = current ?? result.users.find(u => u.role_code !== 'system_admin')
       if (first) choose(first)
     }
     setLoading(false)
