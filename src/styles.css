@@ -969,3 +969,47 @@ footer{color:#91a8ba}
 .edit-user-form .password-field input{padding-left:43px}
 .edit-user-form .primary{align-self:flex-start;margin-top:8px}
 @media(max-width:760px){.admin-layout{grid-template-columns:1fr}.user-list .user-row-email{font-size:14px}.edit-user-form .primary{width:100%}}
+
+
+/* Improve contrast in administrator user editing and account list */
+.admin-users .edit-user-form{
+  background:linear-gradient(145deg,#102f49,#0b2235)!important;
+  border:1px solid #42647d!important;
+  box-shadow:0 8px 22px #07172530;
+}
+.admin-users .edit-user-form h3{
+  color:#fff!important;
+}
+.admin-users .edit-user-form .field-label{
+  color:#e1edf6!important;
+  font-weight:700;
+}
+.admin-users .edit-user-form>input,
+.admin-users .edit-user-form .password-field input{
+  background:#f8fbff!important;
+  color:#172b43!important;
+  border:1px solid #8ba9bf!important;
+}
+.admin-users .edit-user-form>input::placeholder,
+.admin-users .edit-user-form .password-field input::placeholder{
+  color:#66798a!important;
+  opacity:1;
+}
+.admin-users .user-list .user-row{
+  background:#102b46!important;
+  border:1px solid #365b76!important;
+}
+.admin-users .user-list .user-row:hover,
+.admin-users .user-list .user-row.chosen{
+  background:#173e5d!important;
+  border-color:#79b8e5!important;
+}
+.admin-users .user-list .user-row-email{
+  color:#fff!important;
+}
+.admin-users .user-list .user-row-display-name{
+  color:#d5e5f1!important;
+}
+.admin-users .user-list .user-row small{
+  color:#a9c2d4!important;
+}
