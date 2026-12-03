@@ -329,12 +329,12 @@ export default function App() {
       <section className="recovery-modal" role="dialog" aria-modal="true" aria-labelledby="recovery-title" dir="rtl">
         <button type="button" className="recovery-close" onClick={closeRecovery} aria-label="داخستن"><X/></button>
         <div className="recovery-admin-heading"><ShieldCheck size={22}/><h2 id="recovery-title">سەرپەرشتیاری میلاكات</h2></div>
-        <div className="recovery-warning">ئاگاداربە! کۆدی فریاکەوتن تەنها بۆ یەکجار بەکاردێت. دوای چوونەژوورەوە بۆ ناو سیستەمی میلاكات، تکایە سەردانی بەشی ڕێکخستنەکان بکە و وشەی نهێنی نوێ تۆمار بکە.</div>
+        <div className="recovery-warning">ئاگاداربە! كۆدی فریاكەوتن، تەنها بۆ یەكجار بەكاردێت و بەكارهێنەر بۆ جارێكی تر دەبێت كۆدی فریاكەوتنی نوێ وەربگرێت، دوای چونەژوورەوە بۆ ناو سیستەمی میلاكات، تكایە سەردانی بەشی رێكخستنەكان بكە و پاشان وشەی نهێنی نوێ تۆمار بكە، تاكو توشی ئەم حاڵەتە نەبیتەوە.</div>
         {recoveryStage === 'request' ? <form onSubmit={requestRecovery}>
           <p className="recovery-instruction">ناوی خوازراو بنووسە؛ ئەگەر لەگەڵ هەژمارێکی تاک بگونجێت، کۆدی فریاکەوتن بۆ ئیمەیڵی تۆمارکراوی هەژمارەکە دەنێردرێت.</p>
           <label>ناوی خوازراو</label>
           <input value={recoveryDisplayName} onChange={e=>setRecoveryDisplayName(e.target.value)} autoComplete="name" required/>
-          <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'ناردنی کۆدی فریاکەوتن'}</button>
+          <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'پێدانی کۆدی فریاکەوتن'}</button>
         </form> : <form onSubmit={verifyRecovery}>
           <p className="recovery-instruction">{recoveryMessage}</p>
           <label>ناوی بەکارهێنەر</label>
