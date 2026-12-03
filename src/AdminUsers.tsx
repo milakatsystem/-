@@ -87,7 +87,7 @@ export default function AdminUsers() {
     })
     if (updateError || data?.error) setError(data?.error || 'نوێکردنەوەی زانیاری بەکارهێنەر سەرکەوتوو نەبوو.')
     else {
-      setMessage(editPassword ? 'ناوی خوازراو و وشەی نهێنی بە سەرکەوتوویی نوێکرانەوە.' : 'ناوی خوازراو بە سەرکەوتوویی نوێکرایەوە.')
+      setMessage(editPassword ? 'زانیاری و وشەی نهێنی بە سەرکەوتوویی پاشەکەوت کران.' : 'زانیاری بە سەرکەوتوویی پاشەکەوت کرا.')
       setEditPassword('')
       await load()
     }
@@ -126,7 +126,7 @@ export default function AdminUsers() {
           <form className="edit-user-form" onSubmit={updateSelectedUser}>
             <h3>دەستکاریکردنی زانیاری بەکارهێنەر</h3>
             <label className="field-label">ناوی خوازراو</label>
-            <input type="text" value={editDisplayName} onChange={e=>setEditDisplayName(e.target.value)} placeholder="ناوی خوازراو" maxLength={100} required />
+            <input type="text" value={editDisplayName} onChange={e=>setEditDisplayName(e.target.value)} placeholder="ناوی خوازراو (ئارەزوومەندانە)" maxLength={100} />
             <label className="field-label">وشەی نهێنی نوێ (ئارەزوومەندانە)</label>
             <div className="password-field"><input dir="ltr" style={{textAlign:"left"}} type={showEditPassword ? "text" : "password"} value={editPassword} onChange={e=>setEditPassword(e.target.value)} placeholder="ئەگەر ناتەوێت بیگۆڕیت بەتاڵی بهێڵە" autoComplete="new-password" /><button className="password-toggle" type="button" onClick={()=>setShowEditPassword(v=>!v)} aria-label={showEditPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showEditPassword ? "شاردنەوە" : "نیشاندان"}>{showEditPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div>
             <button className="primary" type="submit" disabled={updatingUser}>{updatingUser ? 'نوێکردنەوە دەکرێت...' : 'پاشەکەوتکردنی زانیاری'}</button>
