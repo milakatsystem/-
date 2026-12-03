@@ -23,6 +23,7 @@ export default function AdminUsers() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [newUsername, setNewUsername] = useState('')
+  const [newDisplayName, setNewDisplayName] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [showNewPassword, setShowNewPassword] = useState(false)
   const [creating, setCreating] = useState(false)
@@ -57,11 +58,12 @@ export default function AdminUsers() {
     setCreating(true)
     setError('')
     setMessage('')
-    const { data, error: createError } = await supabase.functions.invoke('milakat-admin-create-user', { body: { username: newUsername.replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10)), password: newPassword } })
+    const { data, error: createError } = await supabase.functions.invoke('milakat-admin-create-user', { body: { username: newUsername.replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10)), display_name: newDisplayName.trim(), password: newPassword } })
     if (createError || data?.error) setError(data?.error || 'دروستکردنی هەژمار سەرکەوتوو نەبوو.')
     else {
       setMessage('هەژماری نوێ بە سەرکەوتوویی دروست کرا؛ ڕۆڵی سەرەتایی: بینەر.')
       setNewUsername('')
+      setNewDisplayName('')
       setNewPassword('')
       await load()
     }
@@ -100,6 +102,7 @@ export default function AdminUsers() {
     <form className="create-user-form" onSubmit={createUser}>
       <div className="create-user-heading"><h3>زیادکردنی بەکارهێنەری نوێ</h3><p className="muted">هەژماری نوێ بە ناوی بەکارهێنەر و ڕۆڵی سەرەتایی «بینەر» دروست دەکرێت.</p></div>
       <label><span>ناوی بەکارهێنەر</span><input type="text" value={newUsername} onChange={e=>setNewUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" required /></label>
+      <label><span>ناوی خوازراو</span><input type="text" value={newDisplayName} onChange={e=>setNewDisplayName(e.target.value)} placeholder="ناوی خوازراو" required /></label>
       <label><span>وشەی نهێنی</span><div className="password-field"><input dir="ltr" style={{textAlign:"left"}} type={showNewPassword ? "text" : "password"} value={newPassword} onChange={e=>setNewPassword(e.target.value)} required /><button className="password-toggle" type="button" onClick={()=>setShowNewPassword(v=>!v)} aria-label={showNewPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showNewPassword ? "شاردنەوە" : "نیشاندان"}>{showNewPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div></label>
       <button className="primary" disabled={creating}>{creating ? "هەژمار دروست دەکرێت..." : "دروستکردنی هەژمار"}</button>
     </form>
