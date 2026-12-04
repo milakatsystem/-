@@ -1142,3 +1142,49 @@ footer{color:#91a8ba}
   .recovery-modal{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:19px 14px 14px}
   .recovery-issued-panel{width:calc(100vw - 16px);padding:9px 11px}
 }
+
+
+/* Larger, clearer text in all floating recovery dialog fields and notices. */
+.recovery-modal .recovery-warning{
+  font-size:15px;
+  line-height:2;
+  padding:13px 15px;
+}
+.recovery-modal .recovery-instruction{
+  font-size:15px;
+  line-height:1.95;
+}
+.recovery-modal label{
+  font-size:15px;
+  margin:12px 0 7px;
+}
+.recovery-modal input{
+  min-height:48px;
+  font-size:17px;
+  line-height:1.6;
+  padding:10px 13px;
+}
+.recovery-modal .primary,
+.recovery-modal .secondary{
+  min-height:46px;
+  font-size:15px;
+}
+.recovery-modal .error{
+  font-size:15px;
+  line-height:1.9;
+}
+.recovery-issued-panel label{font-size:15px}
+.recovery-issued-panel input{min-height:46px;font-size:18px}
+.recovery-issued-panel .recovery-copy,
+.recovery-modal .recovery-paste{
+  min-height:44px;
+  padding:8px 14px;
+  font-size:14px;
+  white-space:nowrap;
+}
+.recovery-issued-panel small{font-size:13px;line-height:1.8}
+@media(max-width:600px){
+  .recovery-modal .recovery-warning,
+  .recovery-modal .recovery-instruction{font-size:14px}
+  .recovery-modal input{font-size:16px}
+}
