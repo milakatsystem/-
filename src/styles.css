@@ -1074,3 +1074,22 @@ footer{color:#91a8ba}
 .recovery-copy:hover{filter:brightness(1.15)}
 .recovery-copy:focus-visible{outline:3px solid #f0c66e;outline-offset:2px}
 @media(max-width:420px){.recovery-code-row{gap:6px}.recovery-copy{min-width:92px;padding-inline:9px}}
+
+
+/* Display the one-time recovery code beneath the verification dialog. */
+.recovery-issued-panel{
+  width:min(520px,100%);
+  margin:14px auto 0;
+  padding:15px 17px;
+  border:1px solid #5e9ecb;
+  border-radius:14px;
+  background:linear-gradient(145deg,#102e45,#0a2032);
+  box-shadow:0 16px 44px #0008;
+  color:#fff;
+}
+.recovery-issued-panel label{display:block;margin:0 0 8px;color:#f0f5f9;font-size:14px;font-weight:900}
+.recovery-issued-panel input{background:#fff;color:#172b43}
+.recovery-issued-panel small{display:block;margin-top:8px;color:#b8d4e7;font-size:12px;line-height:1.8}
+.recovery-backdrop{flex-direction:column;overflow-y:auto}
+.recovery-modal{flex:0 0 auto}
+@media(max-width:600px){.recovery-issued-panel{padding:13px}.recovery-backdrop{justify-content:flex-start;padding-top:18px;padding-bottom:18px}}
