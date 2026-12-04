@@ -331,7 +331,7 @@ export default function App() {
         <div className="recovery-admin-heading"><ShieldCheck size={22}/><h2 id="recovery-title">سەرپەرشتیاری میلاكات</h2></div>
         <div className="recovery-warning">ئاگاداربە! كۆدی فریاكەوتن، تەنها بۆ یەكجار بەكاردێت و بەكارهێنەر بۆ جارێكی تر دەبێت كۆدی فریاكەوتنی نوێ وەربگرێت، دوای چونەژوورەوە بۆ ناو سیستەمی میلاكات، تكایە سەردانی بەشی رێكخستنەكان بكە و پاشان وشەی نهێنی نوێ تۆمار بكە، تاكو توشی ئەم حاڵەتە نەبیتەوە.</div>
         {recoveryStage === 'request' ? <form onSubmit={requestRecovery}>
-          <p className="recovery-instruction">ناوی خوازراو بنووسە؛ ئەگەر لەگەڵ هەژمارێکی تاک بگونجێت، کۆدی فریاکەوتن بۆ ئیمەیڵی تۆمارکراوی هەژمارەکە دەنێردرێت.</p>
+          <p className="recovery-instruction">ناوی خوازراو بنووسە؛ كە لەگەڵ هەژمارێکی تاك بگونجێت، کۆدی فریاکەوتن لە پەنجەرەی داهاتوو بۆت دەنێردرێت.</p>
           <label>ناوی خوازراو</label>
           <input value={recoveryDisplayName} onChange={e=>setRecoveryDisplayName(e.target.value)} autoComplete="name" required/>
           <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'پێدانی کۆدی فریاکەوتن'}</button>
@@ -342,8 +342,11 @@ export default function App() {
           <label>ناوی خوازراو</label>
           <input value={recoveryDisplayName} onChange={e=>setRecoveryDisplayName(e.target.value)} required/>
           <label>کۆدی فریاکەوتن</label>
-          <input className="recovery-code-input" dir="ltr" inputMode="numeric" maxLength={6} value={recoveryToken} onChange={e=>setRecoveryToken(digits(e.target.value).replace(/[^0-9]/g,'').slice(0,6))} placeholder="000000" required/>
-          <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'پشتڕاستکردنەوە...' : 'پشتڕاستکردنەوە و چوونەژوورەوە'}</button>
+          <div className="recovery-code-row">
+            <input className="recovery-code-input" dir="ltr" inputMode="numeric" maxLength={6} value={recoveryToken} onChange={e=>setRecoveryToken(digits(e.target.value).replace(/[^0-9]/g,'').slice(0,6))} placeholder="000000" required/>
+            <button className="recovery-copy" type="button" onClick={()=>{if(recoveryToken) navigator.clipboard?.writeText(recoveryToken)}}>کۆپی کردن</button>
+          </div>
+          <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'چوونەژوورەوە'}</button>
         </form>}
         {recoveryMessage && recoveryStage === 'request' && <p className="recovery-success">{recoveryMessage}</p>}
         {recoveryError && <p className="error">{recoveryError}</p>}
