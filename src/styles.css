@@ -1093,3 +1093,52 @@ footer{color:#91a8ba}
 .recovery-backdrop{flex-direction:column;overflow-y:auto}
 .recovery-modal{flex:0 0 auto}
 @media(max-width:600px){.recovery-issued-panel{padding:13px}.recovery-backdrop{justify-content:flex-start;padding-top:18px;padding-bottom:18px}}
+
+
+/* Compact recovery popup: keep close control visible and allow internal scrolling. */
+.recovery-backdrop{
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+  overflow-y:auto;
+}
+.recovery-modal{
+  box-sizing:border-box;
+  width:min(440px,calc(100vw - 24px));
+  max-height:calc(100dvh - 24px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:23px 20px 18px;
+  border-radius:15px;
+}
+.recovery-close{
+  position:sticky;
+  top:0;
+  z-index:3;
+  float:left;
+  margin:-8px -5px 0 0;
+  width:34px;
+  height:34px;
+}
+.recovery-admin-heading{margin:0 32px 11px}
+.recovery-admin-heading h2{font-size:17px}
+.recovery-warning{margin-bottom:11px;padding:9px 11px;font-size:12px;line-height:1.75}
+.recovery-modal form{margin-top:7px}
+.recovery-modal label{margin:9px 0 5px;font-size:13px}
+.recovery-modal input{min-height:40px;padding:8px 10px;font-size:14px}
+.recovery-instruction{margin:7px 0;font-size:12px;line-height:1.7}
+.recovery-modal .primary{min-height:40px}
+.recovery-return{margin-top:10px;min-height:39px}
+.recovery-issued-panel{
+  box-sizing:border-box;
+  width:min(440px,calc(100vw - 24px));
+  margin:9px auto 0;
+  padding:10px 13px;
+}
+.recovery-issued-panel label{margin:0 0 5px;font-size:12px}
+.recovery-issued-panel small{margin-top:5px;font-size:11px}
+@media(max-width:600px){
+  .recovery-backdrop{padding:8px;justify-content:center}
+  .recovery-modal{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:19px 14px 14px}
+  .recovery-issued-panel{width:calc(100vw - 16px);padding:9px 11px}
+}
