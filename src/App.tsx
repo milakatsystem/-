@@ -53,11 +53,19 @@ export default function App() {
   const [recoveryMessage, setRecoveryMessage] = useState('')
   const [recoveryError, setRecoveryError] = useState('')
   const [recoveryBusy, setRecoveryBusy] = useState(false)
+  const recoveryDisplayNameInputRef = useRef<HTMLInputElement>(null)
+  const recoveryUsernameInputRef = useRef<HTMLInputElement>(null)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const usernameInputRef = useRef<HTMLInputElement>(null)
   const passwordInputRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!recoveryOpen) return
+    const input = recoveryStage === 'request' ? recoveryDisplayNameInputRef.current : recoveryUsernameInputRef.current
+    input?.focus()
+    input?.select()
+  }, [recoveryOpen, recoveryStage])
   const [newAccountPassword, setNewAccountPassword] = useState('')
   const newAccountPasswordInputRef = useRef<HTMLInputElement>(null)
   const [showAccountPassword, setShowAccountPassword] = useState(false)
@@ -333,7 +341,7 @@ export default function App() {
           <div className="password-field"><input ref={passwordInputRef} dir="ltr" style={{textAlign:"left"}} type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="current-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowPassword(v=>!v);passwordInputRef.current?.focus()}} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
           <button className="primary full login-submit" type="submit">چوونەژوورەوە</button>
           {loginError && <p className="error login-error">{loginError}</p>}
-          <button className="recovery-link" type="button" onClick={()=>{setRecoveryOpen(true);setRecoveryError('');setRecoveryMessage('')}}>وشەی نهێنیم لەبیرکردوە</button>
+          <button className="recovery-link" type="button" onClick={()=>{setRecoveryOpen(true);setRecoveryStage('request');setRecoveryError('');setRecoveryMessage('')}}>وشەی نهێنیم لەبیرکردوە</button>
         </form>
         <div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار و دەسەڵاتەکان' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div>
       </div>
@@ -346,12 +354,12 @@ export default function App() {
         {recoveryStage === 'request' ? <form onSubmit={requestRecovery}>
           <p className="recovery-instruction">ناوی خوازراو بنووسە؛ كە لەگەڵ هەژمارێکی تاك بگونجێت، کۆدی فریاکەوتن لە پەنجەرەی داهاتوو بۆت دەنێردرێت.</p>
           <label>ناوی خوازراو</label>
-          <input value={recoveryDisplayName} onChange={e=>setRecoveryDisplayName(e.target.value)} autoComplete="name" required/>
+          <input ref={recoveryDisplayNameInputRef} value={recoveryDisplayName} onChange={e=>setRecoveryDisplayName(e.target.value)} autoComplete="name" required/>
           <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'پێدانی کۆدی فریاکەوتن'}</button>
         </form> : <form onSubmit={verifyRecovery}>
           <p className="recovery-instruction">{recoveryMessage}</p>
           <label>ناوی بەکارهێنەر</label>
-          <input value={recoveryUsername} onChange={e=>setRecoveryUsername(e.target.value)} autoComplete="username" placeholder="ئارەزوومەندانە"/>
+          <input ref={recoveryUsernameInputRef} value={recoveryUsername} onChange={e=>setRecoveryUsername(e.target.value)} autoComplete="username" placeholder="ئارەزوومەندانە"/>
           <label>ناوی خوازراو</label>
           <input value={recoveryDisplayName} onChange={e=>setRecoveryDisplayName(e.target.value)} placeholder="ئارەزوومەندانە"/>
           <label>کۆدی فریاکەوتن</label>
