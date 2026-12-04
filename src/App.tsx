@@ -255,7 +255,8 @@ export default function App() {
     setRecoveryBusy(true); setRecoveryError('')
     const { data, error } = await supabase.functions.invoke('milakat-recovery-verify', { body: { username: recoveryUsername.trim(), display_name: recoveryDisplayName.trim(), token: digits(recoveryToken) } })
     if (error || data?.error || !data?.session) {
-      setRecoveryError(data?.error || 'پشتڕاستکردنەوەی کۆدی فریاکەوتن سەرکەوتوو نەبوو.')
+      const responseError = (data?.error && String(data.error)) || (error && String(error.message || error)) || 'پشتڕاستکردنەوەی کۆدی فریاکەوتن سەرکەوتوو نەبوو.'
+      setRecoveryError(responseError)
     } else {
       const { error: sessionError } = await supabase.auth.setSession(data.session)
       if (sessionError) setRecoveryError('نەتوانرا چوونەژوورەوە تەواو بکرێت.')
