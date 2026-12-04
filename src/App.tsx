@@ -49,6 +49,7 @@ export default function App() {
   const [recoveryDisplayName, setRecoveryDisplayName] = useState('')
   const [recoveryUsername, setRecoveryUsername] = useState('')
   const [recoveryToken, setRecoveryToken] = useState('')
+  const [recoveryIssuedCode, setRecoveryIssuedCode] = useState('')
   const [recoveryMessage, setRecoveryMessage] = useState('')
   const [recoveryError, setRecoveryError] = useState('')
   const [recoveryBusy, setRecoveryBusy] = useState(false)
@@ -235,12 +236,16 @@ export default function App() {
   async function requestRecovery(e: FormEvent) {
     e.preventDefault()
     if (!supabase || recoveryBusy) return
-    setRecoveryBusy(true); setRecoveryError(''); setRecoveryMessage('')
+    setRecoveryBusy(true); setRecoveryError(''); setRecoveryMessage(''); setRecoveryIssuedCode('')
     const { data, error } = await supabase.functions.invoke('milakat-recovery-request', { body: { display_name: recoveryDisplayName.trim() } })
     if (error || data?.error) setRecoveryError('ناردنی داواکاری سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')
     else {
-      setRecoveryStage('verify')
-      setRecoveryMessage(data?.message || 'ئەگەر ناوی خوازراو بە هەژمارێکی دروست بگونجێت، کۆدی فریاکەوتن بۆ ئیمەیڵی تۆمارکراو نێردراوە.')
+      if (!data?.issued_code) setRecoveryError('کۆدی فریاکەوتن لە وەڵامی سیستەمدا نەگەڕایەوە.')
+      else {
+        setRecoveryIssuedCode(String(data.issued_code))
+        setRecoveryStage('verify')
+        setRecoveryMessage(data?.message || 'کۆدی فریاکەوتن لە خوارەوە پیشان دراوە؛ ماوەی بەکارهێنانی 10 خولەکە.')
+      }
     }
     setRecoveryBusy(false)
   }
@@ -257,7 +262,7 @@ export default function App() {
       else {
         setRecoveryOpen(false)
         setRecoveryStage('request')
-        setRecoveryDisplayName(''); setRecoveryUsername(''); setRecoveryToken('')
+        setRecoveryDisplayName(''); setRecoveryUsername(''); setRecoveryToken(''); setRecoveryIssuedCode('')
         setRecoveryMessage(''); setRecoveryError('')
         setPasswordMessage('پشتڕاستکردنەوە سەرکەوتوو بوو. تکایە لەم بەشەدا وشەی نهێنی نوێ دابنێ.')
         setPage('settings')
@@ -267,7 +272,7 @@ export default function App() {
   }
   function closeRecovery() {
     setRecoveryOpen(false); setRecoveryStage('request')
-    setRecoveryDisplayName(''); setRecoveryUsername(''); setRecoveryToken('')
+    setRecoveryDisplayName(''); setRecoveryUsername(''); setRecoveryToken(''); setRecoveryIssuedCode('')
     setRecoveryMessage(''); setRecoveryError('')
   }
   async function logout() {
@@ -348,10 +353,10 @@ export default function App() {
           </div>
           <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'چوونەژوورەوە'}</button>
         </form>}
-        {recoveryMessage && recoveryStage === 'request' && <p className="recovery-success">{recoveryMessage}</p>}
         {recoveryError && <p className="error">{recoveryError}</p>}
         <button type="button" className="secondary recovery-return" onClick={closeRecovery}>گەڕانەوە بۆ پەڕەی چوونەژوورەوە</button>
       </section>
+      {recoveryStage === 'verify' && recoveryIssuedCode && <div className="recovery-issued-panel" dir="rtl"><label htmlFor="recovery-issued-code">کۆدی فریاکەوتن</label><div className="recovery-code-row"><input id="recovery-issued-code" className="recovery-code-input" dir="ltr" readOnly value={recoveryIssuedCode}/><button className="recovery-copy" type="button" onClick={()=>void navigator.clipboard?.writeText(recoveryIssuedCode)}>کۆپی کردن</button></div><small>ئەم کۆدە تەنها بۆ یەکجارە و دوای 10 خولەک بەسەردەچێت.</small></div>}
     </div>}
     <footer className="login-copyright" onCopy={event=>event.preventDefault()} onCut={event=>event.preventDefault()} onContextMenu={event=>event.preventDefault()} onDragStart={event=>event.preventDefault()} onMouseDown={event=>event.preventDefault()} onSelect={event=>event.preventDefault()}>سەرجەم مافەکان پارێزراوە بۆ (بەرێوەبەرایەتی ئاوی دەوروبەری سلێمانی/سەرپەرشتیاری میلاكات ساڵی 2026/2026)©</footer>
   </main>
