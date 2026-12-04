@@ -252,7 +252,7 @@ export default function App() {
       else {
         setRecoveryIssuedCode(String(data.issued_code))
         setRecoveryStage('verify')
-        setRecoveryMessage(data?.message || 'کۆدی فریاکەوتن لە خوارەوە پیشان دراوە؛ تکایە کۆپی بکە و لە خانەی کۆدی فریاکەوتنی سەرووتر دای بنێرەوە.')
+        setRecoveryMessage('کۆدی فریاکەوتن لە خوارەوە پیشان دراوە؛ تکایە کۆپی بکە و لە خانەی کۆدی فریاکەوتنی سەرووتر دای بنێرەوە.')
       }
     }
     setRecoveryBusy(false)
