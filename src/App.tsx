@@ -244,7 +244,7 @@ export default function App() {
       else {
         setRecoveryIssuedCode(String(data.issued_code))
         setRecoveryStage('verify')
-        setRecoveryMessage(data?.message || 'کۆدی فریاکەوتن لە خوارەوە پیشان دراوە؛ ماوەی بەکارهێنانی 10 خولەکە.')
+        setRecoveryMessage(data?.message || 'کۆدی فریاکەوتن لە خوارەوە پیشان دراوە؛ کۆدەکە بەرواری بەسەرچوونی نییە و تەنها بۆ یەکجار بەکاردێت.')
       }
     }
     setRecoveryBusy(false)
@@ -357,7 +357,7 @@ export default function App() {
           <label>کۆدی فریاکەوتن</label>
           <div className="recovery-code-row">
             <input className="recovery-code-input" dir="ltr" inputMode="numeric" maxLength={6} value={recoveryToken} onChange={e=>setRecoveryToken(digits(e.target.value).replace(/[^0-9]/g,'').slice(0,6))} placeholder="000000" required/>
-            <button className="recovery-copy" type="button" onClick={()=>{if(recoveryToken) navigator.clipboard?.writeText(recoveryToken)}}>کۆپی کردن</button>
+            <button className="recovery-copy recovery-paste" type="button" onClick={async()=>{try{const pasted=await navigator.clipboard.readText();const clean=digits(pasted).replace(/[^0-9]/g,'').slice(0,6);if(clean)setRecoveryToken(clean);else setRecoveryError('لە کلیپبۆرددا کۆدی ژمارەیی نەدۆزرایەوە.')}catch{setRecoveryError('دەستگەیشتن بە کلیپبۆرد ڕێگەپێدراو نییە؛ کۆدەکە بە دەستی دابنێ.')}}}>دانانەوەی کۆد</button>
           </div>
           <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'چوونەژوورەوە'}</button>
         </form>}
