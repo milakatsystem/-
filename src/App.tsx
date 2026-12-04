@@ -253,7 +253,7 @@ export default function App() {
     e.preventDefault()
     if (!supabase || recoveryBusy) return
     setRecoveryBusy(true); setRecoveryError('')
-    const { data, error } = await supabase.functions.invoke('milakat-recovery-verify', { body: { username: recoveryUsername.trim(), display_name: recoveryDisplayName.trim(), token: digits(recoveryToken) } })
+    const { data, error } = await supabase.functions.invoke('milakat-recovery-verify', { body: { token: digits(recoveryToken) } })
     if (error || data?.error || !data?.session) {
       let responseError = (data?.error && String(data.error)) || 'پشتڕاستکردنەوەی کۆدی فریاکەوتن سەرکەوتوو نەبوو.'
       const errorContext = (error as { context?: Response } | null)?.context
@@ -351,9 +351,9 @@ export default function App() {
         </form> : <form onSubmit={verifyRecovery}>
           <p className="recovery-instruction">{recoveryMessage}</p>
           <label>ناوی بەکارهێنەر</label>
-          <input value={recoveryUsername} onChange={e=>setRecoveryUsername(e.target.value)} autoComplete="username" required/>
+          <input value={recoveryUsername} onChange={e=>setRecoveryUsername(e.target.value)} autoComplete="username" placeholder="ئارەزوومەندانە"/>
           <label>ناوی خوازراو</label>
-          <input value={recoveryDisplayName} onChange={e=>setRecoveryDisplayName(e.target.value)} required/>
+          <input value={recoveryDisplayName} onChange={e=>setRecoveryDisplayName(e.target.value)} placeholder="ئارەزوومەندانە"/>
           <label>کۆدی فریاکەوتن</label>
           <div className="recovery-code-row">
             <input className="recovery-code-input" dir="ltr" inputMode="numeric" maxLength={6} value={recoveryToken} onChange={e=>setRecoveryToken(digits(e.target.value).replace(/[^0-9]/g,'').slice(0,6))} placeholder="000000" required/>
