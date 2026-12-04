@@ -1066,3 +1066,11 @@ footer{color:#91a8ba}
   outline-offset:3px;
 }
 .login-wrap .recovery-link:active{transform:translateY(0);filter:brightness(.98)}
+
+
+.recovery-code-row{display:flex;align-items:stretch;gap:9px;width:100%}
+.recovery-code-row .recovery-code-input{flex:1;min-width:0}
+.recovery-copy{flex:0 0 auto;min-width:112px;padding:8px 15px;border:1px solid #5e9ecb;border-radius:9px;background:linear-gradient(135deg,#176b9c,#2355a5);color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 4px 12px #061a2b66}
+.recovery-copy:hover{filter:brightness(1.15)}
+.recovery-copy:focus-visible{outline:3px solid #f0c66e;outline-offset:2px}
+@media(max-width:420px){.recovery-code-row{gap:6px}.recovery-copy{min-width:92px;padding-inline:9px}}
