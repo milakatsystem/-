@@ -89,8 +89,6 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
         unlinkedUnpaidQuery = unlinkedUnpaidQuery.eq('owner_id', authData.user.id) as typeof unlinkedUnpaidQuery
       }
       tables.employee_movements = await fetchAll('employee_movements', movementQuery)
-      const unlinkedUnpaid = await fetchAll('unpaid_leaves', unlinkedUnpaidQuery)
-      tables.unpaid_leaves = [...(tables.unpaid_leaves || []), ...unlinkedUnpaid]
       if (cfg.infoTable) tables[cfg.infoTable] = await fetchAll(cfg.infoTable, supabase.from(cfg.infoTable).select('*').order('created_at', { ascending: true }))
       const attachmentFiles: BackupData['attachment_files'] = []
       for (const attachment of (cfg.attachmentTable ? tables[cfg.attachmentTable] : []) || []) {
