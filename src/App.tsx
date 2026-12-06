@@ -213,7 +213,7 @@ export default function App() {
     const target = event.target
     if ((target instanceof HTMLInputElement && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement) target.value = arabicDigits(target.value)
   }
-  function handleDisplayedDigits(event: ChangeEvent<HTMLElement>) {
+  function handleDisplayedDigits(event: FormEvent<HTMLElement>) {
     const target = event.target
     if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) || (target instanceof HTMLInputElement && ['password','date','time','datetime-local','month','week'].includes(target.type))) return
     window.requestAnimationFrame(() => {
