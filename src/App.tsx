@@ -167,6 +167,16 @@ export default function App() {
     }
     if (event.key !== 'Enter' || event.shiftKey || target instanceof HTMLTextAreaElement) return
     if (target.id === 'permanent-upn' || target.id === 'contract-upn') return
+    // Registration form: Enter must behave exactly like Tab, moving focus into the next input.
+    if (target.closest('.register-form') && target instanceof HTMLInputElement) {
+      event.preventDefault()
+      event.stopPropagation()
+      const fields = Array.from(target.closest('form')!.querySelectorAll<HTMLInputElement>('input:not([disabled])')).filter(field => field.type !== 'hidden')
+      const index = fields.indexOf(target)
+      if (index >= 0 && index < fields.length - 1) fields[index + 1].focus()
+      else if (index === fields.length - 1) target.closest('form')!.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus()
+      return
+    }
     if (target instanceof HTMLInputElement && target.type === 'password' && target.closest('.login-form-area form')) {
       event.preventDefault()
       event.stopPropagation()
