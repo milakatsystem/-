@@ -126,7 +126,7 @@ export default function App() {
         if (element.matches('script,style,code,pre,[contenteditable="true"]')) return
         const fields = element.matches('input,textarea') ? [element] : Array.from(element.querySelectorAll('input,textarea'))
         fields.forEach(field => {
-          if (field instanceof HTMLInputElement && field.type !== 'password') field.value = arabicDigits(field.value)
+          if (field instanceof HTMLInputElement && field.type !== 'password' && field.type !== 'date' && field.type !== 'time' && field.type !== 'datetime-local' && field.type !== 'month' && field.type !== 'week') field.value = arabicDigits(field.value)
           if (field instanceof HTMLTextAreaElement) field.value = arabicDigits(field.value)
         })
         for (const attr of ['placeholder','title','aria-label','alt']) {
@@ -211,11 +211,11 @@ export default function App() {
   }
   function handleInputFocus(event: FocusEvent<HTMLElement>) {
     const target = event.target
-    if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.type === 'password')) target.value = arabicDigits(target.value)
+    if ((target instanceof HTMLInputElement && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement) target.value = arabicDigits(target.value)
   }
   function handleDisplayedDigits(event: ChangeEvent<HTMLElement>) {
     const target = event.target
-    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) || (target instanceof HTMLInputElement && target.type === 'password')) return
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) || (target instanceof HTMLInputElement && ['password','date','time','datetime-local','month','week'].includes(target.type))) return
     window.requestAnimationFrame(() => {
       if (!target.isConnected) return
       const value = arabicDigits(target.value)
@@ -228,7 +228,7 @@ export default function App() {
   }
   function handleInputBlur(event: FocusEvent<HTMLDivElement>) {
     const target = event.target
-    if ((target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.type === 'password')) {
+    if (((target instanceof HTMLInputElement && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement)) {
       window.requestAnimationFrame(() => { target.value = arabicDigits(target.value) })
     }
   }
