@@ -137,7 +137,7 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser()
       if (authError || !authData.user) throw new Error('هەژماری بەکارهێنەر پشتڕاست نەکرایەوە.')
-      const employees = await fetchAll('employees', supabase.from('employees').select('id').eq('employment_type', kind))
+      const employees = await fetchAll('employees', supabase.from('employees').select('id').eq('employment_type', kind).eq('owner_id', authData.user.id))
       const ids = employees.map((r: any) => r.id).filter(Boolean)
       if (cfg.attachmentTable && cfg.bucket) {
         const attachmentRows: any[] = []
