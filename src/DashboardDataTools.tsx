@@ -5,7 +5,9 @@ import { supabase } from './lib/supabase'
 type EmployeeKind = 'permanent' | 'contract' | 'daily_wage'
 type BackupData = {
   format: 'milakat-employee-backup'
-  version: 1
+  version: 1 | 2
+  owner_user_id?: string
+  owner_username?: string
   employment_type: EmployeeKind
   created_at: string
   tables: Record<string, any[]>
@@ -48,7 +50,7 @@ async function insertBatches(table: string, rows: any[]) {
     if (error) throw error
   }
 }
-export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
+export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin: boolean; isSystemAdmin: boolean }) {
   const [busy, setBusy] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -63,6 +65,9 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
     const cfg = configs[kind]
     setBusy('backup-' + kind); setMessage(''); setError('')
     try {
+      const { data: authData, error: authError } = await supabase.auth.getUser()
+      if (authError || !authData.user) throw new Error('هەژماری بەکارهێنەر پشتڕاست نەکرایەوە.')
+      const ownerUsername = String(authData.user.user_metadata?.username || authData.user.email?.split('@')[0] || 'بەکارهێنەر')
       const employees = await fetchAll('employees', supabase.from('employees').select('*').eq('employment_type', kind).order('created_at', { ascending: true }))
       const ids = employees.map((r: any) => r.id).filter(Boolean)
       const tables: Record<string, any[]> = { employees }
@@ -83,12 +88,13 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
         if (downloadError) throw downloadError
         if (data) attachmentFiles.push({ bucket: cfg.bucket, path: attachment.storage_path, file_name: attachment.file_name || attachment.storage_path.split('/').pop() || 'attachment', content_type: attachment.content_type || data.type, base64: await blobToBase64(data) })
       }
-      const backup: BackupData = { format: 'milakat-employee-backup', version: 1, employment_type: kind, created_at: new Date().toISOString(), tables, attachment_files: attachmentFiles }
+      const backup: BackupData = { format: 'milakat-employee-backup', version: 2, owner_user_id: authData.user.id, owner_username: ownerUsername, employment_type: kind, created_at: new Date().toISOString(), tables, attachment_files: attachmentFiles }
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' })
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = `milakat-${kind}-backup-${new Date().toISOString().slice(0, 10)}.json`
+      const safeUsername = ownerUsername.replace(/[^\\p{L}\\p{N}_.-]+/gu, '-')
+      link.download = `milakat-${safeUsername}-${kind}-backup-${new Date().toISOString().slice(0, 10)}.json`
       document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url)
       setMessage(`باکەئەپی ${cfg.label} بە سەرکەوتوویی خەزن کرا.`)
     } catch (e: any) { setError(e?.message || 'دروستکردنی باکەئەپی JSON سەرکەوتوو نەبوو.') }
@@ -100,8 +106,12 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
     const cfg = configs[kind]
     setBusy('restore-' + kind); setMessage(''); setError('')
     try {
+      const { data: authData, error: authError } = await supabase.auth.getUser()
+      if (authError || !authData.user) throw new Error('هەژماری بەکارهێنەر پشتڕاست نەکرایەوە.')
       const backup = JSON.parse(await file.text()) as BackupData
-      if (backup.format !== 'milakat-employee-backup' || backup.version !== 1 || backup.employment_type !== kind || !backup.tables || !Array.isArray(backup.tables.employees)) throw new Error('ئەم فایلە باکەئەپی دروستی ئەم جۆرە فەرمانبەرە نییە.')
+      if (backup.format !== 'milakat-employee-backup' || ![1, 2].includes(backup.version) || backup.employment_type !== kind || !backup.tables || !Array.isArray(backup.tables.employees)) throw new Error('ئەم فایلە باکەئەپی دروستی ئەم جۆرە فەرمانبەرە نییە.')
+      if (backup.version === 2 && backup.owner_user_id !== authData.user.id) throw new Error('ئەم باکەئەپە هی هەژمارێکی ترە؛ تەنها باکەئەپی خۆت دەتوانیت بگەڕێنیتەوە.')
+      if (backup.version === 1 && !isSystemAdmin) throw new Error('باکەئەپی کۆن تەنها سەرپەرشتیاری میلاكات دەتوانێت بگەڕێنێتەوە.')
       const employees = backup.tables.employees
       if (employees.some((r: any) => r.employment_type !== kind || !r.id)) throw new Error('ناوەڕۆکی فایلەکە پشتڕاست نەکرایەوە.')
       await insertBatches('employees', employees)
@@ -169,7 +179,7 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
   ]
   return <section className="panel dashboard-data-tools" dir="rtl">
     <div className="panel-head"><div><h2><Database size={19}/> بەڕێوەبردنی باکەئەپی زانیاری فەرمانبەران</h2><p className="muted">باکەئەپی JSON، گەڕاندنەوەی زانیاری و سڕینەوەی گشتی بە جیاوازی</p></div></div>
-    {!isAdmin && <p className="error dashboard-data-message">ئەم ئامرازانە تەنها بۆ سەرپەرشتیاری میلاكات چالاکن. هەژمارەکەت دەسەڵاتی سەرپەرشتیاری نییە.</p>}
+    {!isAdmin && <p className="error dashboard-data-message">ئەم ئامرازانە تەنها بۆ بەکارهێنەرانی چوونەژوورەوە چالاکن.</p>}
     <div className="dashboard-data-grid">
       {actions.map(({kind,title,fileRef}) => <article className="dashboard-data-card" key={kind}>
         <h3>{title}</h3>
@@ -183,7 +193,7 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
     </div>
     {message && <p className="success dashboard-data-message">{message}</p>}
     {error && <p className="error dashboard-data-message">{error}</p>}
-    <p className="dashboard-data-note">فایلی باکەئەپ لە کۆمپیوتەرەکەت خەزن دەکرێت و دەتوانیت دواتر هەمان فایل بۆ گەڕاندنەوە هەڵبژێریت. فایلەکانی هاوپێچیش لە ناو JSON ـدا دەخرێن.</p>
+    <p className="dashboard-data-note">فایلی باکەئەپ بە ناوی هەژمارەکەت لە کۆمپیوتەرەکەت خەزن دەکرێت و دەتوانیت دواتر هەمان فایل بۆ گەڕاندنەوە هەڵبژێریت. فایلەکانی هاوپێچیش لە ناو JSON ـدا دەخرێن.</p>
     {deleteKind && <div className="milakat-warning-backdrop" role="alertdialog" aria-modal="true"><div className="milakat-warning-card dashboard-delete-card"><h3><ShieldAlert size={21}/> ئاگاداری سڕینەوەی گشتی</h3><p>ئایا دڵنیایت لە سڕینەوەی هەموو زانیاری و هاوپێچەکانی {configs[deleteKind].label}؟ ئەم کردارە ناگەڕێتەوە.</p><label>بۆ پشتڕاستکردنەوە، ئەم دەقە بنووسە: <b>سڕینەوەی گشتی</b></label><input value={confirmation} onChange={e => setConfirmation(e.target.value)} autoComplete="off" placeholder="سڕینەوەی گشتی"/><div className="form-actions"><button type="button" className="danger-dashboard-button" disabled={!isAdmin || confirmation !== 'سڕینەوەی گشتی' || !!busy} onClick={() => void deleteAll(deleteKind)}>{busy === 'delete-' + deleteKind ? 'سڕینەوە دەکرێت...' : 'پشتڕاستکردنەوەی سڕینەوە'}</button><button type="button" className="secondary" disabled={!!busy} onClick={() => {setDeleteKind(null);setConfirmation('')}}>پاشگەزبوونەوە</button></div></div></div>}
   </section>
 }
