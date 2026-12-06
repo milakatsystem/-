@@ -149,7 +149,9 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser()
       if (authError || !authData.user) throw new Error('هەژماری بەکارهێنەر پشتڕاست نەکرایەوە.')
-      const employees = await fetchAll('employees', supabase.from('employees').select('id').eq('employment_type', kind).eq('owner_id', authData.user.id))
+      let employeeQuery = supabase.from('employees').select('id').eq('employment_type', kind)
+      if (!isSystemAdmin) employeeQuery = employeeQuery.eq('owner_id', authData.user.id) as typeof employeeQuery
+      const employees = await fetchAll('employees', employeeQuery)
       const ids = employees.map((r: any) => r.id).filter(Boolean)
       if (cfg.attachmentTable && cfg.bucket) {
         const attachmentRows: any[] = []
@@ -168,19 +170,29 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
       for (const table of [...(cfg.attachmentTable ? [cfg.attachmentTable] : []), ...relatedTables, cfg.detailsTable]) {
         for (const part of chunk(ids)) {
           if (!part.length) continue
-          const { error: deleteError } = await supabase.from(table).delete().in('employee_id', part).eq('owner_id', authData.user.id)
+          let childDelete = supabase.from(table).delete().in('employee_id', part)
+          if (!isSystemAdmin) childDelete = childDelete.eq('owner_id', authData.user.id) as typeof childDelete
+          const { error: deleteError } = await childDelete
           if (deleteError) throw deleteError
         }
       }
       const movementTypes = kind === 'permanent'
         ? ['addition_permanent', 'departure_permanent', 'appointment_permanent', 'secondment_permanent']
         : ['addition_contract', 'departure_contract', 'appointment_contract', 'secondment_contract']
-      const { error: movementDeleteError } = await supabase.from('employee_movements').delete().eq('owner_id', authData.user.id).in('movement_type', movementTypes)
+      let movementDelete = supabase.from('employee_movements').delete().in('movement_type', movementTypes)
+      let employeeDelete = supabase.from('employees').delete().eq('employment_type', kind)
+      if (!isSystemAdmin) {
+        movementDelete = movementDelete.eq('owner_id', authData.user.id) as typeof movementDelete
+        employeeDelete = employeeDelete.eq('owner_id', authData.user.id) as typeof employeeDelete
+      }
+      const { error: movementDeleteError } = await movementDelete
       if (movementDeleteError) throw movementDeleteError
-            const { error: employeeDeleteError } = await supabase.from('employees').delete().eq('employment_type', kind).eq('owner_id', authData.user.id)
+      const { error: employeeDeleteError } = await employeeDelete
       if (employeeDeleteError) throw employeeDeleteError
       if (cfg.infoTable) {
-        const { error: infoError } = await supabase.from(cfg.infoTable).delete().eq('owner_id', authData.user.id)
+        let infoDelete = supabase.from(cfg.infoTable).delete()
+        if (!isSystemAdmin) infoDelete = infoDelete.eq('owner_id', authData.user.id) as typeof infoDelete
+        const { error: infoError } = await infoDelete
         if (infoError) throw infoError
       }
       setMessage(`سڕینەوەی زانیاری ${cfg.label} تەواو بوو. ژمارەی فەرمانبەرە سڕاوەکان: ${ids.length}`)
