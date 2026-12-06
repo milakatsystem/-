@@ -120,7 +120,7 @@ export default function App() {
         if (element.matches('script,style,code,pre,[contenteditable="true"]')) return
         const fields = element.matches('input,textarea') ? [element] : Array.from(element.querySelectorAll('input,textarea'))
         fields.forEach(field => {
-          if (field instanceof HTMLInputElement && field.type !== 'password' && field.type !== 'date' && field.type !== 'time' && field.type !== 'datetime-local' && field.type !== 'month' && field.type !== 'week') field.value = arabicDigits(field.value)
+          if (field instanceof HTMLInputElement && field.type !== 'password' && field.type !== 'date' && field.type !== 'time' && field.type !== 'datetime-local' && field.type !== 'month' && field.type !== 'week' && !field.classList.contains('retirement-date-input')) field.value = arabicDigits(field.value)
           if (field instanceof HTMLTextAreaElement) field.value = arabicDigits(field.value)
         })
         for (const attr of ['placeholder','title','aria-label','alt']) {
