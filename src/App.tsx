@@ -368,7 +368,7 @@ export default function App() {
             <h2>دروستکردنی هەژمار</h2>
             <p>زانیارییەکان پڕ بکەرەوە بۆ دروستکردنی هەژماری نوێ.</p>
           </div>
-          <form onSubmit={registerAccount} className="register-form">
+          <form onSubmit={registerAccount} className="register-form" onKeyDown={e=>{if(e.key!=='Enter'||e.nativeEvent.isComposing)return;const form=e.currentTarget;const fields=Array.from(form.querySelectorAll<HTMLElement>('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button[type="submit"]:not([disabled])')).filter(el=>el.tabIndex>=0&&el.getAttribute('type')!=='hidden');const index=fields.indexOf(e.target as HTMLElement);if(index>=0&&index<fields.length-1){e.preventDefault();fields[index+1].focus()}}}>
             <label>ناوی بەکارهێنەر</label>
             <input ref={registerUsernameInputRef} id="register-username" type="text" value={registerUsername} onChange={e=>setRegisterUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
             <label>وشەی نهێنی</label>
