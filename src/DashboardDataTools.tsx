@@ -44,8 +44,8 @@ async function fetchAll(table: string, query: any) {
   }
   return all
 }
-async function insertBatches(table: string, rows: any[]) {
-  for (const batch of chunk(rows)) {
+async function insertBatches(table: string, rows: any[], ownerId: string) {
+  for (const batch of chunk(rows.map(row => ({ ...row, owner_id: ownerId })))) {
     const { error } = await supabase!.from(table).upsert(batch)
     if (error) throw error
   }
@@ -110,14 +110,15 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
       if (authError || !authData.user) throw new Error('هەژماری بەکارهێنەر پشتڕاست نەکرایەوە.')
       const backup = JSON.parse(await file.text()) as BackupData
       if (backup.format !== 'milakat-employee-backup' || ![1, 2].includes(backup.version) || backup.employment_type !== kind || !backup.tables || !Array.isArray(backup.tables.employees)) throw new Error('ئەم فایلە باکەئەپی دروستی ئەم جۆرە فەرمانبەرە نییە.')
-      if (backup.version === 2 && backup.owner_user_id !== authData.user.id) throw new Error('ئەم باکەئەپە هی هەژمارێکی ترە؛ تەنها باکەئەپی خۆت دەتوانیت بگەڕێنیتەوە.')
+      if (backup.version === 2 && (!backup.owner_user_id || (backup.owner_user_id !== authData.user.id && !isSystemAdmin))) throw new Error('ئەم باکەئەپە هی هەژمارێکی ترە؛ تەنها سەرپەرشتیاری میلاكات دەتوانێت باکەئەپەکانی هەژمارەکانی تر بگەڕێنێتەوە.')
       if (backup.version === 1 && !isSystemAdmin) throw new Error('باکەئەپی کۆن تەنها سەرپەرشتیاری میلاكات دەتوانێت بگەڕێنێتەوە.')
+      const restoreOwnerId = backup.version === 2 ? (backup.owner_user_id as string) : authData.user.id
       const employees = backup.tables.employees
       if (employees.some((r: any) => r.employment_type !== kind || !r.id)) throw new Error('ناوەڕۆکی فایلەکە پشتڕاست نەکرایەوە.')
-      await insertBatches('employees', employees)
+      await insertBatches('employees', employees, restoreOwnerId)
       for (const table of [cfg.detailsTable, ...relatedTables, ...(cfg.attachmentTable ? [cfg.attachmentTable] : []), ...(cfg.infoTable ? [cfg.infoTable] : [])]) {
         const rows = backup.tables[table] || []
-        if (rows.length) await insertBatches(table, rows)
+        if (rows.length) await insertBatches(table, rows, restoreOwnerId)
       }
       for (const item of backup.attachment_files || []) {
         if (!cfg.bucket || item.bucket !== cfg.bucket || !item.path || !item.base64) continue
@@ -134,6 +135,8 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
     const cfg = configs[kind]
     setBusy('delete-' + kind); setMessage(''); setError('')
     try {
+      const { data: authData, error: authError } = await supabase.auth.getUser()
+      if (authError || !authData.user) throw new Error('هەژماری بەکارهێنەر پشتڕاست نەکرایەوە.')
       const employees = await fetchAll('employees', supabase.from('employees').select('id').eq('employment_type', kind))
       const ids = employees.map((r: any) => r.id).filter(Boolean)
       if (cfg.attachmentTable && cfg.bucket) {
@@ -151,19 +154,13 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
         }
       }
       for (const table of [...(cfg.attachmentTable ? [cfg.attachmentTable] : []), ...relatedTables, cfg.detailsTable]) {
-        for (const part of chunk(ids)) {
-          if (!part.length) continue
-          const { error: deleteError } = await supabase.from(table).delete().in('employee_id', part)
-          if (deleteError) throw deleteError
-        }
-      }
-      for (const part of chunk(ids)) {
-        if (!part.length) continue
-        const { error: deleteError } = await supabase.from('employees').delete().in('id', part)
+        const { error: deleteError } = await supabase.from(table).delete().eq('owner_id', authData.user.id)
         if (deleteError) throw deleteError
       }
+      const { error: employeeDeleteError } = await supabase.from('employees').delete().eq('employment_type', kind).eq('owner_id', authData.user.id)
+      if (employeeDeleteError) throw employeeDeleteError
       if (cfg.infoTable) {
-        const { error: infoError } = await supabase.from(cfg.infoTable).delete().not('id', 'is', null)
+        const { error: infoError } = await supabase.from(cfg.infoTable).delete().eq('owner_id', authData.user.id)
         if (infoError) throw infoError
       }
       setMessage(`سڕینەوەی زانیاری ${cfg.label} تەواو بوو. ژمارەی فەرمانبەرە سڕاوەکان: ${ids.length}`)
@@ -194,6 +191,6 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
     {message && <p className="success dashboard-data-message">{message}</p>}
     {error && <p className="error dashboard-data-message">{error}</p>}
     <p className="dashboard-data-note">فایلی باکەئەپ بە ناوی هەژمارەکەت لە کۆمپیوتەرەکەت خەزن دەکرێت و دەتوانیت دواتر هەمان فایل بۆ گەڕاندنەوە هەڵبژێریت. فایلەکانی هاوپێچیش لە ناو JSON ـدا دەخرێن.</p>
-    {deleteKind && <div className="milakat-warning-backdrop" role="alertdialog" aria-modal="true"><div className="milakat-warning-card dashboard-delete-card"><h3><ShieldAlert size={21}/> ئاگاداری سڕینەوەی گشتی</h3><p>ئایا دڵنیایت لە سڕینەوەی هەموو زانیاری و هاوپێچەکانی {configs[deleteKind].label}؟ ئەم کردارە ناگەڕێتەوە.</p><label>بۆ پشتڕاستکردنەوە، ئەم دەقە بنووسە: <b>سڕینەوەی گشتی</b></label><input value={confirmation} onChange={e => setConfirmation(e.target.value)} autoComplete="off" placeholder="سڕینەوەی گشتی"/><div className="form-actions"><button type="button" className="danger-dashboard-button" disabled={!isAdmin || confirmation !== 'سڕینەوەی گشتی' || !!busy} onClick={() => void deleteAll(deleteKind)}>{busy === 'delete-' + deleteKind ? 'سڕینەوە دەکرێت...' : 'پشتڕاستکردنەوەی سڕینەوە'}</button><button type="button" className="secondary" disabled={!!busy} onClick={() => {setDeleteKind(null);setConfirmation('')}}>پاشگەزبوونەوە</button></div></div></div>}
+    {deleteKind && <div className="milakat-warning-backdrop" role="alertdialog" aria-modal="true"><div className="milakat-warning-card dashboard-delete-card"><h3><ShieldAlert size={21}/> ئاگاداری سڕینەوەی گشتی</h3><p>ئایا دڵنیایت لە سڕینەوەی هەموو زانیاری و هاوپێچەکانی خۆت لە بەشی {configs[deleteKind].label}؟ ئەم کردارە ناگەڕێتەوە.</p><label>بۆ پشتڕاستکردنەوە، ئەم دەقە بنووسە: <b>سڕینەوەی گشتی</b></label><input value={confirmation} onChange={e => setConfirmation(e.target.value)} autoComplete="off" placeholder="سڕینەوەی گشتی"/><div className="form-actions"><button type="button" className="danger-dashboard-button" disabled={!isAdmin || confirmation !== 'سڕینەوەی گشتی' || !!busy} onClick={() => void deleteAll(deleteKind)}>{busy === 'delete-' + deleteKind ? 'سڕینەوە دەکرێت...' : 'پشتڕاستکردنەوەی سڕینەوە'}</button><button type="button" className="secondary" disabled={!!busy} onClick={() => {setDeleteKind(null);setConfirmation('')}}>پاشگەزبوونەوە</button></div></div></div>}
   </section>
 }
