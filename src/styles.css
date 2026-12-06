@@ -1188,3 +1188,18 @@ footer{color:#91a8ba}
   .recovery-modal .recovery-instruction{font-size:14px}
   .recovery-modal input{font-size:16px}
 }
+
+
+/* Registration page on the existing login route */
+.register-link{display:block;width:min(100%,340px);min-height:47px;margin:16px auto 0;padding:10px 18px;border:1px solid #62a9d5;border-radius:11px;background:linear-gradient(135deg,#176b9c,#2355a5);color:#fff;font:inherit;font-weight:900;cursor:pointer}
+.register-link:hover{filter:brightness(1.12)}
+.register-form .register-return{margin-top:11px}
+.register-form .password-field{margin-bottom:4px}
+.register-alert-backdrop{position:fixed;inset:0;z-index:11000;display:flex;align-items:center;justify-content:center;padding:18px;background:#020914d9;backdrop-filter:blur(5px)}
+.register-alert{width:min(440px,100%);padding:28px 24px 22px;border:1px solid #49677e;border-radius:17px;background:linear-gradient(145deg,#102e45,#0a2032);box-shadow:0 24px 80px #0009;color:#fff;text-align:center}
+.register-alert-icon{width:58px;height:58px;margin:0 auto 13px;display:grid;place-items:center;border-radius:50%;background:#51202a;color:#ff9299}
+.register-alert-icon.success-icon{background:#123d35;color:#75e0ae}
+.register-alert h2{margin:0 0 12px;color:#fff;font-size:20px;font-weight:900}
+.register-alert p{margin:0 0 20px;font-size:16px;font-weight:800;line-height:2}
+.register-alert-error{color:#ff9ca4}
+.register-alert-success{color:#8ce0b8}
