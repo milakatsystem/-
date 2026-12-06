@@ -50,7 +50,7 @@ async function insertBatches(table: string, rows: any[], ownerId: string, preser
     if (error) throw error
   }
 }
-export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin: boolean; isSystemAdmin: boolean }) {
+export default function DashboardDataTools({ isAdmin, isSystemAdmin, username }: { isAdmin: boolean; isSystemAdmin: boolean; username?: string }) {
   const [busy, setBusy] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -63,11 +63,26 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
   async function exportBackup(kind: EmployeeKind) {
     if (!isAdmin || !supabase) return
     const cfg = configs[kind]
+    const safeUsername = String(username || 'بەکارهێنەر').replace(/[^\\p{L}\\p{N}_.-]+/gu, '-')
+    const filename = `milakat-${safeUsername}-${kind}-backup-${new Date().toISOString().slice(0, 10)}.json`
+    let saveHandlePromise: Promise<any> | null = null
+    try {
+      const picker = (window as any).showSaveFilePicker
+      if (typeof picker === 'function') {
+        saveHandlePromise = picker({
+          suggestedName: filename,
+          types: [{ description: 'فایلی باکەئەپ JSON', accept: { 'application/json': ['.json'] } }]
+        })
+      }
+    } catch (pickerError: any) {
+      if (pickerError?.name === 'AbortError') return
+      throw pickerError
+    }
     setBusy('backup-' + kind); setMessage(''); setError('')
     try {
       const { data: authData, error: authError } = await supabase.auth.getUser()
       if (authError || !authData.user) throw new Error('هەژماری بەکارهێنەر پشتڕاست نەکرایەوە.')
-      const ownerUsername = String(authData.user.user_metadata?.username || authData.user.email?.split('@')[0] || 'بەکارهێنەر')
+      const ownerUsername = String(authData.user.user_metadata?.username || username || authData.user.email?.split('@')[0] || 'بەکارهێنەر')
       const employees = await fetchAll('employees', supabase.from('employees').select('*').eq('employment_type', kind).order('created_at', { ascending: true }))
       const ids = employees.map((r: any) => r.id).filter(Boolean)
       const tables: Record<string, any[]> = { employees }
@@ -100,13 +115,20 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
       }
       const backup: BackupData = { format: 'milakat-employee-backup', version: 2, owner_user_id: authData.user.id, owner_username: ownerUsername, employment_type: kind, created_at: new Date().toISOString(), tables, attachment_files: attachmentFiles }
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      const safeUsername = ownerUsername.replace(/[^\\p{L}\\p{N}_.-]+/gu, '-')
-      link.download = `milakat-${safeUsername}-${kind}-backup-${new Date().toISOString().slice(0, 10)}.json`
-      document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url)
-      setMessage(`باکەئەپی ${cfg.label} بە سەرکەوتوویی خەزن کرا.`)
+      if (saveHandlePromise) {
+        const saveHandle = await saveHandlePromise
+        const writable = await saveHandle.createWritable()
+        await writable.write(blob)
+        await writable.close()
+      } else {
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = filename
+        document.body.appendChild(link); link.click(); link.remove()
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }
+      setMessage(`باکەئەپی ${cfg.label} بە ناوی ${ownerUsername} خەزن کرا.`)
     } catch (e: any) { setError(e?.message || 'دروستکردنی باکەئەپی JSON سەرکەوتوو نەبوو.') }
     finally { setBusy('') }
   }
