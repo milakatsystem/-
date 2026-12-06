@@ -265,7 +265,7 @@ export default function App() {
   async function login(e: FormEvent) {
     e.preventDefault(); setLoginError('')
     if (!supabase) { setLoginError('پەیوەندی بە داتابەیس ئامادە نییە. ڕێکخستنی ژینگە پێویستە.'); return }
-    const { data, error } = await supabase.functions.invoke('milakat-username-login', { body: { username: digits(username), password } })
+    const { data, error } = await supabase.functions.invoke('milakat-username-login', { body: { username, password } })
     if (error || data?.error || !data?.session) setLoginError('چوونەژوورەوە سەرکەوتوو نەبوو. ناوی بەکارهێنەر و وشەی نهێنی بپشکنە.')
     else { const { error: sessionError } = await supabase.auth.setSession(data.session); if (sessionError) setLoginError('نەتوانرا چوونەژوورەوە تەواو بکرێت.') }
   }
@@ -280,7 +280,7 @@ export default function App() {
     setRegisterNotice('')
     setRegisterErrorMessage('')
     const { data, error } = await supabase.functions.invoke('milakat-public-register', {
-      body: { username: registerUsername.trim(), display_name: registerUsername.trim(), password: registerPassword }
+      body: { username: registerUsername, display_name: registerUsername, password: registerPassword }
     })
     if (error || data?.error || !data?.message) {
       let reason = (data?.error && String(data.error)) || ''
