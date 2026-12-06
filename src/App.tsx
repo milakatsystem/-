@@ -233,6 +233,16 @@ export default function App() {
   }, [])
   useEffect(() => {
     let active = true
+    async function refreshMyPermissions() {
+      if (!supabase || !user?.id) { if (active) setUserPermissions([]); return }
+      const { data, error } = await supabase.rpc('milakat_my_permissions')
+      if (active) setUserPermissions(!error && Array.isArray(data) ? data : [])
+    }
+    if (page === 'settings') void refreshMyPermissions()
+    return () => { active = false }
+  }, [page, user?.id])
+  useEffect(() => {
+    let active = true
     async function checkRole() {
       if (!supabase || !user?.id) { if (active) setIsSystemAdmin(false); return }
       if (active) setIsSystemAdmin(false)
