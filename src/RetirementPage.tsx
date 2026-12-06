@@ -15,7 +15,7 @@ const toISO = (value:string) => {
  if(y<1||mo<1||mo>12||d<1||d>31)return null
  const dt=new Date(Date.UTC(y,mo-1,d))
  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null
- return \`\${m[1]}-\${String(mo).padStart(2,'0')}-\${String(d).padStart(2,'0')}\`
+ return m[1] + '-' + String(mo).padStart(2,'0') + '-' + String(d).padStart(2,'0')
 }
 const formatDate = (value:string) => { const iso=toISO(value); return iso?arabic(iso.replace(/-/g,'/')):arabic(value) }
 
