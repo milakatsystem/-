@@ -178,6 +178,13 @@ export default function App() {
       else if (index === fields.length - 1) target.closest('form')!.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus()
       return
     }
+    // Login username: handle Enter during capture, before the input's own key handler.
+    if (target === usernameInputRef.current && target.closest('.login-form-area form')) {
+      event.preventDefault()
+      event.stopPropagation()
+      passwordInputRef.current?.focus()
+      return
+    }
     if (target instanceof HTMLInputElement && target.type === 'password' && target.closest('.login-form-area form')) {
       event.preventDefault()
       event.stopPropagation()
