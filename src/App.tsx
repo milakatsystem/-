@@ -52,6 +52,7 @@ export default function App() {
   const [showRegisterConfirm, setShowRegisterConfirm] = useState(false)
   const [registerBusy, setRegisterBusy] = useState(false)
   const [registerNotice, setRegisterNotice] = useState<'success'|'failure'|''>('')
+  const [registerErrorMessage, setRegisterErrorMessage] = useState('')
   const registerUsernameInputRef = useRef<HTMLInputElement>(null)
   const registerPasswordInputRef = useRef<HTMLInputElement>(null)
   const registerConfirmPasswordInputRef = useRef<HTMLInputElement>(null)
@@ -277,11 +278,22 @@ export default function App() {
     }
     setRegisterBusy(true)
     setRegisterNotice('')
+    setRegisterErrorMessage('')
     const { data, error } = await supabase.functions.invoke('milakat-public-register', {
       body: { username: registerUsername.trim(), display_name: registerUsername.trim(), password: registerPassword }
     })
-    if (error || data?.error || !data?.message) setRegisterNotice('failure')
-    else setRegisterNotice('success')
+    if (error || data?.error || !data?.message) {
+      let reason = (data?.error && String(data.error)) || ''
+      const errorContext = (error as { context?: Response } | null)?.context
+      if (!reason && errorContext) {
+        try {
+          const responseBody = await errorContext.clone().json()
+          if (responseBody?.error) reason = String(responseBody.error)
+        } catch { /* Use the safe fallback below. */ }
+      }
+      setRegisterErrorMessage(reason || 'پەیوەندی بە خزمەتگوزاری دروستکردنی هەژمار سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')
+      setRegisterNotice('failure')
+    } else setRegisterNotice('success')
     setRegisterBusy(false)
   }
   async function requestRecovery(e: FormEvent) {
@@ -413,7 +425,7 @@ export default function App() {
       <section className="register-alert" role="alertdialog" aria-modal="true" dir="rtl">
         <div className={registerNotice === 'success' ? 'register-alert-icon success-icon' : 'register-alert-icon'}><ShieldCheck size={28}/></div>
         <h2>سەرپەرشتیاری میلاكات</h2>
-        <p className={registerNotice === 'success' ? 'register-alert-success' : 'register-alert-error'}>{registerNotice === 'success' ? 'دروستکردنی هەژمار سەرکەوتوو بوو.' : registerPassword !== registerConfirmPassword ? 'وشەی نهێنی و دووبارەکردنەوەکەی یەک ناگرنەوە.' : 'هەژمار دروستکردن سەرکەوتوو نەبوو تکایە بگەڕێرەوە بۆ پەڕەی دروستکردنی هەژمار و هەڵەکانت ڕاست بکەرەوە.'}</p>
+        <p className={registerNotice === 'success' ? 'register-alert-success' : 'register-alert-error'}>{registerNotice === 'success' ? 'دروستکردنی هەژمار سەرکەوتوو بوو.' : registerPassword !== registerConfirmPassword ? 'وشەی نهێنی و دووبارەکردنەوەکەی یەک ناگرنەوە.' : (registerErrorMessage || 'هەژمار دروستکردن سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')}</p>
         <button type="button" className="primary full" onClick={()=>{const wasSuccess=registerNotice==='success';setRegisterNotice('');if(wasSuccess){setRegisterOpen(false);setUsername(registerUsername);setPassword('');setRegisterPassword('');setRegisterConfirmPassword('')}}}>باشە</button>
       </section>
     </div>}
