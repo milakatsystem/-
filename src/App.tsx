@@ -13,12 +13,12 @@ const sections = [
   { id: 'permanent', title: 'فەرمانبەرانی هەمیشەیی', icon: Users, group: 'فەرمانبەران' },
   { id: 'contract', title: 'فەرمانبەرانی گرێبەست', icon: Users, group: 'فەرمانبەران' },
   { id: 'daily', title: 'فەرمانبەرانی کرێی ڕۆژانە', icon: Users, group: 'فەرمانبەران' },
-  { id: 'permanent-info', title: 'زانیاری فەرمانبەری هەمیشەیی', icon: FileText, group: 'فەرمانبەران' },
-  { id: 'contract-info', title: 'زانیاری فەرمانبەری گرێبەست', icon: FileText, group: 'فەرمانبەران' },
   { id: 'add-permanent', title: 'زیادبوونی فەرمانبەرانی هەمیشەیی', icon: Activity, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'add-contract', title: 'زیادبوونی فەرمانبەرانی گرێبەست', icon: Activity, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'reduce-permanent', title: 'کەمبوونی فەرمانبەرانی هەمیشەیی', icon: Archive, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'reduce-contract', title: 'کەمبوونی فەرمانبەرانی گرێبەست', icon: Archive, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'permanent-info', title: 'زانیاری فەرمانبەری هەمیشەیی', icon: FileText, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'contract-info', title: 'زانیاری فەرمانبەری گرێبەست', icon: FileText, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'transfer-permanent', title: 'تەنسیبی فەرمانبەرانی هەمیشەیی', icon: ArrowDownUp, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'transfer-contract', title: 'تەنسیبی فەرمانبەرانی گرێبەست', icon: ArrowDownUp, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'hire-permanent', title: 'دامەزراندنی فەرمانبەری هەمیشەیی', icon: BadgeCheck, group: 'گۆڕانکارییەکانی فەرمانبەران' },
@@ -205,11 +205,11 @@ export default function App() {
   }
   function handleInputFocus(event: FocusEvent<HTMLElement>) {
     const target = event.target
-    if ((target instanceof HTMLInputElement && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement) target.value = arabicDigits(target.value)
+    if (((target instanceof HTMLInputElement && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.classList.contains('retirement-date-input'))) target.value = arabicDigits(target.value)
   }
   function handleDisplayedDigits(event: FormEvent<HTMLElement>) {
     const target = event.target
-    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) || (target instanceof HTMLInputElement && ['password','date','time','datetime-local','month','week'].includes(target.type))) return
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) || (target instanceof HTMLInputElement && (['password','date','time','datetime-local','month','week'].includes(target.type) || target.classList.contains('retirement-date-input')))) return
     window.requestAnimationFrame(() => {
       if (!target.isConnected) return
       const value = arabicDigits(target.value)
@@ -222,7 +222,7 @@ export default function App() {
   }
   function handleInputBlur(event: FocusEvent<HTMLDivElement>) {
     const target = event.target
-    if (((target instanceof HTMLInputElement && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement)) {
+    if (((target instanceof HTMLInputElement && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.classList.contains('retirement-date-input'))) {
       window.requestAnimationFrame(() => { target.value = arabicDigits(target.value) })
     }
   }
