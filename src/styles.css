@@ -1203,3 +1203,7 @@ footer{color:#91a8ba}
 .register-alert p{margin:0 0 20px;font-size:16px;font-weight:800;line-height:2}
 .register-alert-error{color:#ff9ca4}
 .register-alert-success{color:#8ce0b8}
+
+
+/* Make the return-to-login action easier to read and tap */
+.register-form .register-return{font-size:17px;font-weight:800;min-height:48px}
