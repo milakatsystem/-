@@ -82,8 +82,14 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
       const movementTypes = kind === 'permanent'
         ? ['addition_permanent', 'departure_permanent', 'appointment_permanent', 'secondment_permanent']
         : ['addition_contract', 'departure_contract', 'appointment_contract', 'secondment_contract']
-      tables.employee_movements = await fetchAll('employee_movements', supabase.from('employee_movements').select('*').eq('owner_id', authData.user.id).in('movement_type', movementTypes).order('created_at', { ascending: true }))
-      const unlinkedUnpaid = await fetchAll('unpaid_leaves', supabase.from('unpaid_leaves').select('*').eq('owner_id', authData.user.id).is('employee_id', null))
+      let movementQuery = supabase.from('employee_movements').select('*').in('movement_type', movementTypes).order('created_at', { ascending: true })
+      let unlinkedUnpaidQuery = supabase.from('unpaid_leaves').select('*').is('employee_id', null)
+      if (!isSystemAdmin) {
+        movementQuery = movementQuery.eq('owner_id', authData.user.id) as typeof movementQuery
+        unlinkedUnpaidQuery = unlinkedUnpaidQuery.eq('owner_id', authData.user.id) as typeof unlinkedUnpaidQuery
+      }
+      tables.employee_movements = await fetchAll('employee_movements', movementQuery)
+      const unlinkedUnpaid = await fetchAll('unpaid_leaves', unlinkedUnpaidQuery)
       tables.unpaid_leaves = [...(tables.unpaid_leaves || []), ...unlinkedUnpaid]
       if (cfg.infoTable) tables[cfg.infoTable] = await fetchAll(cfg.infoTable, supabase.from(cfg.infoTable).select('*').order('created_at', { ascending: true }))
       const attachmentFiles: BackupData['attachment_files'] = []
