@@ -154,8 +154,11 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
         }
       }
       for (const table of [...(cfg.attachmentTable ? [cfg.attachmentTable] : []), ...relatedTables, cfg.detailsTable]) {
-        const { error: deleteError } = await supabase.from(table).delete().eq('owner_id', authData.user.id)
-        if (deleteError) throw deleteError
+        for (const part of chunk(ids)) {
+          if (!part.length) continue
+          const { error: deleteError } = await supabase.from(table).delete().in('employee_id', part).eq('owner_id', authData.user.id)
+          if (deleteError) throw deleteError
+        }
       }
       const { error: employeeDeleteError } = await supabase.from('employees').delete().eq('employment_type', kind).eq('owner_id', authData.user.id)
       if (employeeDeleteError) throw employeeDeleteError
