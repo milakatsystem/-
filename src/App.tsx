@@ -44,6 +44,14 @@ export default function App() {
   const [query, setQuery] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [loginError, setLoginError] = useState('')
+  const [registerOpen, setRegisterOpen] = useState(false)
+  const [registerUsername, setRegisterUsername] = useState('')
+  const [registerPassword, setRegisterPassword] = useState('')
+  const [registerConfirmPassword, setRegisterConfirmPassword] = useState('')
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false)
+  const [showRegisterConfirm, setShowRegisterConfirm] = useState(false)
+  const [registerBusy, setRegisterBusy] = useState(false)
+  const [registerNotice, setRegisterNotice] = useState<'success'|'failure'|''>('')
   const [recoveryOpen, setRecoveryOpen] = useState(false)
   const [recoveryStage, setRecoveryStage] = useState<'request'|'verify'>('request')
   const [recoveryDisplayName, setRecoveryDisplayName] = useState('')
@@ -241,6 +249,22 @@ export default function App() {
     if (error || data?.error || !data?.session) setLoginError('چوونەژوورەوە سەرکەوتوو نەبوو. ناوی بەکارهێنەر و وشەی نهێنی بپشکنە.')
     else { const { error: sessionError } = await supabase.auth.setSession(data.session); if (sessionError) setLoginError('نەتوانرا چوونەژوورەوە تەواو بکرێت.') }
   }
+  async function registerAccount(e: FormEvent) {
+    e.preventDefault()
+    if (!supabase || registerBusy) return
+    if (registerPassword !== registerConfirmPassword) {
+      setRegisterNotice('failure')
+      return
+    }
+    setRegisterBusy(true)
+    setRegisterNotice('')
+    const { data, error } = await supabase.functions.invoke('milakat-public-register', {
+      body: { username: registerUsername.trim(), password: registerPassword }
+    })
+    if (error || data?.error || !data?.message) setRegisterNotice('failure')
+    else setRegisterNotice('success')
+    setRegisterBusy(false)
+  }
   async function requestRecovery(e: FormEvent) {
     e.preventDefault()
     if (!supabase || recoveryBusy) return
@@ -329,23 +353,51 @@ export default function App() {
       </header>
       <div className="login-divider"><span></span></div>
       <div className="login-form-area">
-        <div className="login-form-heading">
-          <div className="login-lock-mark"><ShieldCheck size={22}/></div>
-          <h2>چوونەژوورەوە</h2>
-          <p>بۆ بەردەوامبوون، زانیاری هەژمارەکەت بنووسە.</p>
-        </div>
-        <form onSubmit={login}>
-          <label>ناوی بەکارهێنەر</label>
-          <input ref={usernameInputRef} autoFocus type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
-          <label>وشەی نهێنی</label>
-          <div className="password-field"><input ref={passwordInputRef} dir="ltr" style={{textAlign:"left"}} type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="current-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowPassword(v=>!v);passwordInputRef.current?.focus()}} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
-          <button className="primary full login-submit" type="submit">چوونەژوورەوە</button>
-          {loginError && <p className="error login-error">{loginError}</p>}
-          <button className="recovery-link" type="button" onClick={()=>{setRecoveryOpen(true);setRecoveryStage('request');setRecoveryError('');setRecoveryMessage('')}}>وشەی نهێنیم لەبیرکردوە</button>
-        </form>
+        {registerOpen ? <>
+          <div className="login-form-heading">
+            <div className="login-lock-mark"><Users size={22}/></div>
+            <h2>دروستکردنی هەژمار</h2>
+            <p>زانیارییەکان پڕ بکەرەوە بۆ دروستکردنی هەژماری نوێ.</p>
+          </div>
+          <form onSubmit={registerAccount} className="register-form">
+            <label>ناوی بەکارهێنەر</label>
+            <input id="register-username" type="text" value={registerUsername} onChange={e=>setRegisterUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
+            <label>وشەی نهێنی</label>
+            <div className="password-field"><input dir="ltr" style={{textAlign:"left"}} type={showRegisterPassword ? "text" : "password"} value={registerPassword} onChange={e=>setRegisterPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="new-password" required/><button className="password-toggle" type="button" onClick={()=>setShowRegisterPassword(v=>!v)} aria-label={showRegisterPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"}>{showRegisterPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
+            <label>دووبارەی وشەی نهێنی</label>
+            <div className="password-field"><input dir="ltr" style={{textAlign:"left"}} type={showRegisterConfirm ? "text" : "password"} value={registerConfirmPassword} onChange={e=>setRegisterConfirmPassword(e.target.value)} placeholder="دووبارەی وشەی نهێنی" autoComplete="new-password" required/><button className="password-toggle" type="button" onClick={()=>setShowRegisterConfirm(v=>!v)} aria-label={showRegisterConfirm ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"}>{showRegisterConfirm ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
+            {registerPassword && registerConfirmPassword && registerPassword !== registerConfirmPassword && <p className="error">وشەی نهێنی و دووبارەکردنەوەکەی یەک ناگرنەوە.</p>}
+            <button className="primary full login-submit" type="submit" disabled={registerBusy}>{registerBusy ? 'تکایە چاوەڕێ بکە...' : 'دروستکردنی هەژمار'}</button>
+            <button className="secondary full register-return" type="button" onClick={()=>{setRegisterOpen(false);setRegisterNotice('');setRegisterUsername('');setRegisterPassword('');setRegisterConfirmPassword('')}}>گەڕانەوە بۆ پەڕەی چوونەژوورەوە</button>
+          </form>
+        </> : <>
+          <div className="login-form-heading">
+            <div className="login-lock-mark"><ShieldCheck size={22}/></div>
+            <h2>چوونەژوورەوە</h2>
+            <p>بۆ بەردەوامبوون، زانیاری هەژمارەکەت بنووسە.</p>
+          </div>
+          <form onSubmit={login}>
+            <label>ناوی بەکارهێنەر</label>
+            <input ref={usernameInputRef} autoFocus type="text" value={username} onChange={e=>setUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
+            <label>وشەی نهێنی</label>
+            <div className="password-field"><input ref={passwordInputRef} dir="ltr" style={{textAlign:"left"}} type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="current-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowPassword(v=>!v);passwordInputRef.current?.focus()}} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
+            <button className="primary full login-submit" type="submit">چوونەژوورەوە</button>
+            {loginError && <p className="error login-error">{loginError}</p>}
+            <button className="register-link" type="button" onClick={()=>{setRegisterOpen(true);setLoginError('');setRegisterNotice('')}}>دروستکردنی هەژمار</button>
+            <button className="recovery-link" type="button" onClick={()=>{setRecoveryOpen(true);setRecoveryStage('request');setRecoveryError('');setRecoveryMessage('')}}>وشەی نهێنیم لەبیرکردوە</button>
+          </form>
+        </>}
         <div className="login-foot">{supabaseReady ? 'پاراستنی هەژمار و دەسەڵاتەکان' : 'چاوەڕێی تەواوکردنی ڕێکخستنی پەیوەندی داتابەیس'}</div>
       </div>
     </section>
+    {registerNotice && <div className="register-alert-backdrop" role="presentation">
+      <section className="register-alert" role="alertdialog" aria-modal="true" dir="rtl">
+        <div className={registerNotice === 'success' ? 'register-alert-icon success-icon' : 'register-alert-icon'}><ShieldCheck size={28}/></div>
+        <h2>سەرپەرشتیاری میلاكات</h2>
+        <p className={registerNotice === 'success' ? 'register-alert-success' : 'register-alert-error'}>{registerNotice === 'success' ? 'دروستکردنی هەژمار سەرکەوتوو بوو.' : registerPassword !== registerConfirmPassword ? 'وشەی نهێنی و دووبارەکردنەوەکەی یەک ناگرنەوە.' : 'هەژمار دروستکردن سەرکەوتوو نەبوو تکایە بگەڕێرەوە بۆ پەڕەی دروستکردنی هەژمار و هەڵەکانت ڕاست بکەرەوە.'}</p>
+        <button type="button" className="primary full" onClick={()=>{const wasSuccess=registerNotice==='success';setRegisterNotice('');if(wasSuccess){setRegisterOpen(false);setUsername(registerUsername);setPassword('');setRegisterPassword('');setRegisterConfirmPassword('')}}}>باشە</button>
+      </section>
+    </div>}
     {recoveryOpen && <div className="recovery-backdrop" role="presentation">
       <section className="recovery-modal" role="dialog" aria-modal="true" aria-labelledby="recovery-title" dir="rtl">
         <button type="button" className="recovery-close" onClick={closeRecovery} aria-label="داخستن"><X/></button>
