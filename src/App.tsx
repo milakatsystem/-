@@ -368,7 +368,7 @@ export default function App() {
             <h2>دروستکردنی هەژمار</h2>
             <p>زانیارییەکان پڕ بکەرەوە بۆ دروستکردنی هەژماری نوێ.</p>
           </div>
-          <form onSubmit={registerAccount} className="register-form" onKeyDownCapture={e=>{if(e.key!=='Enter'||e.nativeEvent.isComposing)return;const target=e.target as HTMLElement;if(target.tagName!=='INPUT')return;e.preventDefault();const inputs=Array.from(e.currentTarget.querySelectorAll<HTMLInputElement>('input:not([disabled])')).filter(input=>input.type!=='hidden');const index=inputs.indexOf(target as HTMLInputElement);if(index>=0&&index<inputs.length-1){inputs[index+1].focus()}else if(index===inputs.length-1){e.currentTarget.requestSubmit()}}}>
+          <form onSubmit={registerAccount} className="register-form" onKeyDownCapture={e=>{if((e.key==='Enter'||e.code==='NumpadEnter')&&!e.nativeEvent.isComposing){const target=e.target as HTMLInputElement;if(target.tagName!=='INPUT')return;e.preventDefault();e.stopPropagation();if(target.id==='register-username'){registerPasswordInputRef.current?.focus()}else if(target===registerPasswordInputRef.current){registerConfirmPasswordInputRef.current?.focus()}else if(target===registerConfirmPasswordInputRef.current){const submit=e.currentTarget.querySelector<HTMLButtonElement>('button[type="submit"]');submit?.focus()}}}}>
             <label>ناوی بەکارهێنەر</label>
             <input ref={registerUsernameInputRef} id="register-username" type="text" value={registerUsername} onChange={e=>setRegisterUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
             <label>وشەی نهێنی</label>
