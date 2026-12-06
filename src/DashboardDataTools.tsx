@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Download, Upload, Trash2, ShieldAlert, Database } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
-type EmployeeKind = 'permanent' | 'contract'
+type EmployeeKind = 'permanent' | 'contract' | 'daily_wage'
 type BackupData = {
   format: 'milakat-employee-backup'
   version: 1
@@ -11,9 +11,10 @@ type BackupData = {
   tables: Record<string, any[]>
   attachment_files: { bucket: string; path: string; file_name: string; content_type: string; base64: string }[]
 }
-const configs: Record<EmployeeKind, { label: string; infoTable: string; detailsTable: string; attachmentTable: string; bucket: string }> = {
+const configs: Record<EmployeeKind, { label: string; infoTable?: string; detailsTable: string; attachmentTable?: string; bucket?: string }> = {
   permanent: { label: 'فەرمانبەرانی هەمیشەیی', infoTable: 'permanent_employee_information', detailsTable: 'permanent_employee_details', attachmentTable: 'employee_attachments', bucket: 'employee-attachments' },
-  contract: { label: 'فەرمانبەرانی گرێبەست', infoTable: 'contract_employee_information', detailsTable: 'contract_employee_details', attachmentTable: 'contract_employee_attachments', bucket: 'contract-employee-attachments' }
+  contract: { label: 'فەرمانبەرانی گرێبەست', infoTable: 'contract_employee_information', detailsTable: 'contract_employee_details', attachmentTable: 'contract_employee_attachments', bucket: 'contract-employee-attachments' },
+  daily_wage: { label: 'فەرمانبەرانی کرێی ڕۆژانە', detailsTable: 'daily_wage_employee_details' }
 }
 const relatedTables = ['employee_movements', 'unpaid_leaves']
 const chunk = <T,>(items: T[], size = 100) => Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size))
@@ -55,6 +56,7 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
   const [confirmation, setConfirmation] = useState('')
   const permanentFile = useRef<HTMLInputElement>(null)
   const contractFile = useRef<HTMLInputElement>(null)
+  const dailyWageFile = useRef<HTMLInputElement>(null)
 
   async function exportBackup(kind: EmployeeKind) {
     if (!isAdmin || !supabase) return
@@ -64,7 +66,7 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
       const employees = await fetchAll('employees', supabase.from('employees').select('*').eq('employment_type', kind).order('created_at', { ascending: true }))
       const ids = employees.map((r: any) => r.id).filter(Boolean)
       const tables: Record<string, any[]> = { employees }
-      const tablesToFetch = [cfg.detailsTable, ...relatedTables, cfg.attachmentTable]
+      const tablesToFetch = [cfg.detailsTable, ...relatedTables, ...(cfg.attachmentTable ? [cfg.attachmentTable] : [])]
       for (const table of tablesToFetch) {
         let rows: any[] = []
         for (const idsPart of chunk(ids)) {
@@ -72,10 +74,11 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
         }
         tables[table] = rows
       }
-      tables[cfg.infoTable] = await fetchAll(cfg.infoTable, supabase.from(cfg.infoTable).select('*').order('created_at', { ascending: true }))
+      if (cfg.infoTable) tables[cfg.infoTable] = await fetchAll(cfg.infoTable, supabase.from(cfg.infoTable).select('*').order('created_at', { ascending: true }))
       const attachmentFiles: BackupData['attachment_files'] = []
-      for (const attachment of tables[cfg.attachmentTable] || []) {
+      for (const attachment of (cfg.attachmentTable ? tables[cfg.attachmentTable] : []) || []) {
         if (!attachment.storage_path) continue
+        if (!cfg.bucket) continue
         const { data, error: downloadError } = await supabase.storage.from(cfg.bucket).download(attachment.storage_path)
         if (downloadError) throw downloadError
         if (data) attachmentFiles.push({ bucket: cfg.bucket, path: attachment.storage_path, file_name: attachment.file_name || attachment.storage_path.split('/').pop() || 'attachment', content_type: attachment.content_type || data.type, base64: await blobToBase64(data) })
@@ -102,18 +105,18 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
       const employees = backup.tables.employees
       if (employees.some((r: any) => r.employment_type !== kind || !r.id)) throw new Error('ناوەڕۆکی فایلەکە پشتڕاست نەکرایەوە.')
       await insertBatches('employees', employees)
-      for (const table of [cfg.detailsTable, ...relatedTables, cfg.attachmentTable, cfg.infoTable]) {
+      for (const table of [cfg.detailsTable, ...relatedTables, ...(cfg.attachmentTable ? [cfg.attachmentTable] : []), ...(cfg.infoTable ? [cfg.infoTable] : [])]) {
         const rows = backup.tables[table] || []
         if (rows.length) await insertBatches(table, rows)
       }
       for (const item of backup.attachment_files || []) {
-        if (item.bucket !== cfg.bucket || !item.path || !item.base64) continue
+        if (!cfg.bucket || item.bucket !== cfg.bucket || !item.path || !item.base64) continue
         const { error: uploadError } = await supabase.storage.from(cfg.bucket).upload(item.path, base64ToBlob(item.base64, item.content_type), { upsert: true, contentType: item.content_type || 'application/octet-stream' })
         if (uploadError) throw uploadError
       }
       setMessage(`گەڕاندنەوەی باکەئەپی ${cfg.label} تەواو بوو. ژمارەی فەرمانبەران: ${employees.length}`)
     } catch (e: any) { setError(e?.message || 'گەڕاندنەوەی باکەئەپی JSON سەرکەوتوو نەبوو.') }
-    finally { setBusy(''); if (kind === 'permanent' && permanentFile.current) permanentFile.current.value = ''; if (kind === 'contract' && contractFile.current) contractFile.current.value = '' }
+    finally { setBusy(''); if (kind === 'permanent' && permanentFile.current) permanentFile.current.value = ''; if (kind === 'contract' && contractFile.current) contractFile.current.value = ''; if (kind === 'daily_wage' && dailyWageFile.current) dailyWageFile.current.value = '' }
   }
 
   async function deleteAll(kind: EmployeeKind) {
@@ -123,19 +126,21 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
     try {
       const employees = await fetchAll('employees', supabase.from('employees').select('id').eq('employment_type', kind))
       const ids = employees.map((r: any) => r.id).filter(Boolean)
-      const attachmentRows: any[] = []
-      for (const part of chunk(ids)) {
-        if (!part.length) continue
-        const { data, error: readError } = await supabase.from(cfg.attachmentTable).select('storage_path').in('employee_id', part)
-        if (readError) throw readError
-        attachmentRows.push(...(data || []))
+      if (cfg.attachmentTable && cfg.bucket) {
+        const attachmentRows: any[] = []
+        for (const part of chunk(ids)) {
+          if (!part.length) continue
+          const { data, error: readError } = await supabase.from(cfg.attachmentTable).select('storage_path').in('employee_id', part)
+          if (readError) throw readError
+          attachmentRows.push(...(data || []))
+        }
+        const paths = attachmentRows.map(r => r.storage_path).filter(Boolean)
+        for (const part of chunk(paths, 1000)) {
+          const { error: storageError } = await supabase.storage.from(cfg.bucket).remove(part)
+          if (storageError) throw storageError
+        }
       }
-      const paths = attachmentRows.map(r => r.storage_path).filter(Boolean)
-      for (const part of chunk(paths, 1000)) {
-        const { error: storageError } = await supabase.storage.from(cfg.bucket).remove(part)
-        if (storageError) throw storageError
-      }
-      for (const table of [cfg.attachmentTable, ...relatedTables, cfg.detailsTable]) {
+      for (const table of [...(cfg.attachmentTable ? [cfg.attachmentTable] : []), ...relatedTables, cfg.detailsTable]) {
         for (const part of chunk(ids)) {
           if (!part.length) continue
           const { error: deleteError } = await supabase.from(table).delete().in('employee_id', part)
@@ -147,8 +152,10 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
         const { error: deleteError } = await supabase.from('employees').delete().in('id', part)
         if (deleteError) throw deleteError
       }
-      const { error: infoError } = await supabase.from(cfg.infoTable).delete().not('id', 'is', null)
-      if (infoError) throw infoError
+      if (cfg.infoTable) {
+        const { error: infoError } = await supabase.from(cfg.infoTable).delete().not('id', 'is', null)
+        if (infoError) throw infoError
+      }
       setMessage(`سڕینەوەی زانیاری ${cfg.label} تەواو بوو. ژمارەی فەرمانبەرە سڕاوەکان: ${ids.length}`)
       setDeleteKind(null); setConfirmation('')
     } catch (e: any) { setError(e?.message || 'سڕینەوەی گشتی تەواو نەبوو. تکایە داتاکان بپشکنە.') }
@@ -157,7 +164,8 @@ export default function DashboardDataTools({ isAdmin }: { isAdmin: boolean }) {
 
   const actions: { kind: EmployeeKind; title: string; fileRef: typeof permanentFile }[] = [
     { kind: 'permanent', title: configs.permanent.label, fileRef: permanentFile },
-    { kind: 'contract', title: configs.contract.label, fileRef: contractFile }
+    { kind: 'contract', title: configs.contract.label, fileRef: contractFile },
+    { kind: 'daily_wage', title: configs.daily_wage.label, fileRef: dailyWageFile }
   ]
   return <section className="panel dashboard-data-tools" dir="rtl">
     <div className="panel-head"><div><h2><Database size={19}/> بەڕێوەبردنی باکەئەپی زانیاری فەرمانبەران</h2><p className="muted">باکەئەپی JSON، گەڕاندنەوەی زانیاری و سڕینەوەی گشتی بە جیاوازی</p></div></div>
