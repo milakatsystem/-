@@ -17,9 +17,11 @@ const toISO = (value:string) => {
 }
 const formatDate = (value:string) => { const iso=toISO(value); return iso?arabic(iso.replace(/-/g,'/')):arabic(value) }
 
+function todayDate(){const now=new Date();return `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')}`}
+
 export default function RetirementPage({employmentType}:{employmentType:'permanent'|'contract'}) {
- const [from,setFrom]=useState('1960/07/01')
- const [to,setTo]=useState('1960/12/31')
+ const [from,setFrom]=useState(todayDate)
+ const [to,setTo]=useState(todayDate)
  const [step,setStep]=useState<DateStep>('first')
  const [modalOpen,setModalOpen]=useState(true)
  const [rows,setRows]=useState<Employee[]>([])
@@ -57,7 +59,7 @@ export default function RetirementPage({employmentType}:{employmentType:'permane
    <div className="retirement-date-modal-head"><h2 id="retirement-date-title">{step==='first'?'بەرواری یەکەم':'بەرواری دووەم'}</h2><button type="button" className="retirement-date-close" onClick={()=>setModalOpen(false)} aria-label="داخستن">×</button></div>
    <p>{step==='first'?'تکایە بەرواری یەکەم بنووسە':'تکایە بەرواری دووەم بنووسە'}</p>
    <label className="retirement-date-label">{step==='first'?'بەرواری یەکەم':'بەرواری دووەم'}
-    <input autoFocus type="text" inputMode="numeric" dir="ltr" placeholder="1960/07/01" value={formatDate(currentValue)} onChange={e=>setCurrentValue(latin(e.target.value).replace(/[^0-9/]/g,'').slice(0,10))}/>
+    <input autoFocus type="text" inputMode="numeric" dir="ltr" placeholder="2026/12/07" value={formatDate(currentValue)} onChange={e=>setCurrentValue(latin(e.target.value).replace(/[^0-9/]/g,'').slice(0,10))}/>
    </label>
    {error&&<p className="error retirement-date-error">{error}</p>}
    <div className="retirement-date-actions">
