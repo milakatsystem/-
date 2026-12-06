@@ -278,7 +278,7 @@ export default function App() {
     setRegisterBusy(true)
     setRegisterNotice('')
     const { data, error } = await supabase.functions.invoke('milakat-public-register', {
-      body: { username: registerUsername.trim(), password: registerPassword }
+      body: { username: registerUsername.trim(), display_name: registerUsername.trim(), password: registerPassword }
     })
     if (error || data?.error || !data?.message) setRegisterNotice('failure')
     else setRegisterNotice('success')
