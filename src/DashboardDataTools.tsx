@@ -44,8 +44,8 @@ async function fetchAll(table: string, query: any) {
   }
   return all
 }
-async function insertBatches(table: string, rows: any[], ownerId: string) {
-  for (const batch of chunk(rows.map(row => ({ ...row, owner_id: ownerId })))) {
+async function insertBatches(table: string, rows: any[], ownerId: string, preserveOwnership = false) {
+  for (const batch of chunk(rows.map(row => ({ ...row, owner_id: preserveOwnership && row.owner_id ? row.owner_id : ownerId })))) {
     const { error } = await supabase!.from(table).upsert(batch)
     if (error) throw error
   }
@@ -115,10 +115,10 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
       const restoreOwnerId = backup.version === 2 ? (backup.owner_user_id as string) : authData.user.id
       const employees = backup.tables.employees
       if (employees.some((r: any) => r.employment_type !== kind || !r.id)) throw new Error('ناوەڕۆکی فایلەکە پشتڕاست نەکرایەوە.')
-      await insertBatches('employees', employees, restoreOwnerId)
+      await insertBatches('employees', employees, restoreOwnerId, isSystemAdmin)
       for (const table of [cfg.detailsTable, ...relatedTables, ...(cfg.attachmentTable ? [cfg.attachmentTable] : []), ...(cfg.infoTable ? [cfg.infoTable] : [])]) {
         const rows = backup.tables[table] || []
-        if (rows.length) await insertBatches(table, rows, restoreOwnerId)
+        if (rows.length) await insertBatches(table, rows, restoreOwnerId, isSystemAdmin)
       }
       for (const item of backup.attachment_files || []) {
         if (!cfg.bucket || item.bucket !== cfg.bucket || !item.path || !item.base64) continue
