@@ -79,6 +79,12 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
         }
         tables[table] = rows
       }
+      const movementTypes = kind === 'permanent'
+        ? ['addition_permanent', 'departure_permanent', 'appointment_permanent', 'secondment_permanent']
+        : ['addition_contract', 'departure_contract', 'appointment_contract', 'secondment_contract']
+      tables.employee_movements = await fetchAll('employee_movements', supabase.from('employee_movements').select('*').eq('owner_id', authData.user.id).in('movement_type', movementTypes).order('created_at', { ascending: true }))
+      const unlinkedUnpaid = await fetchAll('unpaid_leaves', supabase.from('unpaid_leaves').select('*').eq('owner_id', authData.user.id).is('employee_id', null))
+      tables.unpaid_leaves = [...(tables.unpaid_leaves || []), ...unlinkedUnpaid]
       if (cfg.infoTable) tables[cfg.infoTable] = await fetchAll(cfg.infoTable, supabase.from(cfg.infoTable).select('*').order('created_at', { ascending: true }))
       const attachmentFiles: BackupData['attachment_files'] = []
       for (const attachment of (cfg.attachmentTable ? tables[cfg.attachmentTable] : []) || []) {
@@ -160,7 +166,12 @@ export default function DashboardDataTools({ isAdmin, isSystemAdmin }: { isAdmin
           if (deleteError) throw deleteError
         }
       }
-      const { error: employeeDeleteError } = await supabase.from('employees').delete().eq('employment_type', kind).eq('owner_id', authData.user.id)
+      const movementTypes = kind === 'permanent'
+        ? ['addition_permanent', 'departure_permanent', 'appointment_permanent', 'secondment_permanent']
+        : ['addition_contract', 'departure_contract', 'appointment_contract', 'secondment_contract']
+      const { error: movementDeleteError } = await supabase.from('employee_movements').delete().eq('owner_id', authData.user.id).in('movement_type', movementTypes)
+      if (movementDeleteError) throw movementDeleteError
+            const { error: employeeDeleteError } = await supabase.from('employees').delete().eq('employment_type', kind).eq('owner_id', authData.user.id)
       if (employeeDeleteError) throw employeeDeleteError
       if (cfg.infoTable) {
         const { error: infoError } = await supabase.from(cfg.infoTable).delete().eq('owner_id', authData.user.id)
