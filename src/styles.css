@@ -31,7 +31,7 @@
 /* Password visibility controls */
 .password-field{position:relative;width:100%}.password-field input{padding-left:43px!important}.password-toggle{position:absolute;left:7px;top:50%;transform:translateY(-50%);width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:7px;background:transparent;color:#71869a;cursor:pointer}.password-toggle:hover{background:#edf4fa;color:#245b85}.password-toggle:focus-visible{outline:2px solid #6ba6d8;outline-offset:1px}
 
-.password-settings{max-width:680px}.password-change-form{max-width:460px;display:flex;flex-direction:column;align-items:stretch;gap:8px}.password-change-form>label{font-size:11px;color:#fff}.password-change-form .primary{align-self:flex-start;margin-top:12px}.password-change-form input{width:100%;padding:11px 42px 11px 12px;border:1px solid #dfe7ef;border-radius:9px;font:inherit;font-size:12px;direction:ltr;text-align:left}.password-change-form input:focus{outline:0;border-color:#6ba6d8;box-shadow:0 0 0 3px #6ba6d81c}
+.password-settings{max-width:680px}.password-change-form{max-width:460px;display:flex;flex-direction:column;align-items:stretch;gap:8px}.password-change-form>label{font-size:11px;color:#fff}.password-change-form .primary{align-self:flex-start;margin-top:12px}.password-change-form .password-save-button{font-size:16px;padding:14px 22px;min-height:48px}.password-change-form input{width:100%;padding:11px 42px 11px 12px;border:1px solid #dfe7ef;border-radius:9px;font:inherit;font-size:12px;direction:ltr;text-align:left}.password-change-form input:focus{outline:0;border-color:#6ba6d8;box-shadow:0 0 0 3px #6ba6d81c}
 
 /* Independent Milakat data modules */
 .data-module{margin-top:4px;min-width:0}
