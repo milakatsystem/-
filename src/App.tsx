@@ -391,10 +391,10 @@ export default function App() {
   }
   async function changePassword(e: FormEvent) {
     e.preventDefault()
-    if (!supabase || !user) return
+    if (!supabase) return
     setPasswordSaving(true); setPasswordMessage(''); setPasswordError('')
     try {
-      const { data, error } = await supabase.functions.invoke('milakat-admin-update-user', { body: { user_id: user.id, password: newAccountPassword } })
+      const { data, error } = await supabase.functions.invoke('milakat-set-password', { body: { password: newAccountPassword } })
       if (error || data?.error) {
         const reason = String(data?.error || error?.message || '').toLowerCase()
         if (reason.includes('at least 6 characters') || reason.includes('weak_password')) {
@@ -409,13 +409,6 @@ export default function App() {
           setPasswordError('گۆڕینی وشەی نهێنی ئەنجام نەدرا. تکایە پەیوەندی ئینتەرنێت و هەژمارەکەت بپشکنە و دووبارە هەوڵ بدە.')
         }
       } else {
-        if (data?.session) {
-          const { error: sessionError } = await supabase.auth.setSession(data.session)
-          if (sessionError) {
-            setPasswordError('وشەی نهێنی گۆڕدرا، بەڵام نوێکردنەوەی چوونەژوورەوە تەواو نەبوو. جارێکی تر بچۆ ژوورەوە.')
-            return
-          }
-        }
         setPasswordMessage('وشەی نهێنی بە سەرکەوتوویی گۆڕدرا.')
         setNewAccountPassword('')
         setShowAccountPassword(false)
