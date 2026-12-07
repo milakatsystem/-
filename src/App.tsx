@@ -316,7 +316,7 @@ export default function App() {
     e.preventDefault()
     if (!supabase || recoveryBusy) return
     setRecoveryBusy(true); setRecoveryError('')
-    const { data, error } = await supabase.functions.invoke('milakat-recovery-verify', { body: { token: digits(recoveryToken) } })
+    const { data, error } = await supabase.functions.invoke('milakat-recovery-verify', { body: { username: recoveryUsername.trim(), token: digits(recoveryToken) } })
     if (error || data?.error || !data?.session) {
       let responseError = (data?.error && String(data.error)) || 'پشتڕاستکردنەوەی کۆدی فریاکەوتن سەرکەوتوو نەبوو.'
       const errorContext = (error as { context?: Response } | null)?.context
