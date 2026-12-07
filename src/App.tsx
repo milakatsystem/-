@@ -395,8 +395,8 @@ export default function App() {
     setPasswordSaving(true); setPasswordMessage(''); setPasswordError('')
     try {
       const { error } = await supabase.auth.updateUser({ password: newAccountPassword })
-      if (error || data?.error) {
-        const reason = String(data?.error || error?.message || '').toLowerCase()
+      if (error) {
+        const reason = String(error.message || '').toLowerCase()
         if (reason.includes('at least 6 characters') || reason.includes('weak_password')) {
           setPasswordError('ڕێکخستنی وشەی نهێنی لە خزمەتگوزاری چوونەژوورەوە ئەم وشەیە ڕەت دەکاتەوە. ڕێکخستنی Supabase پێویستە بگۆڕدرێت.')
         } else if (reason.includes('same password')) {
