@@ -67,6 +67,7 @@ export default function App() {
   const [recoveryIssuedCode, setRecoveryIssuedCode] = useState('')
   const [recoveryMessage, setRecoveryMessage] = useState('')
   const [recoveryError, setRecoveryError] = useState('')
+  const [recoveryCopyMessage, setRecoveryCopyMessage] = useState('')
   const [recoveryBusy, setRecoveryBusy] = useState(false)
   const recoveryDisplayNameInputRef = useRef<HTMLInputElement>(null)
   const recoveryUsernameInputRef = useRef<HTMLInputElement>(null)
@@ -341,10 +342,21 @@ export default function App() {
     }
     setRecoveryBusy(false)
   }
+  async function copyRecoveryCode() {
+    if (!recoveryIssuedCode) return
+    try {
+      await navigator.clipboard.writeText(recoveryIssuedCode)
+      setRecoveryCopyMessage('کۆپی كۆدی فریاكەوتن سەركەوتوو بوو.')
+      setRecoveryError('')
+    } catch {
+      setRecoveryCopyMessage('')
+      setRecoveryError('کۆپی کردنی کۆدی فریاکەوتن سەرکەوتوو نەبوو؛ تکایە بە دەستی کۆدەکە هەڵبژێرە و کۆپی بکە.')
+    }
+  }
   function closeRecovery() {
     setRecoveryOpen(false); setRecoveryStage('request')
     setRecoveryDisplayName(''); setRecoveryUsername(''); setRecoveryToken(''); setRecoveryIssuedCode('')
-    setRecoveryMessage(''); setRecoveryError('')
+    setRecoveryMessage(''); setRecoveryError(''); setRecoveryCopyMessage('')
   }
   async function logout() {
     await supabase?.auth.signOut()
@@ -407,10 +419,11 @@ export default function App() {
         <label htmlFor="recovery-issued-code">کۆدی فریاکەوتن</label>
         <div className="recovery-code-row">
           <input id="recovery-issued-code" className="recovery-code-input" dir="ltr" readOnly value={recoveryIssuedCode}/>
-          <button className="recovery-copy" type="button" onClick={()=>void navigator.clipboard?.writeText(recoveryIssuedCode)}>کۆدپی کردن</button>
+          <button className="recovery-copy" type="button" onClick={copyRecoveryCode}>کۆدپی کردن</button>
         </div>
         <small>کۆدی فریاکەوتن لە خوارەوە پیشان دراوە، تکایە کۆپی بکە و لە خانەی کۆدی فریاکەوتنی سەرووتر دای بنێرەوە.</small>
       </div>
+      {recoveryCopyMessage && <div className="recovery-copy-success" role="status" aria-live="polite"><ShieldCheck size={21}/><span>{recoveryCopyMessage}</span></div>}
       {recoveryError && <p className="error">{recoveryError}</p>}
     </section>
     <footer className="login-copyright">سەرجەم مافەکان پارێزراوە بۆ (بەرێوەبەرایەتی ئاوی دەوروبەری سلێمانی/سەرپەرشتیاری میلاكات ساڵی 2026/2026)©</footer>
