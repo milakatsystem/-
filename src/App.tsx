@@ -393,10 +393,36 @@ export default function App() {
     e.preventDefault()
     if (!supabase || !newAccountPassword) return
     setPasswordSaving(true); setPasswordMessage(''); setPasswordError('')
-    const { error } = await supabase.auth.updateUser({ password: newAccountPassword })
-    if (error) setPasswordError('گۆڕینی وشەی نهێنی سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')
-    else { setPasswordMessage('وشەی نهێنی بە سەرکەوتوویی گۆڕدرا.'); setNewAccountPassword(''); setShowAccountPassword(false) }
-    setPasswordSaving(false)
+    if (Array.from(newAccountPassword).length < 6) {
+      setPasswordError('بەهۆی سنووری پاراستنی سیستەمی چوونەژوورەوە، وشەی نهێنی دەبێت لانیکەم 6 پیت بێت. بەڵام هیچ مەرجێک بۆ جۆری پیت و ژمارە و هێماکان نییە.')
+      setPasswordSaving(false)
+      return
+    }
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newAccountPassword })
+      if (error) {
+        const reason = String(error.message || '').toLowerCase()
+        if (reason.includes('at least 6 characters') || reason.includes('weak_password')) {
+          setPasswordError('وشەی نهێنی دەبێت لانیکەم 6 پیت بێت؛ هیچ مەرجێکی تر بۆ تێکەڵەی پیت و ژمارە و هێماکان نییە.')
+        } else if (reason.includes('same password')) {
+          setPasswordError('وشەی نهێنی نوێ نابێت هەمان وشەی نهێنی پێشووبێت.')
+        } else if (reason.includes('reauthentication')) {
+          setPasswordError('تکایە جارێکی تر بچۆرە ژوورەوە و پاشان وشەی نهێنی بگۆڕە.')
+        } else if (reason.includes('current password')) {
+          setPasswordError('بۆ گۆڕینی وشەی نهێنی، پێویستە وشەی نهێنی ئێستات پشتڕاست بکرێتەوە.')
+        } else {
+          setPasswordError('گۆڕینی وشەی نهێنی ئەنجام نەدرا. تکایە پەیوەندی ئینتەرنێت و هەژمارەکەت بپشکنە و دووبارە هەوڵ بدە.')
+        }
+      } else {
+        setPasswordMessage('وشەی نهێنی بە سەرکەوتوویی گۆڕدرا.')
+        setNewAccountPassword('')
+        setShowAccountPassword(false)
+      }
+    } catch {
+      setPasswordError('پەیوەندی بە خزمەتگوزاری گۆڕینی وشەی نهێنی نەکرا. تکایە دووبارە هەوڵ بدە.')
+    } finally {
+      setPasswordSaving(false)
+    }
   }
   if (loading) return <div className="loading">سیستەمی میلاكات <span className="spinner" /></div>
   if (!user && recoveryOpen && recoveryStage === 'verify') return <main className="recovery-page-shell" dir="rtl" onKeyDownCapture={handleGlobalKeyDown} onFocusCapture={handleInputFocus} onBlurCapture={handleInputBlur} onChange={handleDisplayedDigits}>
