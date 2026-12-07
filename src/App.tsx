@@ -272,19 +272,33 @@ export default function App() {
     e.preventDefault(); setLoginError('')
     if (!supabase) { setLoginError('پەیوەندی بە داتابەیس ئامادە نییە. ڕێکخستنی ژینگە پێویستە.'); return }
     const loginIdentifier = username.trim()
-    const { data, error } = await supabase.functions.invoke('milakat-username-login', { body: { username: loginIdentifier, password } })
-    if (error || data?.error || !data?.session) {
-      let reason = typeof data?.error === 'string' ? data.error : ''
+    // Accept Arabic-Indic, Persian, and Western digits in passwords.
+    // Try the exact entered value first, then equivalent digit-script variants.
+    const westernPassword = digits(password)
+    const passwordCandidates = Array.from(new Set([password, westernPassword, arabicDigits(westernPassword)]))
+    let loginData: any = null
+    let loginErrorResponse: any = null
+    let loginFailureReason = ''
+    for (const candidate of passwordCandidates) {
+      const { data, error } = await supabase.functions.invoke('milakat-username-login', { body: { username: loginIdentifier, password: candidate } })
+      if (!error && !data?.error && data?.session) {
+        loginData = data
+        break
+      }
+      loginErrorResponse = error
+      loginFailureReason = typeof data?.error === 'string' ? data.error : ''
       const errorContext = (error as { context?: Response } | null)?.context
-      if (!reason && errorContext) {
+      if (!loginFailureReason && errorContext) {
         try {
           const responseBody = await errorContext.clone().json()
-          if (typeof responseBody?.error === 'string') reason = responseBody.error
+          if (typeof responseBody?.error === 'string') loginFailureReason = responseBody.error
         } catch { /* Keep the safe fallback below. */ }
       }
-      setLoginError(reason || 'چوونەژوورەوە سەرکەوتوو نەبوو. تکایە ناوی بەکارهێنەر و وشەی نهێنی بپشکنە.')
+    }
+    if (!loginData?.session) {
+      setLoginError(loginFailureReason || 'چوونەژوورەوە سەرکەوتوو نەبوو. تکایە ناوی بەکارهێنەر و وشەی نهێنی بپشکنە.')
     } else {
-      const { error: sessionError } = await supabase.auth.setSession(data.session)
+      const { error: sessionError } = await supabase.auth.setSession(loginData.session)
       if (sessionError) setLoginError('نەتوانرا چوونەژوورەوە تەواو بکرێت. تکایە دووبارە هەوڵ بدە.')
     }
   }
