@@ -273,8 +273,20 @@ export default function App() {
     if (!supabase) { setLoginError('پەیوەندی بە داتابەیس ئامادە نییە. ڕێکخستنی ژینگە پێویستە.'); return }
     const loginIdentifier = username.trim()
     const { data, error } = await supabase.functions.invoke('milakat-username-login', { body: { username: loginIdentifier, password } })
-    if (error || data?.error || !data?.session) setLoginError('چوونەژوورەوە سەرکەوتوو نەبوو. ناوی بەکارهێنەر و وشەی نهێنی بپشکنە.')
-    else { const { error: sessionError } = await supabase.auth.setSession(data.session); if (sessionError) setLoginError('نەتوانرا چوونەژوورەوە تەواو بکرێت.') }
+    if (error || data?.error || !data?.session) {
+      let reason = typeof data?.error === 'string' ? data.error : ''
+      const errorContext = (error as { context?: Response } | null)?.context
+      if (!reason && errorContext) {
+        try {
+          const responseBody = await errorContext.clone().json()
+          if (typeof responseBody?.error === 'string') reason = responseBody.error
+        } catch { /* Keep the safe fallback below. */ }
+      }
+      setLoginError(reason || 'چوونەژوورەوە سەرکەوتوو نەبوو. تکایە ناوی بەکارهێنەر و وشەی نهێنی بپشکنە.')
+    } else {
+      const { error: sessionError } = await supabase.auth.setSession(data.session)
+      if (sessionError) setLoginError('نەتوانرا چوونەژوورەوە تەواو بکرێت. تکایە دووبارە هەوڵ بدە.')
+    }
   }
   async function registerAccount(e: FormEvent) {
     e.preventDefault()
