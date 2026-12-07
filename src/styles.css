@@ -1289,3 +1289,9 @@ footer{color:#91a8ba}
 .admin-monitoring-editor>input,.admin-monitoring-editor .password-field input{width:100%;min-height:45px;padding:10px 12px;border:1px solid #617f94;border-radius:8px;background:#f8fbff;color:#15283a;font:inherit}
 .admin-monitoring-editor .primary{justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:8px}
 @media(max-width:650px){.admin-monitoring-table th,.admin-monitoring-table td{padding:10px}.admin-monitoring-editor{padding:15px}.admin-monitoring-security{font-size:13px}}
+
+
+/* Make the admin-only user monitoring navigation label larger and clearer. */
+.admin-layout .admin-monitoring-nav{font-size:17px!important;font-weight:900!important;line-height:1.8;min-height:48px;padding-top:12px;padding-bottom:12px}
+.admin-layout .admin-monitoring-nav svg{width:20px;height:20px;flex:0 0 auto}
+@media(max-width:760px){.admin-layout .admin-monitoring-nav{font-size:18px!important;min-height:50px}}
