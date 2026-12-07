@@ -6,20 +6,21 @@ type DateStep = 'first' | 'second'
 const arabic = (v: unknown) => String(v ?? '').replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
 const latin = (v: unknown) => String(v ?? '').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
 const numeric = (v: unknown) => { const n=Number(latin(v)); return Number.isFinite(n)?n:Number.MAX_SAFE_INTEGER }
-const dateLabel = (v: unknown) => { if(!v)return ''; const p=String(v).slice(0,10).split(/[-/]/); return p.length===3?arabic(p.join('/')):arabic(v) }
+const dateLabel = (v: unknown) => { if(!v)return ''; const p=String(v).slice(0,10).split(/[-/]/); return p.length===3?arabic(`${p[2]}/${p[1]}/${p[0]}`):arabic(v) }
 const toISO = (value:string) => {
  const v=latin(value).trim().replace(/[.\-]/g,'/').replace(/\s+/g,'')
- const m=v.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
+ const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
  if(!m)return null
- const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3])
+ const d=Number(m[1]),mo=Number(m[2]),y=Number(m[3])
  if(y<1||mo<1||mo>12||d<1||d>31)return null
  const dt=new Date(Date.UTC(y,mo-1,d))
  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null
- return m[1] + '-' + String(mo).padStart(2,'0') + '-' + String(d).padStart(2,'0')
+ return String(y).padStart(4,'0') + '-' + String(mo).padStart(2,'0') + '-' + String(d).padStart(2,'0')
 }
-const formatDate = (value:string) => { const iso=toISO(value); return iso?arabic(iso.replace(/-/g,'/')):arabic(value) }
+const fromISO = (iso:string) => { const [y,mo,d]=iso.split('-'); return `${d}/${mo}/${y}` }
+const formatDate = (value:string) => { const iso=toISO(value); return iso?arabic(fromISO(iso)):arabic(value) }
 
-function todayDate(){const now=new Date();return `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')}`}
+function todayDate(){const now=new Date();return `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`}
 
 export default function RetirementPage({employmentType}:{employmentType:'permanent'|'contract'}) {
  const [from,setFrom]=useState(todayDate)
@@ -36,9 +37,9 @@ export default function RetirementPage({employmentType}:{employmentType:'permane
  async function showResults(){
   const active=toISO(dateDraft)
   const start=step==='first'?active:toISO(from),end=step==='second'?active:toISO(to)
-  if(start)setFrom(start.replace(/-/g,'/'))
-  if(end)setTo(end.replace(/-/g,'/'))
-  if(!start||!end||start>end){setError('تکایە دوو بەرواری دروست بە شێوازی ساڵ/مانگ/ڕۆژ بنووسە.');setStep(!start?'first':'second');setModalOpen(true);return}
+  if(start)setFrom(fromISO(start))
+  if(end)setTo(fromISO(end))
+  if(!start||!end||start>end){setError('تکایە دوو بەرواری دروست بە شێوازی ڕۆژ/مانگ/ساڵ بنووسە.');setStep(!start?'first':'second');setModalOpen(true);return}
   if(!supabase){setError('پەیوەندی بە داتابەیس ئامادە نییە.');return}
   setLoading(true);setError('');setModalOpen(false);setHasSearched(true)
   const {data,error:e}=await supabase.from('employees').select('*').eq('employment_type',employmentType).neq('status','inactive').gte('date_of_birth',start).lte('date_of_birth',end)
@@ -64,7 +65,7 @@ export default function RetirementPage({employmentType}:{employmentType:'permane
    <div className="retirement-date-modal-head"><h2 id="retirement-date-title">{step==='first'?'بەرواری یەکەم':'بەرواری دووەم'}</h2><button type="button" className="retirement-date-close" onClick={()=>setModalOpen(false)} aria-label="داخستن">×</button></div>
    <p>{step==='first'?'تکایە بەرواری یەکەم بنووسە':'تکایە بەرواری دووەم بنووسە'}</p>
    <label className="retirement-date-label">{step==='first'?'بەرواری یەکەم':'بەرواری دووەم'}
-    <input className="retirement-date-input" autoFocus type="text" inputMode="numeric" dir="ltr" placeholder="١٩٦٠/٠٧/٠١" value={arabic(latin(dateDraft))} onChange={e=>{const raw=latin(e.target.value).replace(/[^0-9/.-]/g,'').replace(/[.-]/g,'/').slice(0,10);setDateDraft(raw)}} onBlur={()=>{const normalized=toISO(dateDraft);if(normalized)setDateDraft(normalized.replace(/-/g,'/'))}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const normalized=readCurrentISO();if(normalized)setDateDraft(normalized.replace(/-/g,'/'));if(step==='first'){if(normalized){setFrom(normalized.replace(/-/g,'/'));openStep('second')}else setError('بەرواری یەکەم بە شێوەی ١٩٦٠/٠٧/٠١ بنووسە.')}else if(normalized)void showResults()}}}/>
+    <input className="retirement-date-input" autoFocus type="text" inputMode="numeric" dir="ltr" placeholder="٠١/٠٧/١٩٦٠" value={arabic(latin(dateDraft))} onChange={e=>{const raw=latin(e.target.value).replace(/[^0-9/.-]/g,'').replace(/[.-]/g,'/').slice(0,10);setDateDraft(raw)}} onBlur={()=>{const normalized=toISO(dateDraft);if(normalized)setDateDraft(fromISO(normalized))}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const normalized=readCurrentISO();if(normalized)setDateDraft(normalized.replace(/-/g,'/'));if(step==='first'){if(normalized){setFrom(fromISO(normalized));openStep('second')}else setError('بەرواری یەکەم بە شێوەی ٠١/٠٧/١٩٦٠ بنووسە.')}else if(normalized)void showResults()}}}/>
    </label>
    {error&&<p className="error retirement-date-error">{error}</p>}
    <div className="retirement-date-actions">
