@@ -197,10 +197,11 @@ export default function App() {
       passwordInputRef.current?.focus()
       return
     }
-    if (target instanceof HTMLInputElement && target.type === 'password' && target.closest('.login-form-area form')) {
+    if (target instanceof HTMLInputElement && target.closest('.login-form-area form') && (target.type === 'password' || target.type === 'text' && target === passwordInputRef.current)) {
       event.preventDefault()
       event.stopPropagation()
-      ;(target.closest('form') as HTMLFormElement).requestSubmit()
+      const submitButton = target.closest('form')?.querySelector<HTMLButtonElement>('button.login-submit[type="submit"]')
+      submitButton?.click()
       return
     }
     if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement)) return
