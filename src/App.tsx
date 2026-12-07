@@ -393,11 +393,6 @@ export default function App() {
     e.preventDefault()
     if (!supabase || !newAccountPassword) return
     setPasswordSaving(true); setPasswordMessage(''); setPasswordError('')
-    if (Array.from(newAccountPassword).length < 6) {
-      setPasswordError('بەهۆی سنووری پاراستنی سیستەمی چوونەژوورەوە، وشەی نهێنی دەبێت لانیکەم 6 پیت بێت. بەڵام هیچ مەرجێک بۆ جۆری پیت و ژمارە و هێماکان نییە.')
-      setPasswordSaving(false)
-      return
-    }
     try {
       const { error } = await supabase.auth.updateUser({ password: newAccountPassword })
       if (error) {
