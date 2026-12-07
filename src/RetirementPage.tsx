@@ -30,6 +30,7 @@ export default function RetirementPage({employmentType}:{employmentType:'permane
  const [loading,setLoading]=useState(false)
  const [error,setError]=useState('')
  const [hasSearched,setHasSearched]=useState(false)
+ const [dateEditing,setDateEditing]=useState(false)
  const title=employmentType==='permanent'?'خانەنیشینی ساڵانە/هەمیشەیی':'خانەنیشینی/فەرمانبەری گرێبەست'
 
  async function showResults(){
@@ -63,7 +64,7 @@ export default function RetirementPage({employmentType}:{employmentType:'permane
    <div className="retirement-date-modal-head"><h2 id="retirement-date-title">{step==='first'?'بەرواری یەکەم':'بەرواری دووەم'}</h2><button type="button" className="retirement-date-close" onClick={()=>setModalOpen(false)} aria-label="داخستن">×</button></div>
    <p>{step==='first'?'تکایە بەرواری یەکەم بنووسە':'تکایە بەرواری دووەم بنووسە'}</p>
    <label className="retirement-date-label">{step==='first'?'بەرواری یەکەم':'بەرواری دووەم'}
-    <input className="retirement-date-input" autoFocus type="text" inputMode="numeric" dir="ltr" placeholder="١٩٦٠/٠٧/٠١" value={formatDate(currentValue)} onChange={e=>{const raw=latin(e.target.value).replace(/[^0-9/.-]/g,'').replace(/[.-]/g,'/').slice(0,10);const normalized=toISO(raw);setCurrentValue(normalized?normalized.replace(/-/g,'/'):raw)}} onBlur={()=>{const normalized=toISO(currentValue);if(normalized)setCurrentValue(normalized.replace(/-/g,'/'))}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const normalized=toISO(currentValue);if(normalized)setCurrentValue(normalized.replace(/-/g,'/'));if(step==='first'){if(normalized)openStep('second');else setError('بەرواری یەکەم بە شێوەی ١٩٦٠/٠٧/٠١ بنووسە.')}else if(normalized)void showResults()}}}/>
+    <input className="retirement-date-input" autoFocus type="text" inputMode="numeric" dir="ltr" placeholder="١٩٦٠/٠٧/٠١" value={dateEditing?latin(currentValue):formatDate(currentValue)} onFocus={()=>setDateEditing(true)} onChange={e=>{const raw=latin(e.target.value).replace(/[^0-9/.-]/g,'').replace(/[.-]/g,'/').slice(0,10);setCurrentValue(raw)}} onBlur={()=>{const normalized=toISO(currentValue);if(normalized)setCurrentValue(normalized.replace(/-/g,'/'));setDateEditing(false)}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const normalized=toISO(currentValue);if(normalized)setCurrentValue(normalized.replace(/-/g,'/'));if(step==='first'){if(normalized)openStep('second');else setError('بەرواری یەکەم بە شێوەی ١٩٦٠/٠٧/٠١ بنووسە.')}else if(normalized)void showResults()}}}/>
    </label>
    {error&&<p className="error retirement-date-error">{error}</p>}
    <div className="retirement-date-actions">
