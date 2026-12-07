@@ -1291,7 +1291,5 @@ footer{color:#91a8ba}
 @media(max-width:650px){.admin-monitoring-table th,.admin-monitoring-table td{padding:10px}.admin-monitoring-editor{padding:15px}.admin-monitoring-security{font-size:13px}}
 
 
-/* Make the admin-only user monitoring navigation label larger and clearer. */
-.admin-monitoring-nav{font-size:23px!important;font-weight:900!important;line-height:1.8;min-height:56px;padding-top:15px;padding-bottom:15px}
-.admin-monitoring-nav svg{width:22px;height:22px;flex:0 0 auto}
-@media(max-width:760px){.admin-monitoring-nav{font-size:22px!important;min-height:56px}}
+/* Match the user-monitoring navigation label to the other sidebar sections. */
+.nav-item.admin-monitoring-nav{font-size:16px!important;font-weight:800!important}
