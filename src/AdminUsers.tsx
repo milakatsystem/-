@@ -37,8 +37,8 @@ export default function AdminUsers() {
     else {
       const result = data as Payload
       setPayload(result)
-      const current = result.users.find(u => u.user_id === selectedId && u.role_code !== 'system_admin')
-      const first = current ?? result.users.find(u => u.role_code !== 'system_admin')
+      const current = result.users.find(u => u.user_id === selectedId)
+      const first = current ?? result.users[0]
       if (first) choose(first)
     }
     setLoading(false)
@@ -125,7 +125,7 @@ export default function AdminUsers() {
     <div className="admin-layout">
       <div className="user-list">
         <h3>لیستی بەکارهێنەران</h3>
-        {payload.users.filter(u => u.role_code !== 'system_admin').map(u => <button key={u.user_id} type="button" className={'user-row '+(selectedId===u.user_id?'chosen':'')} onClick={() => choose(u)}>
+        {payload.users.map(u => <button key={u.user_id} type="button" className={'user-row '+(selectedId===u.user_id?'chosen':'')} onClick={() => choose(u)}>
           <span className="user-row-email">{u.email || u.username || 'ناوی بەکارهێنەر نییە'}</span>
           {u.display_name && <span className="user-row-display-name">{u.display_name}</span>}
           <small>{u.role_code === 'system_admin' ? 'سەرپەرشتیاری میلاكات' : roleNames[u.role_code || ''] || 'بێ ڕۆڵ'}</small>
