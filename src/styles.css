@@ -1346,3 +1346,14 @@ footer{color:#91a8ba}
 .admin-users .create-user-form label{font-size:17px}
 .admin-users .create-user-form input{font-size:18px;min-height:52px}
 .admin-users .create-user-form>.primary{font-size:18px;min-height:50px}
+
+
+/* Larger, clearer typography in the delete-user settings frame */
+.user-delete-settings>.panel-head h2{font-size:24px;line-height:1.8}
+.user-delete-settings>.panel-head p{font-size:18px;line-height:1.9}
+.user-delete-form label{font-size:18px;line-height:1.8;font-weight:800}
+.user-delete-form select{font-size:18px;min-height:54px;line-height:1.7}
+.user-delete-form select option{font-size:17px}
+.user-delete-form .danger-dashboard-button{font-size:18px;min-height:54px;padding:14px 24px}
+.user-delete-settings>.success,.user-delete-settings>.error,.user-delete-settings>.notice{font-size:17px;line-height:1.9}
+@media(max-width:600px){.user-delete-settings>.panel-head h2{font-size:22px}.user-delete-settings>.panel-head p{font-size:16px}.user-delete-form label{font-size:17px}.user-delete-form select,.user-delete-form .danger-dashboard-button{font-size:17px}}
