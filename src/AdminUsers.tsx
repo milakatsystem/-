@@ -126,15 +126,16 @@ export default function AdminUsers() {
       <div className="user-list">
         <h3>لیستی بەکارهێنەران</h3>
         {payload.users.map(u => <button key={u.user_id} type="button" className={'user-row '+(selectedId===u.user_id?'chosen':'')} onClick={() => choose(u)}>
-          <span className="user-row-email">{u.email || u.username || 'ناوی بەکارهێنەر نییە'}</span>
+          <span className="user-row-email">{u.username || 'ناوی بەکارهێنەر نییە'}</span>
           {u.display_name && <span className="user-row-display-name">{u.display_name}</span>}
+          {u.email && <span className="user-row-email user-row-email-secondary" dir="ltr">{u.email}</span>}
           <small>{u.role_code === 'system_admin' ? 'سەرپەرشتیاری میلاكات' : roleNames[u.role_code || ''] || 'بێ ڕۆڵ'}</small>
         </button>)}
         {!payload.users.length && <p className="muted">هیچ بەکارهێنەرێک نییە.</p>}
       </div>
       <div className="access-editor">
         {selected ? <>
-          <div className="selected-user"><span className="online-dot" />{selected.email || selected.username || selected.user_id}</div>
+          <div className="selected-user"><span className="online-dot" />{selected.username || 'ناوی بەکارهێنەر نییە'}{selected.email ? <small dir="ltr" style={{display:'block',marginTop:4}}>{selected.email}</small> : null}</div>
           <form className="edit-user-form" onSubmit={updateSelectedUser}>
             <h3>دەستکاریکردنی زانیاری بەکارهێنەر</h3>
             <label className="field-label">ناوی خوازراو</label>
