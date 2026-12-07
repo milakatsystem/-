@@ -481,7 +481,6 @@ export default function App() {
       <section className="recovery-modal" role="dialog" aria-modal="true" aria-labelledby="recovery-title" dir="rtl">
         <button type="button" className="recovery-close" onClick={closeRecovery} aria-label="داخستن"><X/></button>
         <div className="recovery-admin-heading"><ShieldCheck size={22}/><h2 id="recovery-title">سەرپەرشتیاری میلاكات</h2></div>
-        {recoveryStage === 'verify' && <div className="recovery-warning">ئاگاداربە! كۆدی فریاكەوتن، تەنها بۆ یەكجار بەكاردێت و بەكارهێنەر بۆ جارێكی تر دەبێت كۆدی فریاكەوتنی نوێ وەربگرێت، دوای چونەژوورەوە بۆ ناو سیستەمی میلاكات، تكایە سەردانی بەشی رێكخستنەكان بكە و پاشان وشەی نهێنی نوێ تۆمار بكە، تاكو توشی ئەم حاڵەتە نەبیتەوە.</div>}
         {recoveryStage === 'request' ? <form onSubmit={requestRecovery}>
           <p className="recovery-instruction">ناوی خوازراو بنووسە؛ دوای پشکنینی هەژمار، پەڕەی پێدانی کۆدی فریاکەوتن دەکرێتەوە.</p>
           <label>ناوی خوازراو</label>
