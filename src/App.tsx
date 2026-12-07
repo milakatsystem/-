@@ -386,6 +386,35 @@ export default function App() {
     setPasswordSaving(false)
   }
   if (loading) return <div className="loading">سیستەمی میلاكات <span className="spinner" /></div>
+  if (!user && recoveryOpen && recoveryStage === 'verify') return <main className="recovery-page-shell" dir="rtl" onKeyDownCapture={handleGlobalKeyDown} onFocusCapture={handleInputFocus} onBlurCapture={handleInputBlur} onChange={handleDisplayedDigits}>
+    <section className="recovery-page-panel" aria-labelledby="recovery-page-title">
+      <div className="recovery-admin-heading"><ShieldCheck size={25}/><h1 id="recovery-page-title">سەرپەرشتیاری میلاكات</h1></div>
+      <div className="recovery-warning">ئاگاداربە! كۆدی فریاكەوتن، تەنها بۆ یەكجار بەكاردێت و بەكارهێنەر بۆ جارێكی تر دەبێت كۆدی فریاكەوتنی نوێ وەربگرێت، دوای چونەژوورەوە بۆ ناو سیستەمی میلاكات، تكایە سەردانی بەشی رێكخستنەكان بكە و پاشان وشەی نهێنی نوێ تۆمار بكە، تاكو توشی ئەم حاڵەتە نەبیتەوە.</div>
+      <form onSubmit={verifyRecovery} className="recovery-page-form">
+        <label>ناوی بەکارهێنەر</label>
+        <input ref={recoveryUsernameInputRef} value={recoveryUsername} onChange={e=>setRecoveryUsername(e.target.value)} autoComplete="username" required/>
+        <label>ناوی خوازراو</label>
+        <input value={recoveryDisplayName} readOnly/>
+        <label>کۆدی فریاکەوتن</label>
+        <div className="recovery-code-row">
+          <input className="recovery-code-input" dir="ltr" inputMode="numeric" maxLength={6} value={recoveryToken} onChange={e=>setRecoveryToken(digits(e.target.value).replace(/[^0-9]/g,'').slice(0,6))} placeholder="000000" required/>
+          <button className="recovery-copy recovery-paste" type="button" onClick={async()=>{try{const pasted=await navigator.clipboard.readText();const clean=digits(pasted).replace(/[^0-9]/g,'').slice(0,6);if(clean)setRecoveryToken(clean);else setRecoveryError('لە کلیپبۆرددا کۆدی ژمارەیی نەدۆزرایەوە.')}catch{setRecoveryError('دەستگەیشتن بە کلیپبۆرد ڕێگەپێدراو نییە؛ کۆدەکە بە دەستی دابنێ.')}}}>دانانەوەی کۆد</button>
+        </div>
+        <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'چوونەژوورەوە'}</button>
+      </form>
+      <button type="button" className="secondary recovery-return" onClick={closeRecovery}>گەڕانەوە بۆ پەڕەی چوونەژوورەوە</button>
+      <div className="recovery-issued-panel" dir="rtl">
+        <label htmlFor="recovery-issued-code">کۆدی فریاکەوتن</label>
+        <div className="recovery-code-row">
+          <input id="recovery-issued-code" className="recovery-code-input" dir="ltr" readOnly value={recoveryIssuedCode}/>
+          <button className="recovery-copy" type="button" onClick={()=>void navigator.clipboard?.writeText(recoveryIssuedCode)}>کۆدپی کردن</button>
+        </div>
+        <small>کۆدی فریاکەوتن لە خوارەوە پیشان دراوە، تکایە کۆپی بکە و لە خانەی کۆدی فریاکەوتنی سەرووتر دای بنێرەوە.</small>
+      </div>
+      {recoveryError && <p className="error">{recoveryError}</p>}
+    </section>
+    <footer className="login-copyright">سەرجەم مافەکان پارێزراوە بۆ (بەرێوەبەرایەتی ئاوی دەوروبەری سلێمانی/سەرپەرشتیاری میلاكات ساڵی 2026/2026)©</footer>
+  </main>
   if (!user) return <main className="login-wrap" dir="rtl" onKeyDownCapture={handleGlobalKeyDown} onFocusCapture={handleInputFocus} onBlurCapture={handleInputBlur} onChange={handleDisplayedDigits}>
     <section className="login-card">
       <header className="login-institution">
@@ -448,7 +477,7 @@ export default function App() {
         <button type="button" className="primary full" onClick={()=>{const wasSuccess=registerNotice==='success';setRegisterNotice('');if(wasSuccess){setRegisterOpen(false);setUsername(registerUsername);setPassword('');setRegisterPassword('');setRegisterConfirmPassword('')}}}>باشە</button>
       </section>
     </div>}
-    {recoveryOpen && <div className="recovery-backdrop" role="presentation">
+    {recoveryOpen && recoveryStage === 'request' && <div className="recovery-backdrop" role="presentation">
       <section className="recovery-modal" role="dialog" aria-modal="true" aria-labelledby="recovery-title" dir="rtl">
         <button type="button" className="recovery-close" onClick={closeRecovery} aria-label="داخستن"><X/></button>
         <div className="recovery-admin-heading"><ShieldCheck size={22}/><h2 id="recovery-title">سەرپەرشتیاری میلاكات</h2></div>
