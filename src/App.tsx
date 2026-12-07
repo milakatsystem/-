@@ -275,7 +275,8 @@ export default function App() {
     // Accept Arabic-Indic, Persian, and Western digits in passwords.
     // Try the exact entered value first, then equivalent digit-script variants.
     const westernPassword = digits(password)
-    const passwordCandidates = Array.from(new Set([password, westernPassword, arabicDigits(westernPassword)]))
+    const persianPassword = westernPassword.replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)])
+    const passwordCandidates = Array.from(new Set([password, westernPassword, arabicDigits(westernPassword), persianPassword]))
     let loginData: any = null
     let loginErrorResponse: any = null
     let loginFailureReason = ''
