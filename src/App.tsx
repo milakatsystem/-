@@ -304,8 +304,10 @@ export default function App() {
       if (!data?.issued_code) setRecoveryError('کۆدی فریاکەوتن لە وەڵامی سیستەمدا نەگەڕایەوە.')
       else {
         setRecoveryIssuedCode(String(data.issued_code))
+        setRecoveryToken('')
+        setRecoveryUsername('')
         setRecoveryStage('verify')
-        setRecoveryMessage('کۆدی فریاکەوتن لە خوارەوە پیشان دراوە؛ تکایە کۆپی بکە و لە خانەی کۆدی فریاکەوتنی سەرووتر دای بنێرەوە.')
+        setRecoveryMessage('')
       }
     }
     setRecoveryBusy(false)
@@ -450,29 +452,36 @@ export default function App() {
       <section className="recovery-modal" role="dialog" aria-modal="true" aria-labelledby="recovery-title" dir="rtl">
         <button type="button" className="recovery-close" onClick={closeRecovery} aria-label="داخستن"><X/></button>
         <div className="recovery-admin-heading"><ShieldCheck size={22}/><h2 id="recovery-title">سەرپەرشتیاری میلاكات</h2></div>
-        <div className="recovery-warning">ئاگاداربە! كۆدی فریاكەوتن، تەنها بۆ یەكجار بەكاردێت و بەكارهێنەر بۆ جارێكی تر دەبێت كۆدی فریاكەوتنی نوێ وەربگرێت، دوای چونەژوورەوە بۆ ناو سیستەمی میلاكات، تكایە سەردانی بەشی رێكخستنەكان بكە و پاشان وشەی نهێنی نوێ تۆمار بكە، تاكو توشی ئەم حاڵەتە نەبیتەوە.</div>
+        {recoveryStage === 'verify' && <div className="recovery-warning">ئاگاداربە! كۆدی فریاكەوتن، تەنها بۆ یەكجار بەكاردێت و بەكارهێنەر بۆ جارێكی تر دەبێت كۆدی فریاكەوتنی نوێ وەربگرێت، دوای چونەژوورەوە بۆ ناو سیستەمی میلاكات، تكایە سەردانی بەشی رێكخستنەكان بكە و پاشان وشەی نهێنی نوێ تۆمار بكە، تاكو توشی ئەم حاڵەتە نەبیتەوە.</div>}
         {recoveryStage === 'request' ? <form onSubmit={requestRecovery}>
-          <p className="recovery-instruction">ناوی خوازراو بنووسە؛ كە لەگەڵ هەژمارێکی تاك بگونجێت، کۆدی فریاکەوتن لە پەنجەرەی داهاتوو بۆت دەنێردرێت.</p>
+          <p className="recovery-instruction">ناوی خوازراو بنووسە؛ دوای پشکنینی هەژمار، پەڕەی پێدانی کۆدی فریاکەوتن دەکرێتەوە.</p>
           <label>ناوی خوازراو</label>
           <input ref={recoveryDisplayNameInputRef} value={recoveryDisplayName} onChange={e=>setRecoveryDisplayName(e.target.value)} autoComplete="name" required/>
           <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'پێدانی کۆدی فریاکەوتن'}</button>
-        </form> : <form onSubmit={verifyRecovery}>
-          <p className="recovery-instruction">{recoveryMessage}</p>
-          <label>ناوی بەکارهێنەر</label>
-          <input ref={recoveryUsernameInputRef} value={recoveryUsername} onChange={e=>setRecoveryUsername(e.target.value)} autoComplete="username" placeholder="ئارەزوومەندانە"/>
-          <label>ناوی خوازراو</label>
-          <input value={recoveryDisplayName} onChange={e=>setRecoveryDisplayName(e.target.value)} placeholder="ئارەزوومەندانە"/>
-          <label>کۆدی فریاکەوتن</label>
-          <div className="recovery-code-row">
-            <input className="recovery-code-input" dir="ltr" inputMode="numeric" maxLength={6} value={recoveryToken} onChange={e=>setRecoveryToken(digits(e.target.value).replace(/[^0-9]/g,'').slice(0,6))} placeholder="000000" required/>
-            <button className="recovery-copy recovery-paste" type="button" onClick={async()=>{try{const pasted=await navigator.clipboard.readText();const clean=digits(pasted).replace(/[^0-9]/g,'').slice(0,6);if(clean)setRecoveryToken(clean);else setRecoveryError('لە کلیپبۆرددا کۆدی ژمارەیی نەدۆزرایەوە.')}catch{setRecoveryError('دەستگەیشتن بە کلیپبۆرد ڕێگەپێدراو نییە؛ کۆدەکە بە دەستی دابنێ.')}}}>دانانەوەی کۆد</button>
+        </form> : <>
+          <form onSubmit={verifyRecovery}>
+            <label>ناوی بەکارهێنەر</label>
+            <input ref={recoveryUsernameInputRef} value={recoveryUsername} onChange={e=>setRecoveryUsername(e.target.value)} autoComplete="username" required/>
+            <label>ناوی خوازراو</label>
+            <input value={recoveryDisplayName} readOnly/>
+            <label>کۆدی فریاکەوتن</label>
+            <div className="recovery-code-row">
+              <input className="recovery-code-input" dir="ltr" inputMode="numeric" maxLength={6} value={recoveryToken} onChange={e=>setRecoveryToken(digits(e.target.value).replace(/[^0-9]/g,'').slice(0,6))} placeholder="000000" required/>
+              <button className="recovery-copy recovery-paste" type="button" onClick={async()=>{try{const pasted=await navigator.clipboard.readText();const clean=digits(pasted).replace(/[^0-9]/g,'').slice(0,6);if(clean)setRecoveryToken(clean);else setRecoveryError('لە کلیپبۆرددا کۆدی ژمارەیی نەدۆزرایەوە.')}catch{setRecoveryError('دەستگەیشتن بە کلیپبۆرد ڕێگەپێدراو نییە؛ کۆدەکە بە دەستی دابنێ.')}}}>دانانەوەی کۆد</button>
+            </div>
+            <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'چوونەژوورەوە'}</button>
+          </form>
+          {recoveryError && <p className="error">{recoveryError}</p>}
+          <button type="button" className="secondary recovery-return" onClick={closeRecovery}>گەڕانەوە بۆ پەڕەی چوونەژوورەوە</button>
+          <div className="recovery-issued-panel" dir="rtl">
+            <label htmlFor="recovery-issued-code">کۆدی فریاکەوتن</label>
+            <div className="recovery-code-row">
+              <input id="recovery-issued-code" className="recovery-code-input" dir="ltr" readOnly value={recoveryIssuedCode}/>
+              <button className="recovery-copy" type="button" onClick={()=>void navigator.clipboard?.writeText(recoveryIssuedCode)}>کۆدپی کردن</button>
+            </div>
+            <small>کۆدی فریاکەوتن لە خوارەوە پیشان دراوە، تکایە کۆپی بکە و لە خانەی کۆدی فریاکەوتنی سەرووتر دای بنێرەوە.</small>
           </div>
-          <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'چوونەژوورەوە'}</button>
-        </form>}
-        {recoveryError && <p className="error">{recoveryError}</p>}
-        <button type="button" className="secondary recovery-return" onClick={closeRecovery}>گەڕانەوە بۆ پەڕەی چوونەژوورەوە</button>
-      </section>
-      {recoveryStage === 'verify' && recoveryIssuedCode && <div className="recovery-issued-panel" dir="rtl"><label htmlFor="recovery-issued-code">کۆدی فریاکەوتن</label><div className="recovery-code-row"><input id="recovery-issued-code" className="recovery-code-input" dir="ltr" readOnly value={recoveryIssuedCode}/><button className="recovery-copy" type="button" onClick={()=>void navigator.clipboard?.writeText(recoveryIssuedCode)}>کۆپی کردن</button></div><small>ئەم کۆدە تەنها بۆ یەکجار بەکاردێت.</small></div>}
+        </>}
     </div>}
     <footer className="login-copyright" onCopy={event=>event.preventDefault()} onCut={event=>event.preventDefault()} onContextMenu={event=>event.preventDefault()} onDragStart={event=>event.preventDefault()} onMouseDown={event=>event.preventDefault()} onSelect={event=>event.preventDefault()}>سەرجەم مافەکان پارێزراوە بۆ (بەرێوەبەرایەتی ئاوی دەوروبەری سلێمانی/سەرپەرشتیاری میلاكات ساڵی 2026/2026)©</footer>
   </main>
