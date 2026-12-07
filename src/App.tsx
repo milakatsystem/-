@@ -482,6 +482,7 @@ export default function App() {
             <small>کۆدی فریاکەوتن لە خوارەوە پیشان دراوە، تکایە کۆپی بکە و لە خانەی کۆدی فریاکەوتنی سەرووتر دای بنێرەوە.</small>
           </div>
         </>}
+      </section>
     </div>}
     <footer className="login-copyright" onCopy={event=>event.preventDefault()} onCut={event=>event.preventDefault()} onContextMenu={event=>event.preventDefault()} onDragStart={event=>event.preventDefault()} onMouseDown={event=>event.preventDefault()} onSelect={event=>event.preventDefault()}>سەرجەم مافەکان پارێزراوە بۆ (بەرێوەبەرایەتی ئاوی دەوروبەری سلێمانی/سەرپەرشتیاری میلاكات ساڵی 2026/2026)©</footer>
   </main>
