@@ -1255,3 +1255,14 @@ footer{color:#91a8ba}
 .recovery-copy-success svg{flex:0 0 auto;color:#72e0ad}
 @keyframes recovery-copy-pop{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){.recovery-copy-success{font-size:14px;padding:12px}}
+
+
+/* Larger, clearer labels on the recovery-code page actions. */
+.recovery-page-form .primary{font-size:19px;font-weight:900}
+.recovery-page-panel .recovery-return{font-size:18px;font-weight:900}
+.recovery-page-panel .recovery-issued-panel .recovery-copy{font-size:18px;font-weight:900}
+@media(max-width:600px){
+  .recovery-page-form .primary{font-size:18px}
+  .recovery-page-panel .recovery-return{font-size:17px}
+  .recovery-page-panel .recovery-issued-panel .recovery-copy{font-size:17px}
+}
