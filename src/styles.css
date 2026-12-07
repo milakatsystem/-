@@ -1249,3 +1249,9 @@ footer{color:#91a8ba}
 .recovery-page-panel .recovery-issued-panel small{display:block;margin-top:10px;color:#c5dceb;font-size:14px;line-height:1.9}
 .recovery-page-panel .error{margin-top:15px}
 @media(max-width:600px){.recovery-page-shell{justify-content:flex-start;padding:18px 12px}.recovery-page-panel{padding:25px 17px 20px}.recovery-page-panel .recovery-admin-heading h1{font-size:20px}.recovery-page-panel .recovery-warning{font-size:13px;line-height:1.9}.recovery-page-form label{font-size:14px}.recovery-page-panel .recovery-issued-panel small{font-size:12px}}
+
+
+.recovery-copy-success{display:flex;align-items:center;justify-content:center;gap:10px;width:min(560px,100%);margin:18px auto 0;padding:14px 18px;border:1px solid #2e9b70;border-radius:11px;background:#103c32;color:#a4f0c9;font-size:16px;font-weight:900;line-height:1.8;box-shadow:0 8px 24px #0003;animation:recovery-copy-pop .2s ease-out}
+.recovery-copy-success svg{flex:0 0 auto;color:#72e0ad}
+@keyframes recovery-copy-pop{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.recovery-copy-success{font-size:14px;padding:12px}}
