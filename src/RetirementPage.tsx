@@ -9,18 +9,18 @@ const numeric = (v: unknown) => { const n=Number(latin(v)); return Number.isFini
 const dateLabel = (v: unknown) => { if(!v)return ''; const p=String(v).slice(0,10).split(/[-/]/); return p.length===3?arabic(`${p[0]}/${p[1]}/${p[2]}`):arabic(v) }
 const toISO = (value:string) => {
  const v=latin(value).trim().replace(/[.\-]/g,'/').replace(/\s+/g,'')
- const m=v.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
+ const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
  if(!m)return null
- const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3])
+ const d=Number(m[1]),mo=Number(m[2]),y=Number(m[3])
  if(y<1||mo<1||mo>12||d<1||d>31)return null
  const dt=new Date(Date.UTC(y,mo-1,d))
  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null
  return String(y).padStart(4,'0') + '-' + String(mo).padStart(2,'0') + '-' + String(d).padStart(2,'0')
 }
-const fromISO = (iso:string) => { const [y,mo,d]=iso.split('-'); return `${y}/${Number(mo)}/${Number(d)}` }
+const fromISO = (iso:string) => { const [y,mo,d]=iso.split('-'); return `${y}/${mo.padStart(2,'0')}/${d.padStart(2,'0')}` }
 const formatDate = (value:string) => { const iso=toISO(value); return iso?arabic(iso.replace(/-/g,'/')):arabic(value) }
 
-function todayDate(){const now=new Date();return `${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()}`}
+function todayDate(){const now=new Date();return `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')}`}
 
 export default function RetirementPage({employmentType}:{employmentType:'permanent'|'contract'}) {
  const [from,setFrom]=useState(todayDate)
@@ -39,7 +39,7 @@ export default function RetirementPage({employmentType}:{employmentType:'permane
   const start=step==='first'?active:toISO(from),end=step==='second'?active:toISO(to)
   if(start)setFrom(fromISO(start))
   if(end)setTo(fromISO(end))
-  if(!start||!end||start>end){setError('تکایە دوو بەرواری دروست بە شێوازی ساڵ/مانگ/ڕۆژ بنووسە.');setStep(!start?'first':'second');setModalOpen(true);return}
+  if(!start||!end||start>end){setError('تکایە دوو بەرواری دروست بە شێوازی ڕۆژ/مانگ/ساڵ بنووسە؛ نموونە: ١/٧/١٩٦٠.');setStep(!start?'first':'second');setModalOpen(true);return}
   if(!supabase){setError('پەیوەندی بە داتابەیس ئامادە نییە.');return}
   setLoading(true);setError('');setModalOpen(false);setHasSearched(true)
   const {data,error:e}=await supabase.from('employees').select('*').eq('employment_type',employmentType).neq('status','inactive').gte('date_of_birth',start).lte('date_of_birth',end)
@@ -65,11 +65,11 @@ export default function RetirementPage({employmentType}:{employmentType:'permane
    <div className="retirement-date-modal-head"><h2 id="retirement-date-title">{step==='first'?'بەرواری یەکەم':'بەرواری دووەم'}</h2><button type="button" className="retirement-date-close" onClick={()=>setModalOpen(false)} aria-label="داخستن">×</button></div>
    <p>{step==='first'?'تکایە بەرواری یەکەم بنووسە':'تکایە بەرواری دووەم بنووسە'}</p>
    <label className="retirement-date-label">{step==='first'?'بەرواری یەکەم':'بەرواری دووەم'}
-    <input className="retirement-date-input" autoFocus type="text" inputMode="numeric" dir="ltr" placeholder="١٩٦٠/٠٧/٠١" value={arabic(latin(dateDraft))} onChange={e=>{const raw=latin(e.target.value).replace(/[^0-9/.-]/g,'').replace(/[.-]/g,'/').slice(0,10);setDateDraft(raw)}} onBlur={()=>{const normalized=toISO(dateDraft);if(normalized)setDateDraft(normalized.replace(/-/g,'/'))}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const normalized=readCurrentISO();if(normalized)setDateDraft(normalized.replace(/-/g,'/'));if(step==='first'){if(normalized){setFrom(fromISO(normalized));openStep('second')}else setError('بەرواری یەکەم بە شێوەی ١٩٦٠/٠٧/٠١ بنووسە.')}else if(normalized)void showResults()}}}/>
+    <input className="retirement-date-input" autoFocus type="text" inputMode="numeric" dir="ltr" placeholder="١/٧/١٩٦٠" value={arabic(latin(dateDraft))} onChange={e=>{const raw=latin(e.target.value).replace(/[^0-9/.-]/g,'').replace(/[.-]/g,'/').slice(0,10);setDateDraft(raw)}} onBlur={()=>{const normalized=toISO(dateDraft);if(normalized)setDateDraft(normalized.replace(/-/g,'/'))}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const normalized=readCurrentISO();if(normalized)setDateDraft(normalized.replace(/-/g,'/'));if(step==='first'){if(normalized){setFrom(fromISO(normalized));openStep('second')}else setError('بەرواری یەکەم بە شێوازی ڕۆژ/مانگ/ساڵ بنووسە؛ نموونە: ١/٧/١٩٦٠.')}else if(normalized)void showResults()}}}/>
    </label>
    {error&&<p className="error retirement-date-error">{error}</p>}
    <div className="retirement-date-actions">
-    {step==='first'?<button className="primary" type="button" onClick={()=>{const normalized=readCurrentISO();if(!normalized){setError('بەرواری یەکەم بە شێوەی ١٩٦٠/٠٧/٠١ بنووسە.');return}setFrom(normalized.replace(/-/g,'/'));setDateDraft(to);openStep('second')}}>بەرواری دووەم</button>:<><button className="secondary" type="button" onClick={()=>openStep('first')}>گەڕانەوە بۆ بەرواری یەکەم</button><button className="primary" type="button" onClick={()=>void showResults()} disabled={loading}>{loading?'چاوەڕێ بکە...':'نیشاندان'}</button></>}
+    {step==='first'?<button className="primary" type="button" onClick={()=>{const normalized=readCurrentISO();if(!normalized){setError('بەرواری یەکەم بە شێوازی ڕۆژ/مانگ/ساڵ بنووسە؛ نموونە: ١/٧/١٩٦٠.');return}setFrom(normalized.replace(/-/g,'/'));setDateDraft(to);openStep('second')}}>بەرواری دووەم</button>:<><button className="secondary" type="button" onClick={()=>openStep('first')}>گەڕانەوە بۆ بەرواری یەکەم</button><button className="primary" type="button" onClick={()=>void showResults()} disabled={loading}>{loading?'چاوەڕێ بکە...':'نیشاندان'}</button></>}
    </div>
   </div></div>}
   <div className="retirement-range-summary"><span>بەرواری یەکەم: <b>{formatDate(from)}</b></span><span>بەرواری دووەم: <b>{formatDate(to)}</b></span><button className="secondary" onClick={()=>openStep('first')}>گۆڕینی بەروارەکان</button></div>
