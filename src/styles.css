@@ -1302,3 +1302,28 @@ footer{color:#91a8ba}
 .password-settings .password-change-form input::placeholder{font-size:17px}
 .password-settings .password-change-form .primary{font-size:18px;min-height:52px;padding:14px 24px}
 .password-settings .success,.password-settings .error,.password-settings .notice{font-size:16px;line-height:1.9}
+
+/* Larger, readable typography in the create-user account frame */
+.settings-account-entry>.panel-head h2{font-size:24px;line-height:1.7}
+.settings-account-entry>.panel-head p{font-size:18px;line-height:1.9}
+.admin-users>.panel-head h2{font-size:22px;line-height:1.7}
+.admin-users>.panel-head p{font-size:17px;line-height:1.9}
+.admin-users .create-user-heading h3{font-size:19px!important;line-height:1.8}
+.admin-users .create-user-heading p{font-size:16px;line-height:1.9}
+.admin-users .create-user-form label{font-size:16px;font-weight:800;line-height:1.8}
+.admin-users .create-user-form input{font-size:17px;min-height:50px}
+.admin-users .create-user-form input::placeholder{font-size:16px}
+.admin-users .create-user-form>.primary,
+.admin-users>.panel-head>.secondary{font-size:17px;min-height:48px;padding:12px 20px}
+.admin-users .error,.admin-users .success,.settings-account-entry>.notice{font-size:17px;line-height:1.9}
+.admin-users .user-list h3,.admin-users .edit-user-form h3{font-size:19px;line-height:1.8}
+.admin-users .edit-user-form .field-label{font-size:16px;line-height:1.8}
+.admin-users .edit-user-form>input,.admin-users .edit-user-form .password-field input{font-size:17px;min-height:50px}
+.admin-users .edit-user-form>input::placeholder,.admin-users .edit-user-form .password-field input::placeholder{font-size:15px}
+.admin-users .edit-user-form>.primary{font-size:17px;min-height:48px;padding:12px 20px}
+.admin-users .selected-user,.admin-users .user-row-email,.admin-users .user-row-display-name,.admin-users .user-row small{font-size:15px;line-height:1.8}
+@media(max-width:760px){
+  .settings-account-entry>.panel-head h2{font-size:22px}
+  .settings-account-entry>.panel-head p{font-size:16px}
+  .admin-users .create-user-form>.primary{width:100%}
+}
