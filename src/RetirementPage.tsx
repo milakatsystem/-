@@ -9,9 +9,9 @@ const numeric = (v: unknown) => { const n=Number(latin(v)); return Number.isFini
 const dateLabel = (v: unknown) => { if(!v)return ''; const p=String(v).slice(0,10).split(/[-/]/); return p.length===3?arabic(`${p[0]}/${p[1]}/${p[2]}`):arabic(v) }
 const toISO = (value:string) => {
  const v=latin(value).trim().replace(/[.\-]/g,'/').replace(/\s+/g,'')
- const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+ const m=v.match(/^(?:(\d{4})\/(\d{1,2})\/(\d{1,2})|(\d{1,2})\/(\d{1,2})\/(\d{4}))$/)
  if(!m)return null
- const d=Number(m[1]),mo=Number(m[2]),y=Number(m[3])
+ const y=Number(m[1]||m[6]),mo=Number(m[2]||m[5]),d=Number(m[3]||m[4])
  if(y<1||mo<1||mo>12||d<1||d>31)return null
  const dt=new Date(Date.UTC(y,mo-1,d))
  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return null
