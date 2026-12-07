@@ -1357,3 +1357,20 @@ footer{color:#91a8ba}
 .user-delete-form .danger-dashboard-button{font-size:18px;min-height:54px;padding:14px 24px}
 .user-delete-settings>.success,.user-delete-settings>.error,.user-delete-settings>.notice{font-size:17px;line-height:1.9}
 @media(max-width:600px){.user-delete-settings>.panel-head h2{font-size:22px}.user-delete-settings>.panel-head p{font-size:16px}.user-delete-form label{font-size:17px}.user-delete-form select,.user-delete-form .danger-dashboard-button{font-size:17px}}
+
+
+/* Larger, clearer typography in employee-data backup management */
+.dashboard-data-tools>.panel-head h2{font-size:24px;line-height:1.8}
+.dashboard-data-tools>.panel-head p{font-size:18px;line-height:1.9}
+.dashboard-data-card h3{font-size:20px;line-height:1.8}
+.dashboard-data-buttons button{font-size:18px;min-height:54px;padding:14px 20px;line-height:1.7}
+.dashboard-data-message{font-size:18px;line-height:1.9}
+.dashboard-data-note{font-size:16px;line-height:1.9}
+@media(max-width:650px){
+  .dashboard-data-tools>.panel-head h2{font-size:22px}
+  .dashboard-data-tools>.panel-head p{font-size:16px}
+  .dashboard-data-card h3{font-size:18px}
+  .dashboard-data-buttons button{font-size:17px}
+  .dashboard-data-message{font-size:16px}
+  .dashboard-data-note{font-size:15px}
+}
