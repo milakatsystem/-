@@ -1294,10 +1294,11 @@ footer{color:#91a8ba}
 /* Match the user-monitoring navigation label to the other sidebar sections. */
 .nav-item.admin-monitoring-nav{font-size:16px!important;font-weight:800!important}
 
-/* Larger, clearer typography in preferred-name and password settings */
-.password-settings .panel-head h2{font-size:21px;line-height:1.65}
-.password-settings .panel-head p{font-size:14px;line-height:1.8}
-.password-settings .password-change-form>label{font-size:15px;font-weight:700;line-height:1.7}
-.password-settings .password-change-form input{font-size:16px;min-height:48px}
-.password-settings .password-change-form input::placeholder{font-size:15px}
-.password-settings .password-change-form .primary{font-size:15px}
+/* Clear, larger typography throughout the preferred-name and password settings */
+.password-settings .panel-head h2{font-size:23px;line-height:1.7}
+.password-settings .panel-head p{font-size:17px;line-height:1.9}
+.password-settings .password-change-form>label{font-size:18px;font-weight:800;line-height:1.8}
+.password-settings .password-change-form input{font-size:18px;min-height:54px}
+.password-settings .password-change-form input::placeholder{font-size:17px}
+.password-settings .password-change-form .primary{font-size:18px;min-height:52px;padding:14px 24px}
+.password-settings .success,.password-settings .error,.password-settings .notice{font-size:16px;line-height:1.9}
