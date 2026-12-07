@@ -1266,3 +1266,26 @@ footer{color:#91a8ba}
   .recovery-page-panel .recovery-return{font-size:17px}
   .recovery-page-panel .recovery-issued-panel .recovery-copy{font-size:17px}
 }
+
+
+.admin-user-monitoring{display:grid;gap:18px}
+.admin-monitoring-security{display:flex;align-items:flex-start;gap:10px;padding:13px 15px;border:1px solid #46657c;border-radius:10px;background:#102d42;color:#d9e9f3;line-height:1.9}
+.admin-monitoring-security svg{flex:0 0 auto;color:#83c6ec;margin-top:3px}
+.admin-monitoring-list h3,.admin-monitoring-editor h3{margin:0 0 13px;color:var(--text,#fff);font-size:17px;font-weight:900}
+.admin-monitoring-table-wrap{width:100%;overflow:auto;border:1px solid var(--border,#405a70);border-radius:12px}
+.admin-monitoring-table{width:100%;border-collapse:collapse;min-width:650px}
+.admin-monitoring-table th,.admin-monitoring-table td{padding:12px 14px;border-bottom:1px solid var(--border,#405a70);text-align:right}
+.admin-monitoring-table th{background:#122f45;color:#eaf3fa;font-weight:900;white-space:nowrap}
+.admin-monitoring-table tbody tr.selected{background:#173b54}
+.admin-monitoring-table tbody tr:last-child td{border-bottom:0}
+.admin-monitoring-table .monitoring-number{width:75px;text-align:center;font-weight:900;font-variant-numeric:tabular-nums}
+.monitoring-user-select{padding:0;border:0;background:none;color:#8fd0ff;font:inherit;font-weight:900;text-decoration:underline;cursor:pointer}
+.monitoring-actions{display:flex;gap:8px;align-items:center}
+.monitoring-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.monitoring-actions .danger{min-height:36px;padding:7px 12px;border:1px solid #a34d58;border-radius:8px;background:#5b2630;color:#ffe5e7;font:inherit;font-weight:800;cursor:pointer}
+.monitoring-actions .danger:disabled{opacity:.6;cursor:wait}
+.admin-monitoring-editor{display:grid;grid-template-columns:1fr;gap:9px;max-width:680px;padding:20px;border:1px solid var(--border,#405a70);border-radius:13px;background:#0d2638}
+.admin-monitoring-editor label{margin-top:5px;color:#e9f2f8;font-weight:800}
+.admin-monitoring-editor>input,.admin-monitoring-editor .password-field input{width:100%;min-height:45px;padding:10px 12px;border:1px solid #617f94;border-radius:8px;background:#f8fbff;color:#15283a;font:inherit}
+.admin-monitoring-editor .primary{justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:8px}
+@media(max-width:650px){.admin-monitoring-table th,.admin-monitoring-table td{padding:10px}.admin-monitoring-editor{padding:15px}.admin-monitoring-security{font-size:13px}}
