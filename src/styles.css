@@ -1229,3 +1229,23 @@ footer{color:#91a8ba}
 .retirement-total strong{display:block;margin-top:10px;font-size:42px;line-height:1.4;font-weight:900;color:#fff}
 .retirement-page .data-table th,.retirement-page .data-table td{font-size:13px;padding:13px 14px}
 @media(max-width:600px){.retirement-date-modal{padding:22px 16px 18px}.retirement-date-modal-head h2{font-size:19px}.retirement-date-modal input{font-size:20px}.retirement-date-actions{flex-direction:column}.retirement-date-actions button{width:100%}.retirement-total .stat-top{font-size:17px}.retirement-total strong{font-size:36px}.retirement-page .data-table th,.retirement-page .data-table td{font-size:12px;padding:11px 10px}}
+
+
+/* Recovery verification is a dedicated full-page screen, not a modal. */
+.recovery-page-shell{min-height:100vh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:32px 18px;background:radial-gradient(ellipse at top,#173d58 0%,#091827 62%,#050d17 100%);color:#fff}
+.recovery-page-panel{width:min(720px,100%);padding:34px 38px 30px;border:1px solid #49677e;border-radius:20px;background:linear-gradient(145deg,#102e45,#0a2032);box-shadow:0 24px 80px #0009;color:#fff}
+.recovery-page-panel .recovery-admin-heading{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:24px;color:#fff}
+.recovery-page-panel .recovery-admin-heading h1{margin:0;font-size:25px;font-weight:900}
+.recovery-page-panel .recovery-warning{margin:0 0 22px;padding:15px 17px;font-size:15px;line-height:2}
+.recovery-page-form{text-align:right}
+.recovery-page-form label{display:block;margin:17px 0 8px;color:#f0f5f9;font-size:15px;font-weight:800}
+.recovery-page-form input{width:100%;min-height:49px;padding:12px 14px;border:1px solid #67869c;border-radius:9px;background:#f8fbff;color:#172b43;font:inherit;font-size:16px}
+.recovery-page-form .recovery-code-input,.recovery-page-panel .recovery-issued-panel .recovery-code-input{direction:ltr;text-align:center;letter-spacing:8px;font-size:22px;font-weight:900}
+.recovery-page-form .primary{min-height:49px;margin-top:22px;font-size:15px}
+.recovery-page-panel .recovery-return{min-height:47px;margin-top:15px;font-size:14px}
+.recovery-page-panel .recovery-issued-panel{margin-top:24px;padding:18px;border:1px solid #49677e;border-radius:12px;background:#0b263a}
+.recovery-page-panel .recovery-issued-panel label{display:block;margin:0 0 9px;color:#f0f5f9;font-size:15px;font-weight:900}
+.recovery-page-panel .recovery-issued-panel input{min-height:49px;background:#fff;color:#172b43}
+.recovery-page-panel .recovery-issued-panel small{display:block;margin-top:10px;color:#c5dceb;font-size:14px;line-height:1.9}
+.recovery-page-panel .error{margin-top:15px}
+@media(max-width:600px){.recovery-page-shell{justify-content:flex-start;padding:18px 12px}.recovery-page-panel{padding:25px 17px 20px}.recovery-page-panel .recovery-admin-heading h1{font-size:20px}.recovery-page-panel .recovery-warning{font-size:13px;line-height:1.9}.recovery-page-form label{font-size:14px}.recovery-page-panel .recovery-issued-panel small{font-size:12px}}
