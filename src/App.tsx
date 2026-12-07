@@ -471,7 +471,6 @@ export default function App() {
             </div>
             <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'چوونەژوورەوە'}</button>
           </form>
-          {recoveryError && <p className="error">{recoveryError}</p>}
           <button type="button" className="secondary recovery-return" onClick={closeRecovery}>گەڕانەوە بۆ پەڕەی چوونەژوورەوە</button>
           <div className="recovery-issued-panel" dir="rtl">
             <label htmlFor="recovery-issued-code">کۆدی فریاکەوتن</label>
@@ -482,6 +481,7 @@ export default function App() {
             <small>کۆدی فریاکەوتن لە خوارەوە پیشان دراوە، تکایە کۆپی بکە و لە خانەی کۆدی فریاکەوتنی سەرووتر دای بنێرەوە.</small>
           </div>
         </>}
+        {recoveryError && <p className="error">{recoveryError}</p>}
       </section>
     </div>}
     <footer className="login-copyright" onCopy={event=>event.preventDefault()} onCut={event=>event.preventDefault()} onContextMenu={event=>event.preventDefault()} onDragStart={event=>event.preventDefault()} onMouseDown={event=>event.preventDefault()} onSelect={event=>event.preventDefault()}>سەرجەم مافەکان پارێزراوە بۆ (بەرێوەبەرایەتی ئاوی دەوروبەری سلێمانی/سەرپەرشتیاری میلاكات ساڵی 2026/2026)©</footer>
