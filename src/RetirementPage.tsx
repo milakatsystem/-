@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { supabase } from './lib/supabase'
 
 type Employee = Record<string, any>
@@ -31,10 +31,12 @@ export default function RetirementPage({employmentType}:{employmentType:'permane
  const [error,setError]=useState('')
  const [hasSearched,setHasSearched]=useState(false)
  const [dateEditing,setDateEditing]=useState(false)
+ const dateInputRef=useRef<HTMLInputElement>(null)
  const title=employmentType==='permanent'?'خانەنیشینی ساڵانە/هەمیشەیی':'خانەنیشینی/فەرمانبەری گرێبەست'
 
  async function showResults(){
-  const start=toISO(from),end=toISO(to)
+  const active=readCurrentISO()
+  const start=step==='first'?active:toISO(from),end=step==='second'?active:toISO(to)
   if(start)setFrom(start.replace(/-/g,'/'))
   if(end)setTo(end.replace(/-/g,'/'))
   if(!start||!end||start>end){setError('تکایە دوو بەرواری دروست بە شێوازی ساڵ/مانگ/ڕۆژ بنووسە.');setStep(!start?'first':'second');setModalOpen(true);return}
@@ -58,17 +60,18 @@ export default function RetirementPage({employmentType}:{employmentType:'permane
  function openStep(next:DateStep){setStep(next);setError('');setModalOpen(true)}
  const currentValue=step==='first'?from:to
  const setCurrentValue=step==='first'?setFrom:setTo
+ const readCurrentISO=()=>toISO(dateInputRef.current?.value ?? currentValue)
  return <section className="panel module-panel retirement-page">
   <div className="panel-head"><div><h2>{title}</h2><p className="muted">فەرمانبەران بەپێی بەرواری لەدایکبوون لە نێوان دوو بەرواردا دەستنیشان دەکرێن</p></div><button className="primary compact" onClick={()=>openStep('first')}>دیاریکردنی بەروارەکان</button></div>
   {modalOpen&&<div className="retirement-date-backdrop" role="presentation"><div className="retirement-date-modal" role="dialog" aria-modal="true" aria-labelledby="retirement-date-title" dir="rtl">
    <div className="retirement-date-modal-head"><h2 id="retirement-date-title">{step==='first'?'بەرواری یەکەم':'بەرواری دووەم'}</h2><button type="button" className="retirement-date-close" onClick={()=>setModalOpen(false)} aria-label="داخستن">×</button></div>
    <p>{step==='first'?'تکایە بەرواری یەکەم بنووسە':'تکایە بەرواری دووەم بنووسە'}</p>
    <label className="retirement-date-label">{step==='first'?'بەرواری یەکەم':'بەرواری دووەم'}
-    <input className="retirement-date-input" autoFocus type="text" inputMode="numeric" dir="ltr" placeholder="١٩٦٠/٠٧/٠١" value={dateEditing?latin(currentValue):formatDate(currentValue)} onFocus={()=>setDateEditing(true)} onChange={e=>{const raw=latin(e.target.value).replace(/[^0-9/.-]/g,'').replace(/[.-]/g,'/').slice(0,10);setCurrentValue(raw)}} onBlur={()=>{const normalized=toISO(currentValue);if(normalized)setCurrentValue(normalized.replace(/-/g,'/'));setDateEditing(false)}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const normalized=toISO(currentValue);if(normalized)setCurrentValue(normalized.replace(/-/g,'/'));if(step==='first'){if(normalized)openStep('second');else setError('بەرواری یەکەم بە شێوەی ١٩٦٠/٠٧/٠١ بنووسە.')}else if(normalized)void showResults()}}}/>
+    <input ref={dateInputRef} className="retirement-date-input" autoFocus type="text" inputMode="numeric" dir="ltr" placeholder="١٩٦٠/٠٧/٠١" value={dateEditing?latin(currentValue):formatDate(currentValue)} onFocus={()=>setDateEditing(true)} onChange={e=>{const raw=latin(e.target.value).replace(/[^0-9/.-]/g,'').replace(/[.-]/g,'/').slice(0,10);const normalized=toISO(raw);setCurrentValue(normalized?normalized.replace(/-/g,'/'):raw)}} onBlur={()=>{const raw=latin(dateInputRef.current?.value ?? currentValue);const normalized=toISO(raw);if(normalized)setCurrentValue(normalized.replace(/-/g,'/'));setDateEditing(false)}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const normalized=readCurrentISO();if(normalized)setCurrentValue(normalized.replace(/-/g,'/'));if(step==='first'){if(normalized)openStep('second');else setError('بەرواری یەکەم بە شێوەی ١٩٦٠/٠٧/٠١ بنووسە.')}else if(normalized)void showResults()}}}/>
    </label>
    {error&&<p className="error retirement-date-error">{error}</p>}
    <div className="retirement-date-actions">
-    {step==='first'?<button className="primary" type="button" onClick={()=>{const normalized=toISO(from);if(!normalized){setError('بەرواری یەکەم بە شێوەی ١٩٦٠/٠٧/٠١ بنووسە.');return}setFrom(normalized.replace(/-/g,'/'));openStep('second')}}>بەرواری دووەم</button>:<><button className="secondary" type="button" onClick={()=>openStep('first')}>گەڕانەوە بۆ بەرواری یەکەم</button><button className="primary" type="button" onClick={()=>void showResults()} disabled={loading}>{loading?'چاوەڕێ بکە...':'نیشاندان'}</button></>}
+    {step==='first'?<button className="primary" type="button" onClick={()=>{const normalized=readCurrentISO();if(!normalized){setError('بەرواری یەکەم بە شێوەی ١٩٦٠/٠٧/٠١ بنووسە.');return}setFrom(normalized.replace(/-/g,'/'));openStep('second')}}>بەرواری دووەم</button>:<><button className="secondary" type="button" onClick={()=>openStep('first')}>گەڕانەوە بۆ بەرواری یەکەم</button><button className="primary" type="button" onClick={()=>void showResults()} disabled={loading}>{loading?'چاوەڕێ بکە...':'نیشاندان'}</button></>}
    </div>
   </div></div>}
   <div className="retirement-range-summary"><span>بەرواری یەکەم: <b>{formatDate(from)}</b></span><span>بەرواری دووەم: <b>{formatDate(to)}</b></span><button className="secondary" onClick={()=>openStep('first')}>گۆڕینی بەروارەکان</button></div>
