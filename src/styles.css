@@ -1327,3 +1327,22 @@ footer{color:#91a8ba}
   .settings-account-entry>.panel-head p{font-size:16px}
   .admin-users .create-user-form>.primary{width:100%}
 }
+
+/* Larger typography for administrator user list */
+.admin-users>.panel-head h2{font-size:24px;line-height:1.8}
+.admin-users>.panel-head p{font-size:18px;line-height:1.9}
+.admin-users>.panel-head .secondary{font-size:17px;min-height:48px;padding:12px 20px}
+.admin-users .user-list h3{font-size:21px;line-height:1.8}
+.admin-users .user-row-email{font-size:17px;line-height:1.9}
+.admin-users .user-row-display-name{font-size:17px;line-height:1.9}
+.admin-users .user-row small{font-size:16px;line-height:1.8}
+.admin-users .access-editor .selected-user{font-size:17px;line-height:1.9}
+.admin-users .edit-user-form h3{font-size:21px;line-height:1.8}
+.admin-users .edit-user-form .field-label{font-size:17px;line-height:1.9}
+.admin-users .edit-user-form>input,.admin-users .edit-user-form .password-field input{font-size:18px;min-height:52px}
+.admin-users .edit-user-form>input::placeholder,.admin-users .edit-user-form .password-field input::placeholder{font-size:16px}
+.admin-users .edit-user-form .primary{font-size:18px;min-height:50px;padding:13px 22px}
+.admin-users .error,.admin-users .success,.admin-users .muted{font-size:17px;line-height:1.9}
+.admin-users .create-user-form label{font-size:17px}
+.admin-users .create-user-form input{font-size:18px;min-height:52px}
+.admin-users .create-user-form>.primary{font-size:18px;min-height:50px}
