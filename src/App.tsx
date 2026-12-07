@@ -230,7 +230,7 @@ export default function App() {
   }
   function handleInputBlur(event: FocusEvent<HTMLDivElement>) {
     const target = event.target
-    if (((target instanceof HTMLInputElement && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.classList.contains('retirement-date-input'))) {
+    if (((target instanceof HTMLInputElement && !target.hasAttribute('data-password-field') && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.classList.contains('retirement-date-input'))) {
       window.requestAnimationFrame(() => { target.value = arabicDigits(target.value) })
     }
   }
