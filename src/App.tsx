@@ -438,21 +438,27 @@ export default function App() {
     if (!supabase || !newAccountPassword) return
     setPasswordSaving(true); setPasswordMessage(''); setPasswordError('')
     try {
-      const { error } = await supabase.auth.updateUser({ password: newAccountPassword })
-      if (error) {
-        const reason = String(error.message || '').toLowerCase()
-        if (reason.includes('at least 6 characters') || reason.includes('weak_password')) {
-          setPasswordError('ڕێکخستنی وشەی نهێنی لە خزمەتگوزاری چوونەژوورەوە ئەم وشەیە ڕەت دەکاتەوە. ڕێکخستنی Supabase پێویستە بگۆڕدرێت.')
-        } else if (reason.includes('same password')) {
-          setPasswordError('وشەی نهێنی نوێ نابێت هەمان وشەی نهێنی پێشووبێت.')
-        } else if (reason.includes('reauthentication')) {
-          setPasswordError('تکایە جارێکی تر بچۆرە ژوورەوە و پاشان وشەی نهێنی بگۆڕە.')
-        } else if (reason.includes('current password')) {
-          setPasswordError('بۆ گۆڕینی وشەی نهێنی، پێویستە وشەی نهێنی ئێستات پشتڕاست بکرێتەوە.')
+      // Passwords must use the same derived format as milakat-username-login.
+      // Direct auth.updateUser({ password }) stores a raw password and breaks
+      // the custom login flow, which always verifies the derived password.
+      const { data, error } = await supabase.functions.invoke('milakat-admin-update-user', {
+        body: { password: newAccountPassword }
+      })
+      if (error || data?.error) {
+        const reason = String(data?.error || error?.message || '').toLowerCase()
+        if (reason.includes('weak') || reason.includes('password')) {
+          setPasswordError(data?.error || 'گۆڕینی وشەی نهێنی ئەنجام نەدرا. تکایە دووبارە هەوڵ بدە.')
         } else {
-          setPasswordError('گۆڕینی وشەی نهێنی ئەنجام نەدرا. تکایە پەیوەندی ئینتەرنێت و هەژمارەکەت بپشکنە و دووبارە هەوڵ بدە.')
+          setPasswordError(data?.error || 'گۆڕینی وشەی نهێنی ئەنجام نەدرا. تکایە پەیوەندی ئینتەرنێت و هەژمارەکەت بپشکنە و دووبارە هەوڵ بدە.')
         }
       } else {
+        if (data?.session) {
+          const { error: sessionError } = await supabase.auth.setSession(data.session)
+          if (sessionError) {
+            setPasswordError('وشەی نهێنی گۆڕدرا، بەڵام نوێکردنەوەی دانیشتن تەواو نەبوو. تکایە جارێکی تر بچۆرە ژوورەوە.')
+            return
+          }
+        }
         setPasswordMessage('وشەی نهێنی بە سەرکەوتوویی گۆڕدرا.')
         setNewAccountPassword('')
         setShowAccountPassword(false)
