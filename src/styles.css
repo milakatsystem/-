@@ -1292,6 +1292,6 @@ footer{color:#91a8ba}
 
 
 /* Make the admin-only user monitoring navigation label larger and clearer. */
-.admin-layout .admin-monitoring-nav{font-size:21px!important;font-weight:900!important;line-height:1.8;min-height:54px;padding-top:14px;padding-bottom:14px}
-.admin-layout .admin-monitoring-nav svg{width:20px;height:20px;flex:0 0 auto}
-@media(max-width:760px){.admin-layout .admin-monitoring-nav{font-size:20px!important;min-height:54px}}
+.admin-monitoring-nav{font-size:23px!important;font-weight:900!important;line-height:1.8;min-height:56px;padding-top:15px;padding-bottom:15px}
+.admin-monitoring-nav svg{width:22px;height:22px;flex:0 0 auto}
+@media(max-width:760px){.admin-monitoring-nav{font-size:22px!important;min-height:56px}}
