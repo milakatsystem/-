@@ -398,7 +398,7 @@ export default function App() {
       if (error) {
         const reason = String(error.message || '').toLowerCase()
         if (reason.includes('at least 6 characters') || reason.includes('weak_password')) {
-          setPasswordError('وشەی نهێنی دەبێت لانیکەم 6 پیت بێت؛ هیچ مەرجێکی تر بۆ تێکەڵەی پیت و ژمارە و هێماکان نییە.')
+          setPasswordError('ڕێکخستنی وشەی نهێنی لە خزمەتگوزاری چوونەژوورەوە ئەم وشەیە ڕەت دەکاتەوە. ڕێکخستنی Supabase پێویستە بگۆڕدرێت.')
         } else if (reason.includes('same password')) {
           setPasswordError('وشەی نهێنی نوێ نابێت هەمان وشەی نهێنی پێشووبێت.')
         } else if (reason.includes('reauthentication')) {
