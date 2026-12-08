@@ -5,14 +5,14 @@ import QRCode from 'qrcode'
 import { supabase } from './lib/supabase'
 
 type Row = Record<string, any>
-const arabicDigits = (value: any) => String(value ?? '').replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace(/[٠-٩۰-۹]/g, d => d >= '۰' && d <= '۹' ? '٠١٢٣٤٥٦٧٨٩'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)] : d)
+const arabicDigits = (value: any) => String(value ?? '').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
 const latinDigits = (value: string) => String(value ?? '').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
 const dateToUi = (value: any) => {
   const raw = String(value ?? '').slice(0, 10).replace(/-/g, '/')
   const match = raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
   return match ? arabicDigits(match[1] + '/' + match[2].padStart(2, '0') + '/' + match[3].padStart(2, '0')) : arabicDigits(raw)
 }
-const employeeName = (r: Row) => [r.first_name, r.second_name, r.third_name, r.fourth_name].filter(Boolean).join(' ') || r.full_name || ''
+const employeeName = (r: Row) => ['first_name', 'second_name', 'third_name', 'fourth_name'].map(key => r[key] || r.form_data?.[key] || '').filter(Boolean).join(' ') || r.full_name || r.form_data?.full_name || ''
 const fieldValue = (r: Row | null, key: string) => r ? (r[key] || r.form_data?.[key] || '') : ''
 
 export default function PermanentEmployeePrint() {
