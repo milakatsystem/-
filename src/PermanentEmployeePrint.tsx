@@ -9,8 +9,8 @@ const arabicDigits = (value: any) => String(value ?? '').replace(/[0-9]/g, d => 
 const latinDigits = (value: string) => String(value ?? '').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
 const dateToQr = (value: any) => {
   const raw = String(value ?? '').slice(0, 10).replace(/-/g, '/')
-  const match = raw.match(/^(\\d{4})\\/(\\d{1,2})\\/(\\d{1,2})$/)
-  return match ? match[1] + '/' + match[2].padStart(2, '0') + '/' + match[3].padStart(2, '0') : raw
+  const parts = raw.split('/')
+  return parts.length === 3 ? parts[0] + '/' + parts[1].padStart(2, '0') + '/' + parts[2].padStart(2, '0') : raw
 }
 const dateToUi = (value: any) => {
   const raw = String(value ?? '').slice(0, 10).replace(/-/g, '/')
