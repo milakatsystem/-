@@ -37,7 +37,7 @@ export default function PermanentEmployeePrint() {
     setLoading(true)
     setError('')
     const [employeeResult, departmentResult, detailResult] = await Promise.all([
-      supabase.from('employees').select('*').eq('employment_type', 'permanent').neq('status', 'inactive').order('employee_no', { ascending: true }).limit(2000),
+      supabase.from('employees').select('*').eq('employment_type', 'permanent').eq('milak_type', 'هەمیشەیی').neq('status', 'inactive').order('employee_no', { ascending: true }).limit(2000),
       supabase.from('departments').select('id,main_code,governorate,district,department_name'),
       supabase.from('permanent_employee_details').select('employee_id,grade,stage')
     ])
@@ -63,9 +63,9 @@ export default function PermanentEmployeePrint() {
   }, [])
 
   const searchMatches = useMemo(() => {
-    const q = latinDigits(search.trim()).toLocaleLowerCase()
+    const q = latinDigits(search.trim()).replace(/\s+/g, '').toLocaleLowerCase()
     if (!q) return []
-    if (/^\d+$/.test(q)) return employees.filter(row => latinDigits(String(row.employee_no ?? '')).trim() === q)
+    if (/^\d+$/.test(q)) return employees.filter(row => latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === q)
     return employees.filter(row => employeeName(row).toLocaleLowerCase().includes(q))
   }, [employees, search])
 
