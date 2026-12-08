@@ -7,6 +7,11 @@ import { supabase } from './lib/supabase'
 type Row = Record<string, any>
 const arabicDigits = (value: any) => String(value ?? '').replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace(/[٠-٩۰-۹]/g, d => d >= '۰' && d <= '۹' ? '٠١٢٣٤٥٦٧٨٩'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)] : d)
 const latinDigits = (value: string) => String(value ?? '').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
+const dateToQr = (value: any) => {
+  const raw = String(value ?? '').slice(0, 10).replace(/-/g, '/')
+  const match = raw.match(/^(\\d{4})\\/(\\d{1,2})\\/(\\d{1,2})$/)
+  return match ? match[1] + '/' + match[2].padStart(2, '0') + '/' + match[3].padStart(2, '0') : raw
+}
 const dateToUi = (value: any) => {
   const raw = String(value ?? '').slice(0, 10).replace(/-/g, '/')
   const match = raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
@@ -76,8 +81,8 @@ export default function PermanentEmployeePrint() {
     ['ناوی چواری فەرمانبەر', employeeName(selected)],
     ['ناونیشانی فەرمانبەری', fieldValue(selected, 'employee_address')],
     ['ڕەگەز', fieldValue(selected, 'gender')],
-    ['بەرواری لە دایکبوون', fieldValue(selected, 'date_of_birth') ? dateToUi(fieldValue(selected, 'date_of_birth')) : ''],
-    ['بەرواری دامەزراندن', fieldValue(selected, 'employment_date') ? dateToUi(fieldValue(selected, 'employment_date')) : ''],
+    ['بەرواری لە دایکبوون', fieldValue(selected, 'date_of_birth') ? dateToQr(fieldValue(selected, 'date_of_birth')) : ''],
+    ['بەرواری دامەزراندن', fieldValue(selected, 'employment_date') ? dateToQr(fieldValue(selected, 'employment_date')) : ''],
     ['کۆدی UPN', fieldValue(selected, 'upn')],
     ['جۆری میلاک', fieldValue(selected, 'milak_type')],
     ['ناوی فەرمانگە', departmentName]
@@ -142,7 +147,7 @@ export default function PermanentEmployeePrint() {
         <button type="button" className="secondary refresh-btn" onClick={() => void loadEmployees()}><RefreshCw size={15}/> نوێکردنەوە</button>
       </div>
       <div className="pef-search-row">
-        <div className="searchbox"><Search size={18}/><input ref={searchRef} data-western-digits="true" value={search} onChange={event => { setSearch(latinDigits(event.target.value)); setSearched(false); setSelectedId(''); setError('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); runSearch() } }} placeholder="ژمارەی فەرمانبەر یان ناوی چواری بنووسە..." autoComplete="off"/></div>
+        <div className="searchbox"><Search size={18}/><input ref={searchRef} data-western-digits="true" value={search} onChange={event => { setSearch(arabicDigits(event.target.value)); setSearched(false); setSelectedId(''); setError('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); runSearch() } }} placeholder="ژمارەی فەرمانبەر یان ناوی چواری بنووسە..." autoComplete="off"/></div>
         <button type="button" className="primary compact" onClick={runSearch}><Search size={16}/> گەڕان</button>
         <button type="button" className="secondary compact" onClick={clearSearch}><Eraser size={16}/> پاککردنەوە</button>
         <button type="button" className="primary compact pef-print-button" onClick={() => window.print()} disabled={!selected}><Printer size={16}/> چاپکردن</button>
