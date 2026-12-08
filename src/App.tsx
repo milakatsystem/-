@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent, FocusEvent, ChangeEvent } from 'react'
-import { Activity, Database, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, Eye, EyeOff, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, ShieldCheck, Trash2, UserCog, Users, X, Wifi, WifiOff } from 'lucide-react'
+import { Activity, Database, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, Eye, EyeOff, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Printer, Search, Settings, ShieldCheck, Trash2, UserCog, Users, X, Wifi, WifiOff } from 'lucide-react'
 import { supabase, supabaseReady } from './lib/supabase'
 import ModulePage from './ModulePage'
 import DashboardDataTools from './DashboardDataTools'
@@ -13,6 +13,7 @@ import RetirementPage from './RetirementPage'
 
 const sections = [
   { id: 'permanent', title: 'فەرمانبەرانی هەمیشەیی', icon: Users, group: 'فەرمانبەران' },
+  { id: 'permanent-print', title: 'چاپی فۆرمی فەرمانبەری هەمیشەیی', icon: Printer, group: 'فەرمانبەران' },
   { id: 'contract', title: 'فەرمانبەرانی گرێبەست', icon: Users, group: 'فەرمانبەران' },
   { id: 'daily', title: 'فەرمانبەرانی کرێی ڕۆژانە', icon: Users, group: 'فەرمانبەران' },
   { id: 'add-permanent', title: 'زیادبوونی فەرمانبەرانی هەمیشەیی', icon: Activity, group: 'گۆڕانکارییەکانی فەرمانبەران' },
@@ -116,7 +117,7 @@ export default function App() {
     const convertNode = (node: Node) => {
       if (node.nodeType === Node.TEXT_NODE) {
         const parent = node.parentElement
-        if (parent && !parent.closest('script,style,textarea,code,pre,[contenteditable="true"]')) {
+        if (parent && !parent.closest('script,style,textarea,code,pre,[contenteditable="true"],.western-digits')) {
           const value = node.nodeValue || ''
           const converted = arabicDigits(value)
           if (converted !== value) node.nodeValue = converted
@@ -125,7 +126,7 @@ export default function App() {
       }
       if (node.nodeType === Node.ELEMENT_NODE) {
         const element = node as HTMLElement
-        if (element.matches('script,style,code,pre,[contenteditable="true"]')) return
+        if (element.matches('script,style,code,pre,[contenteditable="true"]') || element.closest('.western-digits')) return
         const fields = element.matches('input,textarea') ? [element] : Array.from(element.querySelectorAll('input,textarea'))
         fields.forEach(field => {
           if (field instanceof HTMLInputElement && field.type !== 'password' && !field.hasAttribute('data-password-field') && field.type !== 'date' && field.type !== 'time' && field.type !== 'datetime-local' && field.type !== 'month' && field.type !== 'week' && !field.classList.contains('retirement-date-input')) field.value = arabicDigits(field.value)
@@ -213,11 +214,11 @@ export default function App() {
   }
   function handleInputFocus(event: FocusEvent<HTMLElement>) {
     const target = event.target
-    if (((target instanceof HTMLInputElement && !target.hasAttribute('data-password-field') && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.classList.contains('retirement-date-input'))) target.value = arabicDigits(target.value)
+    if (!target.closest('.western-digits') && (((target instanceof HTMLInputElement && !target.hasAttribute('data-password-field') && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.classList.contains('retirement-date-input')))) target.value = arabicDigits(target.value)
   }
   function handleDisplayedDigits(event: FormEvent<HTMLElement>) {
     const target = event.target
-    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) || (target instanceof HTMLInputElement && (target.hasAttribute('data-password-field') || ['password','date','time','datetime-local','month','week'].includes(target.type) || target.classList.contains('retirement-date-input')))) return
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) || target.closest('.western-digits') || (target instanceof HTMLInputElement && (target.hasAttribute('data-password-field') || ['password','date','time','datetime-local','month','week'].includes(target.type) || target.classList.contains('retirement-date-input')))) return
     window.requestAnimationFrame(() => {
       if (!target.isConnected) return
       const value = arabicDigits(target.value)
@@ -230,7 +231,7 @@ export default function App() {
   }
   function handleInputBlur(event: FocusEvent<HTMLDivElement>) {
     const target = event.target
-    if (((target instanceof HTMLInputElement && !target.hasAttribute('data-password-field') && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.classList.contains('retirement-date-input'))) {
+    if (!target.closest('.western-digits') && (((target instanceof HTMLInputElement && !target.hasAttribute('data-password-field') && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.classList.contains('retirement-date-input')))) {
       window.requestAnimationFrame(() => { target.value = arabicDigits(target.value) })
     }
   }
