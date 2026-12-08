@@ -481,7 +481,7 @@ export default function App() {
       <div className="recovery-warning">ئاگاداربە! كۆدی فریاكەوتن، تەنها بۆ یەكجار بەكاردێت و بەكارهێنەر بۆ جارێكی تر دەبێت كۆدی فریاكەوتنی نوێ وەربگرێت، دوای چونەژوورەوە بۆ ناو سیستەمی میلاكات، تكایە سەردانی بەشی رێكخستنەكان بكە و پاشان وشەی نهێنی نوێ تۆمار بكە، تاكو توشی ئەم حاڵەتە نەبیتەوە.</div>
       <form onSubmit={verifyRecovery} className="recovery-page-form">
         <label>ناوی بەکارهێنەر</label>
-        <input ref={recoveryUsernameInputRef} value={recoveryUsername} onChange={e=>setRecoveryUsername(e.target.value)} autoComplete="username" required/>
+        <input ref={recoveryUsernameInputRef} value={recoveryUsername} onChange={e=>setRecoveryUsername(digits(e.target.value))} autoComplete="username" required/>
         <label>ناوی خوازراو</label>
         <input value={recoveryDisplayName} readOnly/>
         <label>کۆدی فریاکەوتن</label>
@@ -530,7 +530,7 @@ export default function App() {
           </div>
           <form onSubmit={registerAccount} className="register-form">
             <label>ناوی بەکارهێنەر</label>
-            <input ref={registerUsernameInputRef} id="register-username" type="text" onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();registerPasswordInputRef.current?.focus()}}} value={registerUsername} onChange={e=>setRegisterUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
+            <input ref={registerUsernameInputRef} id="register-username" type="text" onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();registerPasswordInputRef.current?.focus()}}} value={registerUsername} onChange={e=>setRegisterUsername(digits(e.target.value))} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
             <label>وشەی نهێنی</label>
             <div className="password-field"><input data-password-field="true" ref={registerPasswordInputRef} dir="ltr" style={{textAlign:"left"}} type={showRegisterPassword ? "text" : "password"} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();registerConfirmPasswordInputRef.current?.focus()}}} value={registerPassword} onChange={e=>setRegisterPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="new-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowRegisterPassword(v=>!v);window.requestAnimationFrame(()=>{registerPasswordInputRef.current?.focus();registerPasswordInputRef.current?.setSelectionRange(0,0)})}} aria-label={showRegisterPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"}>{showRegisterPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
             <label>دووبارەی وشەی نهێنی</label>
@@ -547,7 +547,7 @@ export default function App() {
           </div>
           <form onSubmit={login}>
             <label>ناوی بەکارهێنەر</label>
-            <input ref={usernameInputRef} autoFocus type="text" onKeyDown={e=>{if(e.key==="Enter"&&!e.nativeEvent.isComposing){e.preventDefault();passwordInputRef.current?.focus()}}} value={username} onChange={e=>setUsername(e.target.value)} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
+            <input ref={usernameInputRef} autoFocus type="text" onKeyDown={e=>{if(e.key==="Enter"&&!e.nativeEvent.isComposing){e.preventDefault();passwordInputRef.current?.focus()}}} value={username} onChange={e=>setUsername(digits(e.target.value))} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
             <label>وشەی نهێنی</label>
             <div className="password-field"><input data-password-field="true" ref={passwordInputRef} dir="ltr" style={{textAlign:"left"}} type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="current-password" inputMode="text" required/><button className="password-toggle" type="button" onClick={()=>{setShowPassword(v=>!v);passwordInputRef.current?.focus()}} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
             <button className="primary full login-submit" type="submit">چوونەژوورەوە</button>
@@ -579,7 +579,7 @@ export default function App() {
         </form> : <>
           <form onSubmit={verifyRecovery}>
             <label>ناوی بەکارهێنەر</label>
-            <input ref={recoveryUsernameInputRef} value={recoveryUsername} onChange={e=>setRecoveryUsername(e.target.value)} autoComplete="username" required/>
+            <input ref={recoveryUsernameInputRef} value={recoveryUsername} onChange={e=>setRecoveryUsername(digits(e.target.value))} autoComplete="username" required/>
             <label>ناوی خوازراو</label>
             <input value={recoveryDisplayName} readOnly/>
             <label>کۆدی فریاکەوتن</label>
