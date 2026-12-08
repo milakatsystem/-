@@ -34,6 +34,8 @@ export default function PermanentEmployeePrint() {
   const [selectedId, setSelectedId] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [qrReady, setQrReady] = useState(false)
+  const [pdfReady, setPdfReady] = useState(false)
   const searchRef = useRef<HTMLInputElement | null>(null)
   const biometricRef = useRef<SVGSVGElement | null>(null)
   const upnRef = useRef<SVGSVGElement | null>(null)
@@ -109,7 +111,8 @@ export default function PermanentEmployeePrint() {
   const overlayValue = (value: any, left: number, top: number, width: number, height: number) => <div className="pef-overlay-value" style={{ left: `${left + 0.55}mm`, top: `${top + 0.55}mm`, width: `${width - 1.1}mm`, height: `${height - 1.1}mm` }}>{arabicDigits(value || '—')}</div>
 
   useEffect(() => {
-    if (!selected) return
+    if (!selected) { setQrReady(false); setPdfReady(false); return }
+    setQrReady(false)
     if (biometricRef.current && biometric) {
       try { JsBarcode(biometricRef.current, biometric, { format: 'CODE128', displayValue: false, margin: 0, height: 48, width: 1.55, background: '#ffffff', lineColor: '#102536' }) }
       catch { if (biometricRef.current) biometricRef.current.innerHTML = '' }
@@ -120,9 +123,17 @@ export default function PermanentEmployeePrint() {
     } else if (upnRef.current) upnRef.current.innerHTML = ''
     if (qrRef.current && qrPayload) {
       QRCode.toCanvas(qrRef.current, qrPayload, { width: 280, margin: 2, errorCorrectionLevel: 'H', color: { dark: '#102536', light: '#ffffff' } })
+        .then(() => setQrReady(true))
         .catch(() => setError('دروستکردنی کۆدی QR سەرکەوتوو نەبوو.'))
     }
   }, [selectedId, qrPayload, biometric, upn])
+
+  async function printSelectedForm() {
+    if (!selected || !qrReady || !pdfReady) return
+    await document.fonts.ready
+    await new Promise<void>(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve())))
+    window.print()
+  }
 
   function runSearch() {
     setSearched(true)
@@ -158,16 +169,16 @@ export default function PermanentEmployeePrint() {
         <div className="searchbox"><Search size={18}/><input ref={searchRef} data-western-digits="true" value={search} onChange={event => { setSearch(arabicDigits(event.target.value)); setSearched(false); setSelectedId(''); setError('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); runSearch() } }} placeholder="ژمارەی فەرمانبەر یان ناوی چواری بنووسە..." autoComplete="off"/></div>
         <button type="button" className="primary compact" onClick={runSearch}><Search size={16}/> گەڕان</button>
         <button type="button" className="secondary compact" onClick={clearSearch}><Eraser size={16}/> پاککردنەوە</button>
-        <button type="button" className="primary compact pef-print-button" onClick={() => window.print()} disabled={!selected}><Printer size={16}/> چاپکردن</button>
+        <button type="button" className="primary compact pef-print-button" onClick={() => void printSelectedForm()} disabled={!selected || !qrReady || !pdfReady}><Printer size={16}/> چاپکردن</button>
       </div>
       {loading && <p className="muted">چاوەڕێ بکە...</p>}
       {searched && searchMatches.length > 1 && !selected && <div className="pef-results">{searchMatches.slice(0, 80).map(row => <button type="button" key={row.id} onClick={() => chooseEmployee(row.id)}>{arabicDigits(employeeNumber(row))} | {employeeName(row)}</button>)}</div>}
       {error && <p className="error">{error}</p>}
-      {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(employeeNumber(selected))} | {employeeName(selected)}</strong></p>}
+      {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(employeeNumber(selected))} | {employeeName(selected)}</strong>{(!qrReady || !pdfReady) && <span> — ئامادەکردنی فۆرمی چاپ...</span>}</p>}
     </div>
 
     {selected && <article className="pef-sheet" aria-label="فۆرمی چاپی فەرمانبەری هەمیشەیی">
-      <iframe className="pef-pdf-background" title="فۆرمی بنەڕەتی فەرمانبەر" src={`${import.meta.env.BASE_URL}Hamishaiy_Info_Form.pdf#toolbar=0&navpanes=0&scrollbar=0`} />
+      <iframe className="pef-pdf-background" title="فۆرمی بنەڕەتی فەرمانبەر" onLoad={() => setPdfReady(true)} src={`${import.meta.env.BASE_URL}Hamishaiy_Info_Form.pdf#toolbar=0&navpanes=0&scrollbar=0`} />
       <div className="pef-overlay" dir="rtl">
          
         {overlayValue(mainCode, 132.6, 21.78, 24.32, 8.88)}
