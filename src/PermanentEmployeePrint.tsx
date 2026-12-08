@@ -149,7 +149,7 @@ export default function PermanentEmployeePrint() {
       ctx.direction = 'rtl'
       ctx.fillStyle = '#111'
       ctx.textAlign = 'center'
-      const drawText = (value: any, left: number, top: number, width: number, height: number, fontPx = 3.15 * scale) => {
+      const drawText = (value: any, left: number, top: number, width: number, height: number, fontPx = 3.15) => {
         ctx.fillStyle = '#fff'
         ctx.fillRect(left, top, width, height)
         const text = arabicDigits(value || '—')
@@ -192,7 +192,7 @@ export default function PermanentEmployeePrint() {
           ctx.drawImage(bitmap, left + 1, top + 1, width - 2, 15)
           bitmap.close()
         }
-        ctx.font = `900 ${2.9 * scale}px Arial, sans-serif`
+        ctx.font = `900 ${2.9px Arial, sans-serif`
         ctx.fillStyle = '#111'
         ctx.textAlign = 'center'
         ctx.fillText(arabicDigits(value || '—'), left + width / 2, top + 18.1, width * scale - 8)
@@ -202,13 +202,13 @@ export default function PermanentEmployeePrint() {
       if (qrRef.current) {
         ctx.fillStyle = '#fff'
         ctx.fillRect(18.5, 228, 38, 38)
-        ctx.drawImage(qrRef.current, 18.5 * scale, 228 * scale, 38 * scale, 38 * scale)
+        ctx.drawImage(qrRef.current, 18.5, 228, 38, 38)
       }
-      mm(6.2,268.8,68,5.8,employeeName(selected),2.5 * scale)
+      mm(6.2,268.8,68,5.8,employeeName(selected),2.5)
       const notes = display('notes') === '—' ? '' : display('notes')
       ctx.fillStyle = '#fff'
       ctx.fillRect(68,228.1,89,18.8)
-      ctx.font = `700 ${2.7 * scale}px "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif`
+      ctx.font = `700 ${2.7px "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif`
       ctx.textAlign = 'right'
       ctx.direction = 'rtl'
       const noteWords = arabicDigits(notes).split(/\\s+/)
