@@ -69,6 +69,7 @@ export default function PermanentEmployeePrint() {
     return employees.filter(row => employeeName(row).toLocaleLowerCase().includes(q))
   }, [employees, search])
 
+  const employeeNumber = (row: Row) => row.employee_no || row.form_data?.employee_no || ''
   const selected = employees.find(row => row.id === selectedId) || null
   const department = selected ? departments.find(row => row.id === selected.department_id) : null
   const departmentName = selected ? (selected.department_name || department?.department_name || selected.form_data?.department_name || '') : ''
@@ -149,9 +150,9 @@ export default function PermanentEmployeePrint() {
         <button type="button" className="primary compact pef-print-button" onClick={() => window.print()} disabled={!selected}><Printer size={16}/> چاپکردن</button>
       </div>
       {loading && <p className="muted">چاوەڕێ بکە...</p>}
-      {searched && searchMatches.length > 1 && !selected && <div className="pef-results">{searchMatches.slice(0, 80).map(row => <button type="button" key={row.id} onClick={() => chooseEmployee(row.id)}>{arabicDigits(row.employee_no)} | {employeeName(row)}</button>)}</div>}
+      {searched && searchMatches.length > 1 && !selected && <div className="pef-results">{searchMatches.slice(0, 80).map(row => <button type="button" key={row.id} onClick={() => chooseEmployee(row.id)}>{arabicDigits(employeeNumber(row))} | {employeeName(row)}</button>)}</div>}
       {error && <p className="error">{error}</p>}
-      {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(selected.employee_no)} | {employeeName(selected)}</strong></p>}
+      {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(employeeNumber(selected))} | {employeeName(selected)}</strong></p>}
     </div>
 
     {selected && <article className="pef-sheet" aria-label="فۆرمی چاپی فەرمانبەری هەمیشەیی">
@@ -170,7 +171,7 @@ export default function PermanentEmployeePrint() {
         {overlayValue(display('third_name'), 44.62, 114.62, 37.64, 11)}
         {overlayValue(display('second_name'), 82.9, 114.62, 36.16, 11)}
         {overlayValue(display('first_name'), 120.12, 114.62, 38.7, 11)}
-        {overlayValue(selected.employee_no, 160.73, 114.62, 21.57, 11)}
+        {overlayValue(employeeNumber(selected), 160.73, 114.62, 21.57, 11)}
         {overlayValue(display('date_of_birth'), 97.92, 136.4, 54.56, 10.36)}
         {overlayValue(display('gender'), 156.92, 136.4, 23.69, 10.36)}
         {overlayValue(display('employee_address'), 72.75, 159.67, 107.85, 10.15)}
