@@ -1479,3 +1479,12 @@ footer{color:#91a8ba}
   .pef-pdf-background{display:block!important;position:absolute!important;inset:0!important;width:210mm!important;height:297mm!important;z-index:0!important}
   .pef-overlay{display:block!important;position:absolute!important;inset:0!important;width:210mm!important;height:297mm!important;z-index:2!important}
 }
+
+
+/* Cover the complete sample QR printed in the source PDF before drawing the live employee QR. */
+.pef-overlay-qr{left:14mm!important;top:225mm!important;width:52mm!important;height:48mm!important;background:#fff!important;}
+.pef-overlay-qr canvas{width:38mm!important;height:38mm!important;}
+@media print{
+  .pef-overlay-qr{left:14mm!important;top:225mm!important;width:52mm!important;height:48mm!important;background:#fff!important;}
+  .pef-overlay-qr canvas{width:38mm!important;height:38mm!important;}
+}
