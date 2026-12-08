@@ -8,11 +8,13 @@ export default function DashboardEmployeeCount() {
 
   useEffect(() => {
     let active = true
+
     async function loadCount() {
       if (!supabase) {
         if (active) setError(true)
         return
       }
+
       const { count: total, error: queryError } = await supabase
         .from('employees')
         .select('id', { count: 'exact', head: true })
@@ -23,6 +25,7 @@ export default function DashboardEmployeeCount() {
         setError(true)
         return
       }
+
       setCount(total)
       setError(false)
     }
@@ -31,17 +34,21 @@ export default function DashboardEmployeeCount() {
     return () => { active = false }
   }, [])
 
+  const value = count === null ? (error ? '—' : '...') : String(count)
   const hint = count === null
     ? (error ? 'نەتوانرا ژمارەی فەرمانبەران بخوێندرێتەوە' : 'تکایە چاوەڕێ بکە...')
     : count === 0
-      ? 'هیچ فەرمانبەرێک تۆمار نەکراوە'
+      ? 'هیچ فەرمانبەرێکی چالاک تۆمار نەکراوە'
       : count === 1
         ? 'یەک فەرمانبەر تۆمار کراوە'
         : 'فەرمانبەر تۆمار کراون'
 
   return <article className="stat-card">
-    <div className="stat-top"><span>کۆی فەرمانبەران</span><span className="stat-icon"><Users size={19}/></span></div>
-    <strong>{count === null ? (error ? '—' : '...') : count}</strong>
+    <div className="stat-top">
+      <span>کۆی فەرمانبەران</span>
+      <span className="stat-icon"><Users size={19}/></span>
+    </div>
+    <strong>{value}</strong>
     <small>{hint}</small>
   </article>
 }
