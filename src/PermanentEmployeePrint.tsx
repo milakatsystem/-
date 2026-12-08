@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, Printer, Eraser, RefreshCw } from 'lucide-react'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
+import { PDFDocument } from 'pdf-lib'
 import { supabase } from './lib/supabase'
 
 type Row = Record<string, any>
@@ -130,9 +131,112 @@ export default function PermanentEmployeePrint() {
 
   async function printSelectedForm() {
     if (!selected || !qrReady || !pdfReady) return
-    await document.fonts.ready
-    await new Promise<void>(resolve => window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve())))
-    window.print()
+    try {
+      await document.fonts.ready
+      const pdfResponse = await fetch(`${import.meta.env.BASE_URL}Hamishaiy_Info_Form.pdf`)
+      if (!pdfResponse.ok) throw new Error('PDF')
+      const pdfDoc = await PDFDocument.load(await pdfResponse.arrayBuffer())
+      const page = pdfDoc.getPages()[0]
+      const pageSize = page.getSize()
+      const scale = 8
+      const canvas = document.createElement('canvas')
+      canvas.width = 210 * scale
+      canvas.height = 297 * scale
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('Canvas')
+      ctx.scale(scale, scale)
+      ctx.textBaseline = 'middle'
+      ctx.direction = 'rtl'
+      ctx.fillStyle = '#111'
+      ctx.textAlign = 'center'
+      const drawText = (value: any, left: number, top: number, width: number, height: number, fontPx = 3.15 * scale) => {
+        ctx.fillStyle = '#fff'
+        ctx.fillRect(left, top, width, height)
+        const text = arabicDigits(value || '—')
+        let size = fontPx
+        ctx.font = `700 ${size}px "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif`
+        while (size > 12 && ctx.measureText(text).width > width * scale - 10) {
+          size -= 1
+          ctx.font = `700 ${size}px "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif`
+        }
+        ctx.fillStyle = '#111'
+        ctx.fillText(text, left + width / 2, top + height / 2, width * scale - 8)
+      }
+      const mm = (x: number, y: number, w: number, h: number, v: any, fs?: number) =>
+        drawText(v, x, y, w, h, fs)
+      mm(132.6,21.78,24.32,8.88,mainCode)
+      mm(51.39,44.62,74.23,9.73,displayDepartment)
+      mm(126.89,44.62,55.83,9.73,displayDistrict)
+      mm(143.6,67.46,17.34,9.52,display('stage'))
+      mm(163.9,67.46,17.76,9.52,display('grade'))
+      mm(9.52,88.61,48.01,10.36,display('certificate_year'))
+      mm(62.6,88.61,63.44,10.36,display('specialization'))
+      mm(127.73,88.61,53.5,10.36,display('certificate'))
+      mm(5.92,114.62,37.85,11,display('fourth_name'))
+      mm(44.62,114.62,37.64,11,display('third_name'))
+      mm(82.9,114.62,36.16,11,display('second_name'))
+      mm(120.12,114.62,38.7,11,display('first_name'))
+      mm(160.73,114.62,21.57,11,employeeNumber(selected))
+      mm(97.92,136.4,54.56,10.36,display('date_of_birth'))
+      mm(156.92,136.4,23.69,10.36,display('gender'))
+      mm(72.75,159.67,107.85,10.15,display('employee_address'))
+      mm(27.92,181.87,63.87,10.36,display('residence_address'))
+      mm(94.32,181.87,39.55,10.36,display('milak_type'))
+      mm(135.98,181.87,44.62,10.36,display('employment_date'))
+      const drawBarcode = async (svg: SVGSVGElement | null, left: number, top: number, width: number, value: string) => {
+        ctx.fillStyle = '#fff'
+        ctx.fillRect(left, top, width, 20.8)
+        if (svg && svg.innerHTML && value) {
+          const markup = new XMLSerializer().serializeToString(svg)
+          const bitmap = await createImageBitmap(new Blob([markup], { type: 'image/svg+xml' }))
+          ctx.drawImage(bitmap, left + 1, top + 1, width - 2, 15)
+          bitmap.close()
+        }
+        ctx.font = `900 ${2.9 * scale}px Arial, sans-serif`
+        ctx.fillStyle = '#111'
+        ctx.textAlign = 'center'
+        ctx.fillText(arabicDigits(value || '—'), left + width / 2, top + 18.1, width * scale - 8)
+      }
+      await drawBarcode(upnRef.current, 6.5, 204.2, 99.5, upn)
+      await drawBarcode(biometricRef.current, 110.9, 204.2, 68, biometric)
+      if (qrRef.current) {
+        ctx.fillStyle = '#fff'
+        ctx.fillRect(18.5, 228, 38, 38)
+        ctx.drawImage(qrRef.current, 18.5 * scale, 228 * scale, 38 * scale, 38 * scale)
+      }
+      mm(6.2,268.8,68,5.8,employeeName(selected),2.5 * scale)
+      const notes = display('notes') === '—' ? '' : display('notes')
+      ctx.fillStyle = '#fff'
+      ctx.fillRect(68,228.1,89,18.8)
+      ctx.font = `700 ${2.7 * scale}px "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif`
+      ctx.textAlign = 'right'
+      ctx.direction = 'rtl'
+      const noteWords = arabicDigits(notes).split(/\\s+/)
+      let line = ''
+      let y = 231
+      for (const word of noteWords) {
+        const test = line ? line + ' ' + word : word
+        if (ctx.measureText(test).width > 86 * scale && line) {
+          ctx.fillStyle = '#111'; ctx.fillText(line, 155, y, 86 * scale); line = word; y += 4
+        } else line = test
+      }
+      if (line && y < 247) { ctx.fillStyle = '#111'; ctx.fillText(line, 155, y, 86 * scale) }
+      const png = await canvas.toDataURL('image/png')
+      const overlay = await pdfDoc.embedPng(png)
+      page.drawImage(overlay, { x: 0, y: 0, width: pageSize.width, height: pageSize.height })
+      const bytes = await pdfDoc.save()
+      const blob = new Blob([bytes], { type: 'application/pdf' })
+      const url = URL.createObjectURL(blob)
+      const opened = window.open(url, '_blank', 'noopener,noreferrer')
+      if (!opened) {
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `فۆرمی-فەرمانبەر-${arabicDigits(employeeNumber(selected))}.pdf`
+        link.click()
+      }
+    } catch {
+      setError('دروستکردنی فۆرمی PDF سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')
+    }
   }
 
   function runSearch() {
