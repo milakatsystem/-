@@ -159,6 +159,7 @@ export default function PermanentEmployeePrint() {
     </div>
 
     {selected && <article className="pef-sheet" aria-label="فۆرمی چاپی فەرمانبەری هەمیشەیی">
+      <iframe className="pef-pdf-background" title="فۆرمی بنەڕەتی فەرمانبەر" src={`${import.meta.env.BASE_URL}Hamishaiy_Info_Form.pdf#toolbar=0&navpanes=0&scrollbar=0`} />
       <h1>فۆرمی تایبەتمەند بە فەرمانبەرانی بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی - میلاکی هەمیشەیی</h1>
       <div className="pef-top">
         <div className="pef-empty-stamp" aria-label="چێوەی وێنە"></div>
