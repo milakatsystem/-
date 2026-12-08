@@ -155,12 +155,12 @@ export default function PermanentEmployeePrint() {
         const text = arabicDigits(value || '—')
         let size = fontPx
         ctx.font = `700 ${size}px "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif`
-        while (size > 12 && ctx.measureText(text).width > width * scale - 10) {
-          size -= 1
+        while (size > 1.7 && ctx.measureText(text).width > width - 1.5) {
+          size -= 0.15
           ctx.font = `700 ${size}px "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif`
         }
         ctx.fillStyle = '#111'
-        ctx.fillText(text, left + width / 2, top + height / 2, width * scale - 8)
+        ctx.fillText(text, left + width / 2, top + height / 2, width - 1.5)
       }
       const mm = (x: number, y: number, w: number, h: number, v: any, fs?: number) =>
         drawText(v, x, y, w, h, fs)
@@ -195,7 +195,7 @@ export default function PermanentEmployeePrint() {
         ctx.font = '900 2.9px Arial, sans-serif'
         ctx.fillStyle = '#111'
         ctx.textAlign = 'center'
-        ctx.fillText(arabicDigits(value || '—'), left + width / 2, top + 18.1, width * scale - 8)
+        ctx.fillText(arabicDigits(value || '—'), left + width / 2, top + 18.1, width - 2)
       }
       await drawBarcode(upnRef.current, 6.5, 204.2, 99.5, upn)
       await drawBarcode(biometricRef.current, 110.9, 204.2, 68, biometric)
@@ -211,23 +211,23 @@ export default function PermanentEmployeePrint() {
       ctx.font = '700 2.7px "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif'
       ctx.textAlign = 'right'
       ctx.direction = 'rtl'
-      const noteWords = arabicDigits(notes).split(/\\s+/)
+      const noteWords = arabicDigits(notes).trim().split(/\s+/).filter(Boolean)
       let line = ''
       let y = 231
       for (const word of noteWords) {
         const test = line ? line + ' ' + word : word
-        if (ctx.measureText(test).width > 86 * scale && line) {
-          ctx.fillStyle = '#111'; ctx.fillText(line, 155, y, 86 * scale); line = word; y += 4
+        if (ctx.measureText(test).width > 86 && line) {
+          ctx.fillStyle = '#111'; ctx.fillText(line, 155, y, 86); line = word; y += 4
         } else line = test
       }
-      if (line && y < 247) { ctx.fillStyle = '#111'; ctx.fillText(line, 155, y, 86 * scale) }
+      if (line && y < 247) { ctx.fillStyle = '#111'; ctx.fillText(line, 155, y, 86) }
       const png = await canvas.toDataURL('image/png')
       const overlay = await pdfDoc.embedPng(png)
       page.drawImage(overlay, { x: 0, y: 0, width: pageSize.width, height: pageSize.height })
       const bytes = await pdfDoc.save()
       const blob = new Blob([bytes], { type: 'application/pdf' })
       const url = URL.createObjectURL(blob)
-      const opened = window.open(url, '_blank', 'noopener,noreferrer')
+      const opened = window.open(url, '_blank')
       if (!opened) {
         const link = document.createElement('a')
         link.href = url
