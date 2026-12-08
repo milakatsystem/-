@@ -250,7 +250,7 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
   const qrSectionTitle=isContractQr?'کۆدی QR ی فەرمانبەرانی گرێبەست':'کۆدی QR ی فەرمانبەرانی هەمیشەیی';
   const qrEmployeeLabel=isContractQr?'فەرمانبەرێکی گرێبەست':'فەرمانبەرێکی هەمیشەیی';
   const selectedQrEmployee=rows.find(r=>r.id===selectedQrEmployeeId)||null;
-  const qrName=(r:Row)=>[r.first_name,r.second_name,r.third_name,r.fourth_name].filter(Boolean).join(' ')||r.full_name||'';
+  const qrName=(r:Row)=>['first_name','second_name','third_name','fourth_name'].map(key=>r[key]||r.form_data?.[key]||'').filter(Boolean).join(' ')||r.full_name||r.form_data?.full_name||'';
   const qrSearchValue=latinDigits(search.trim()).toLocaleLowerCase();
   const qrEmployeeNumber=(r:Row)=>latinDigits(String(r.employee_no??r.form_data?.employee_no??'')).replace(/\s+/g,'').trim();
   const qrSearchResults=rows.filter(r=>r.employment_type===(isContractQr?'contract':'permanent')&&r.status!=='inactive'&&!String(r.employee_no??'').startsWith('__archived__')&&!String(r.employee_no??'').startsWith('inactive-')&&(!qrSearchValue||(/^\d+$/.test(qrSearchValue)?qrEmployeeNumber(r)===qrSearchValue:qrName(r).toLocaleLowerCase().includes(qrSearchValue))));
