@@ -7,18 +7,13 @@ import { supabase } from './lib/supabase'
 type Row = Record<string, any>
 const arabicDigits = (value: any) => String(value ?? '').replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace(/[٠-٩۰-۹]/g, d => d >= '۰' && d <= '۹' ? '٠١٢٣٤٥٦٧٨٩'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)] : d)
 const latinDigits = (value: string) => String(value ?? '').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
-const dateToQr = (value: any) => {
-  const raw = String(value ?? '').slice(0, 10).replace(/-/g, '/')
-  const parts = raw.split('/')
-  return parts.length === 3 ? parts[0] + '/' + parts[1].padStart(2, '0') + '/' + parts[2].padStart(2, '0') : raw
-}
 const dateToUi = (value: any) => {
   const raw = String(value ?? '').slice(0, 10).replace(/-/g, '/')
   const match = raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
   return match ? arabicDigits(match[1] + '/' + match[2].padStart(2, '0') + '/' + match[3].padStart(2, '0')) : arabicDigits(raw)
 }
 const employeeName = (r: Row) => [r.first_name, r.second_name, r.third_name, r.fourth_name].filter(Boolean).join(' ') || r.full_name || ''
-const fieldValue = (r: Row | null, key: string) => r ? (r[key] ?? r.form_data?.[key] ?? '') : ''
+const fieldValue = (r: Row | null, key: string) => r ? (r[key] || r.form_data?.[key] || '') : ''
 
 export default function PermanentEmployeePrint() {
   const [employees, setEmployees] = useState<Row[]>([])
@@ -81,8 +76,8 @@ export default function PermanentEmployeePrint() {
     ['ناوی چواری فەرمانبەر', employeeName(selected)],
     ['ناونیشانی فەرمانبەری', fieldValue(selected, 'employee_address')],
     ['ڕەگەز', fieldValue(selected, 'gender')],
-    ['بەرواری لە دایکبوون', fieldValue(selected, 'date_of_birth') ? dateToQr(fieldValue(selected, 'date_of_birth')) : ''],
-    ['بەرواری دامەزراندن', fieldValue(selected, 'employment_date') ? dateToQr(fieldValue(selected, 'employment_date')) : ''],
+    ['بەرواری لە دایکبوون', fieldValue(selected, 'date_of_birth') ? dateToUi(fieldValue(selected, 'date_of_birth')) : ''],
+    ['بەرواری دامەزراندن', fieldValue(selected, 'employment_date') ? dateToUi(fieldValue(selected, 'employment_date')) : ''],
     ['کۆدی UPN', fieldValue(selected, 'upn')],
     ['جۆری میلاک', fieldValue(selected, 'milak_type')],
     ['ناوی فەرمانگە', departmentName]
@@ -112,7 +107,7 @@ export default function PermanentEmployeePrint() {
       catch { if (upnRef.current) upnRef.current.innerHTML = '' }
     } else if (upnRef.current) upnRef.current.innerHTML = ''
     if (qrRef.current && qrPayload) {
-      QRCode.toCanvas(qrRef.current, qrPayload, { width: 300, margin: 2, errorCorrectionLevel: 'H', color: { dark: '#102536', light: '#ffffff' } })
+      QRCode.toCanvas(qrRef.current, qrPayload, { width: 280, margin: 2, errorCorrectionLevel: 'H', color: { dark: '#102536', light: '#ffffff' } })
         .catch(() => setError('دروستکردنی کۆدی QR سەرکەوتوو نەبوو.'))
     }
   }, [selectedId, qrPayload, biometric, upn])
