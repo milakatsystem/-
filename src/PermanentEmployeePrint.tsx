@@ -5,11 +5,12 @@ import QRCode from 'qrcode'
 import { supabase } from './lib/supabase'
 
 type Row = Record<string, any>
+const arabicDigits = (value: any) => String(value ?? '').replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)]).replace(/[٠-٩۰-۹]/g, d => d >= '۰' && d <= '۹' ? '٠١٢٣٤٥٦٧٨٩'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)] : d)
 const latinDigits = (value: string) => String(value ?? '').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
 const dateToUi = (value: any) => {
   const raw = String(value ?? '').slice(0, 10).replace(/-/g, '/')
   const match = raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
-  return match ? match[1] + '/' + match[2].padStart(2, '0') + '/' + match[3].padStart(2, '0') : raw
+  return match ? arabicDigits(match[1] + '/' + match[2].padStart(2, '0') + '/' + match[3].padStart(2, '0')) : arabicDigits(raw)
 }
 const employeeName = (r: Row) => [r.first_name, r.second_name, r.third_name, r.fourth_name].filter(Boolean).join(' ') || r.full_name || ''
 const fieldValue = (r: Row | null, key: string) => r ? (r[key] ?? r.form_data?.[key] ?? '') : ''
@@ -147,16 +148,16 @@ export default function PermanentEmployeePrint() {
         <button type="button" className="primary compact pef-print-button" onClick={() => window.print()} disabled={!selected}><Printer size={16}/> چاپکردن</button>
       </div>
       {loading && <p className="muted">چاوەڕێ بکە...</p>}
-      {searched && searchMatches.length > 1 && !selected && <div className="pef-results">{searchMatches.slice(0, 80).map(row => <button type="button" key={row.id} onClick={() => chooseEmployee(row.id)}>{latinDigits(String(row.employee_no ?? ''))} | {employeeName(row)}</button>)}</div>}
+      {searched && searchMatches.length > 1 && !selected && <div className="pef-results">{searchMatches.slice(0, 80).map(row => <button type="button" key={row.id} onClick={() => chooseEmployee(row.id)}>{arabicDigits(row.employee_no)} | {employeeName(row)}</button>)}</div>}
       {error && <p className="error">{error}</p>}
-      {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{latinDigits(String(selected.employee_no ?? ''))} | {employeeName(selected)}</strong></p>}
+      {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(selected.employee_no)} | {employeeName(selected)}</strong></p>}
     </div>
 
     {selected && <article className="pef-sheet" aria-label="فۆرمی چاپی فەرمانبەری هەمیشەیی">
       <h1>فۆرمی تایبەتمەند بە فەرمانبەرانی بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی - میلاکی هەمیشەیی</h1>
       <div className="pef-top">
-        <div className="pef-empty-stamp" aria-hidden="true"></div>
-        <div className="pef-main-code"><div className="pef-field"><span>کۆدی سەرەکی</span><b>{mainCode || '—'}</b></div></div>
+        <div className="pef-empty-stamp" aria-label="چێوەی وێنە"></div>
+        <div className="pef-main-code"><div className="pef-field"><span>کۆدی سەرەکی</span><b>{arabicDigits(mainCode) || '—'}</b></div></div>
       </div>
       <div className="pef-department-row">
         <div className="pef-field"><span>ناوی فەرمانگە</span><b>{displayDepartment}</b></div>
@@ -172,7 +173,7 @@ export default function PermanentEmployeePrint() {
         <div className="pef-field"><span>بڕوانامە</span><b>{display('certificate')}</b></div>
       </div>
       <div className="pef-name-row">
-        <div className="pef-field"><span>ژمارە:</span><b>{latinDigits(String(selected.employee_no ?? '')) || '—'}</b></div>
+        <div className="pef-field"><span>ژمارە:</span><b>{arabicDigits(selected.employee_no) || '—'}</b></div>
         <div className="pef-field"><span>ناوی یەکەم</span><b>{display('first_name')}</b></div>
         <div className="pef-field"><span>ناوی دووەم</span><b>{display('second_name')}</b></div>
         <div className="pef-field"><span>ناوی سێیەم</span><b>{display('third_name')}</b></div>
@@ -189,15 +190,15 @@ export default function PermanentEmployeePrint() {
         <div className="pef-field"><span>بەرواری دامەزراندن</span><b>{display('employment_date')}</b></div>
       </div>
       <div className="pef-barcode-row">
-        <div className="pef-barcode-block"><span>کۆدی UPN</span><div className="pef-barcode-frame"><svg ref={upnRef} aria-label="بارکۆدی UPN"/></div><b>{latinDigits(upn) || '—'}</b></div>
-        <div className="pef-barcode-block"><span>کۆدی بایۆمێتری</span><div className="pef-barcode-frame"><svg ref={biometricRef} aria-label="بارکۆدی بایۆمێتری"/></div><b>{latinDigits(biometric) || '—'}</b></div>
+        <div className="pef-barcode-block"><span>کۆدی UPN</span><div className="pef-barcode-frame"><svg ref={upnRef} aria-label="بارکۆدی UPN"/></div><b>{arabicDigits(upn) || '—'}</b></div>
+        <div className="pef-barcode-block"><span>کۆدی بایۆمێتری</span><div className="pef-barcode-frame"><svg ref={biometricRef} aria-label="بارکۆدی بایۆمێتری"/></div><b>{arabicDigits(biometric) || '—'}</b></div>
       </div>
       <div className="pef-qr-notes-row">
         <div className="pef-qr-block"><canvas ref={qrRef} aria-label="کۆدی QR ی فەرمانبەر"/><strong>{employeeName(selected)}</strong></div>
         <div className="pef-notes-block"><span>تێبینی</span><div>{display('notes')}</div></div>
       </div>
       <p className="pef-fixed-note">* تێبینی: ئەم فۆرمە تەنها تایبەتمەندە بە فەرمانبەرانی بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی / میلاکی هەمیشەیی.</p>
-      <footer className="pef-footer"><span>Page 1 of 1</span><strong>Kargery-Milakat-Supervisor-2013</strong><span>{new Date().toLocaleDateString('en-CA').replace(/-/g, '/')}</span></footer>
+      <footer className="pef-footer"><span>پەڕە ١ لە ١</span><strong>Kargery-Milakat-Supervisor-٢٠١٣</strong><span>{arabicDigits(new Date().toLocaleDateString('en-CA').replace(/-/g, '/'))}</span></footer>
     </article>}
     {!selected && !loading && !error && <p className="muted pef-empty-state">بۆ پیشاندانی فۆرم، ژمارەی فەرمانبەر یان ناوی چواری بنووسە و گەڕان بکە.</p>}
   </section>
