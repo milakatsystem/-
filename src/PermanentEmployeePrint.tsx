@@ -7,11 +7,22 @@ import { supabase } from './lib/supabase'
 type Row = Record<string, any>
 const arabicDigits = (value: any) => String(value ?? '').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
 const latinDigits = (value: string) => String(value ?? '').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
-const dateToUi = (value: any) => {
-  const raw = String(value ?? '').slice(0, 10).replace(/-/g, '/')
-  const match = raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
-  return match ? arabicDigits(match[1] + '/' + match[2].padStart(2, '0') + '/' + match[3].padStart(2, '0')) : arabicDigits(raw)
+const normalizeDateValue = (value: any) => {
+  const v = latinDigits(String(value || '')).trim()
+  if (!v) return ''
+  let match = v.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/)
+  let year: number, month: number, day: number
+  if (match) { year = Number(match[1]); month = Number(match[2]); day = Number(match[3]) }
+  else {
+    match = v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/)
+    if (!match) return v
+    day = Number(match[1]); month = Number(match[2]); year = Number(match[3])
+  }
+  const date = new Date(Date.UTC(year, month - 1, day))
+  if (year < 1 || year > 9999 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return v
+  return String(year).padStart(4, '0') + '/' + String(month).padStart(2, '0') + '/' + String(day).padStart(2, '0')
 }
+const dateToUi = (value: any) => normalizeDateValue(String(value ?? '').slice(0, 10).replace(/-/g, '/'))
 const employeeName = (r: Row) => ['first_name', 'second_name', 'third_name', 'fourth_name'].map(key => r[key] || r.form_data?.[key] || '').filter(Boolean).join(' ') || r.full_name || r.form_data?.full_name || ''
 const fieldValue = (r: Row | null, key: string) => r ? (r[key] || r.form_data?.[key] || '') : ''
 
