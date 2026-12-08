@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, Printer, Eraser, RefreshCw } from 'lucide-react'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
+import * as pdfjsLib from 'pdfjs-dist'
 import { supabase } from './lib/supabase'
 
 type Row = Record<string, any>
@@ -38,6 +39,7 @@ export default function PermanentEmployeePrint() {
   const biometricRef = useRef<SVGSVGElement | null>(null)
   const upnRef = useRef<SVGSVGElement | null>(null)
   const qrRef = useRef<HTMLCanvasElement | null>(null)
+  const pdfBackgroundRef = useRef<HTMLCanvasElement | null>(null)
 
   async function loadEmployees() {
     if (!supabase) {
@@ -71,6 +73,36 @@ export default function PermanentEmployeePrint() {
   useEffect(() => {
     void loadEmployees()
     window.requestAnimationFrame(() => searchRef.current?.focus())
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    let renderTask: { cancel: () => void } | null = null
+    let loadingTask: ReturnType<typeof pdfjsLib.getDocument> | null = null
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
+    loadingTask = pdfjsLib.getDocument(`${import.meta.env.BASE_URL}Hamishaiy_Info_Form.pdf`)
+    loadingTask.promise.then(async pdf => {
+      if (cancelled) { await pdf.destroy(); return }
+      const page = await pdf.getPage(1)
+      const viewport = page.getViewport({ scale: 3 })
+      const canvas = pdfBackgroundRef.current
+      const context = canvas?.getContext('2d', { alpha: false })
+      if (!canvas || !context || cancelled) { await pdf.destroy(); return }
+      canvas.width = Math.ceil(viewport.width)
+      canvas.height = Math.ceil(viewport.height)
+      renderTask = page.render({ canvasContext: context, viewport })
+      await (renderTask as any).promise
+      if (cancelled) await pdf.destroy()
+    }).catch(() => {
+      if (!cancelled) setError('پیشاندانی فۆرمی بنەڕەتی چاپ سەرکەوتوو نەبوو.')
+    })
+
+    return () => {
+      cancelled = true
+      renderTask?.cancel()
+      void loadingTask?.destroy()
+    }
   }, [])
 
   const searchMatches = useMemo(() => {
@@ -167,7 +199,7 @@ export default function PermanentEmployeePrint() {
     </div>
 
     {selected && <article className="pef-sheet" aria-label="فۆرمی چاپی فەرمانبەری هەمیشەیی">
-      <iframe className="pef-pdf-background" title="فۆرمی بنەڕەتی فەرمانبەر" src={`${import.meta.env.BASE_URL}Hamishaiy_Info_Form.pdf#toolbar=0&navpanes=0&scrollbar=0`} />
+      <canvas ref={pdfBackgroundRef} className="pef-pdf-background" aria-label="پاشبنەمای فۆرمی چاپی بنەڕەتی" />
       <div className="pef-overlay" dir="rtl">
          
         {overlayValue(mainCode, 132.6, 21.78, 24.32, 8.88)}
