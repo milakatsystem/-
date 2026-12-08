@@ -192,7 +192,7 @@ export default function PermanentEmployeePrint() {
           ctx.drawImage(bitmap, left + 1, top + 1, width - 2, 15)
           bitmap.close()
         }
-        ctx.font = `900 ${2.9px Arial, sans-serif`
+        ctx.font = '900 2.9px Arial, sans-serif'
         ctx.fillStyle = '#111'
         ctx.textAlign = 'center'
         ctx.fillText(arabicDigits(value || '—'), left + width / 2, top + 18.1, width * scale - 8)
@@ -208,7 +208,7 @@ export default function PermanentEmployeePrint() {
       const notes = display('notes') === '—' ? '' : display('notes')
       ctx.fillStyle = '#fff'
       ctx.fillRect(68,228.1,89,18.8)
-      ctx.font = `700 ${2.7px "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif`
+      ctx.font = '700 2.7px "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif'
       ctx.textAlign = 'right'
       ctx.direction = 'rtl'
       const noteWords = arabicDigits(notes).split(/\\s+/)
