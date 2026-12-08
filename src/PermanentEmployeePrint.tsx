@@ -99,6 +99,7 @@ export default function PermanentEmployeePrint() {
     if (key === 'date_of_birth' || key === 'employment_date') return dateToUi(value)
     return String(value)
   }
+  const overlayValue = (value: any, left: number, top: number, width: number, height: number) => <div className="pef-overlay-value" style={{ left: `${left + 0.55}mm`, top: `${top + 0.55}mm`, width: `${width - 1.1}mm`, height: `${height - 1.1}mm` }}>{arabicDigits(value || '—')}</div>
 
   useEffect(() => {
     if (!selected) return
@@ -160,51 +161,39 @@ export default function PermanentEmployeePrint() {
 
     {selected && <article className="pef-sheet" aria-label="فۆرمی چاپی فەرمانبەری هەمیشەیی">
       <iframe className="pef-pdf-background" title="فۆرمی بنەڕەتی فەرمانبەر" src={`${import.meta.env.BASE_URL}Hamishaiy_Info_Form.pdf#toolbar=0&navpanes=0&scrollbar=0`} />
-      <h1>فۆرمی تایبەتمەند بە فەرمانبەرانی بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی - میلاکی هەمیشەیی</h1>
-      <div className="pef-top">
-        <div className="pef-empty-stamp" aria-label="چێوەی وێنە"></div>
-        <div className="pef-main-code"><div className="pef-field"><span>کۆدی سەرەکی</span><b>{arabicDigits(mainCode) || '—'}</b></div></div>
+      <div className="pef-overlay" dir="rtl">
+         
+        {overlayValue(mainCode, 132.6, 21.78, 24.32, 8.88)}
+        {overlayValue(displayDepartment, 51.39, 44.62, 74.23, 9.73)}
+        {overlayValue(displayDistrict, 126.89, 44.62, 55.83, 9.73)}
+        {overlayValue(display('stage'), 143.6, 67.46, 17.34, 9.52)}
+        {overlayValue(display('grade'), 163.9, 67.46, 17.76, 9.52)}
+        {overlayValue(display('certificate_year'), 9.52, 88.61, 48.01, 10.36)}
+        {overlayValue(display('specialization'), 62.6, 88.61, 63.44, 10.36)}
+        {overlayValue(display('certificate'), 127.73, 88.61, 53.5, 10.36)}
+        {overlayValue(display('fourth_name'), 5.92, 114.62, 37.85, 11)}
+        {overlayValue(display('third_name'), 44.62, 114.62, 37.64, 11)}
+        {overlayValue(display('second_name'), 82.9, 114.62, 36.16, 11)}
+        {overlayValue(display('first_name'), 120.12, 114.62, 38.7, 11)}
+        {overlayValue(selected.employee_no, 160.73, 114.62, 21.57, 11)}
+        {overlayValue(display('date_of_birth'), 97.92, 136.4, 54.56, 10.36)}
+        {overlayValue(display('gender'), 156.92, 136.4, 23.69, 10.36)}
+        {overlayValue(display('employee_address'), 72.75, 159.67, 107.85, 10.15)}
+        {overlayValue(display('residence_address'), 27.92, 181.87, 63.87, 10.36)}
+        {overlayValue(display('milak_type'), 94.32, 181.87, 39.55, 10.36)}
+        {overlayValue(display('employment_date'), 135.98, 181.87, 44.62, 10.36)}
+        <div className="pef-overlay-barcode" style={{left:'6.5mm',top:'204.2mm',width:'99.5mm',height:'20.8mm'}}>
+          <svg ref={upnRef} aria-label="بارکۆدی UPN"/>
+          <b>{arabicDigits(upn) || '—'}</b>
+        </div>
+        <div className="pef-overlay-barcode" style={{left:'110.9mm',top:'204.2mm',width:'68mm',height:'20.8mm'}}>
+          <svg ref={biometricRef} aria-label="بارکۆدی بایۆمێتری"/>
+          <b>{arabicDigits(biometric) || '—'}</b>
+        </div>
+        <div className="pef-overlay-qr"><canvas ref={qrRef} aria-label="کۆدی QR ی فەرمانبەر"/></div>
+        <div className="pef-overlay-qrname">{arabicDigits(employeeName(selected))}</div>
+        <div className="pef-overlay-notes">{arabicDigits(display('notes') === '—' ? '' : display('notes'))}</div>
       </div>
-      <div className="pef-department-row">
-        <div className="pef-field"><span>ناوی فەرمانگە</span><b>{displayDepartment}</b></div>
-        <div className="pef-field"><span>ناوی قەزا</span><b>{displayDistrict}</b></div>
-      </div>
-      <div className="pef-grade-row">
-        <div className="pef-field"><span>پلە</span><b>{display('grade')}</b></div>
-        <div className="pef-field"><span>قۆناغ</span><b>{display('stage')}</b></div>
-      </div>
-      <div className="pef-certificate-row">
-        <div className="pef-field"><span>ساڵی بەدەستهێنانی بڕوانامە</span><b>{display('certificate_year')}</b></div>
-        <div className="pef-field"><span>پسپۆڕی</span><b>{display('specialization')}</b></div>
-        <div className="pef-field"><span>بڕوانامە</span><b>{display('certificate')}</b></div>
-      </div>
-      <div className="pef-name-row">
-        <div className="pef-field"><span>ژمارە:</span><b>{arabicDigits(selected.employee_no) || '—'}</b></div>
-        <div className="pef-field"><span>ناوی یەکەم</span><b>{display('first_name')}</b></div>
-        <div className="pef-field"><span>ناوی دووەم</span><b>{display('second_name')}</b></div>
-        <div className="pef-field"><span>ناوی سێیەم</span><b>{display('third_name')}</b></div>
-        <div className="pef-field"><span>ناوی چوارەم</span><b>{display('fourth_name')}</b></div>
-      </div>
-      <div className="pef-birth-row">
-        <div className="pef-field"><span>بەرواری لەدایکبوون</span><b>{display('date_of_birth')}</b></div>
-        <div className="pef-field"><span>ڕەگەز</span><b>{display('gender')}</b></div>
-      </div>
-      <div className="pef-address-row"><div className="pef-field"><span>ناونیشانی فەرمانبەرێتی</span><b>{display('employee_address')}</b></div></div>
-      <div className="pef-employment-row">
-        <div className="pef-field"><span>شوێنی نیشتەجێبوون</span><b>{display('residence_address')}</b></div>
-        <div className="pef-field"><span>جۆری میلاک</span><b>{display('milak_type')}</b></div>
-        <div className="pef-field"><span>بەرواری دامەزراندن</span><b>{display('employment_date')}</b></div>
-      </div>
-      <div className="pef-barcode-row">
-        <div className="pef-barcode-block"><span>کۆدی UPN</span><div className="pef-barcode-frame"><svg ref={upnRef} aria-label="بارکۆدی UPN"/></div><b>{arabicDigits(upn) || '—'}</b></div>
-        <div className="pef-barcode-block"><span>کۆدی بایۆمێتری</span><div className="pef-barcode-frame"><svg ref={biometricRef} aria-label="بارکۆدی بایۆمێتری"/></div><b>{arabicDigits(biometric) || '—'}</b></div>
-      </div>
-      <div className="pef-qr-notes-row">
-        <div className="pef-qr-block"><canvas ref={qrRef} aria-label="کۆدی QR ی فەرمانبەر"/><strong>{employeeName(selected)}</strong></div>
-        <div className="pef-notes-block"><span>تێبینی</span><div>{display('notes')}</div></div>
-      </div>
-      <p className="pef-fixed-note">* تێبینی: ئەم فۆرمە تەنها تایبەتمەندە بە فەرمانبەرانی بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی / میلاکی هەمیشەیی.</p>
-      <footer className="pef-footer"><span>پەڕە ١ لە ١</span><strong>Kargery-Milakat-Supervisor-٢٠١٣</strong><span>{arabicDigits(new Date().toLocaleDateString('en-CA').replace(/-/g, '/'))}</span></footer>
     </article>}
     {!selected && !loading && !error && <p className="muted pef-empty-state">بۆ پیشاندانی فۆرم، ژمارەی فەرمانبەر یان ناوی چواری بنووسە و گەڕان بکە.</p>}
   </section>
