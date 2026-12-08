@@ -76,6 +76,7 @@ export default function PermanentEmployeePrint() {
   }, [])
 
   useEffect(() => {
+    if (!selectedId) return
     let cancelled = false
     let renderTask: { cancel: () => void } | null = null
     let loadingTask: ReturnType<typeof pdfjsLib.getDocument> | null = null
@@ -103,7 +104,7 @@ export default function PermanentEmployeePrint() {
       renderTask?.cancel()
       void loadingTask?.destroy()
     }
-  }, [])
+  }, [selectedId])
 
   const searchMatches = useMemo(() => {
     const q = latinDigits(search.trim()).replace(/\s+/g, '').toLocaleLowerCase()
