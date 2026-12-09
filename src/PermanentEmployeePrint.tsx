@@ -278,7 +278,7 @@ export default function PermanentEmployeePrint() {
       <footer className="pef-modern-footer">
         <div className="pef-footer-date">{kurdishDate()}</div>
         <div className="pef-footer-signature">*Kargery-Milakat-Supervisor-2013</div>
-        <div className="pef-footer-count">ئەم فەرمانبەرە ژمارە {latinDigits(employees.findIndex(row => row.id === selected.id) + 1)} ـە لە کۆی {latinDigits(employees.length)} ژمارەی فەرمانبەر</div>
+        <div className="pef-footer-count">ئەم فەرمانبەرە ژمارە {latinDigits(String(employees.findIndex(row => row.id === selected.id) + 1))} ـە لە کۆی {latinDigits(String(employees.length))} ژمارەی فەرمانبەر</div>
       </footer>
     </article>}
     {!selected && !loading && !error && <p className="muted pef-empty-state">بۆ پیشاندانی فۆرم، ژمارەی فەرمانبەر یان ناوی چواری بنووسە و گەڕان بکە.</p>}
