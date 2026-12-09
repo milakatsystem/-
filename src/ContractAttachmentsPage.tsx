@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Archive, Download, FilePlus2, RefreshCw, Search, X, LockKeyhole } from 'lucide-react'
 import { supabase } from './lib/supabase'
+import { toArabicDigits, toLatinDigits, normalizeDigitText } from './lib/digits'
 
 type Row = Record<string, any>
 type Employee = Row & { department?: Row | null }
 
-const digits = (value: string) => value.replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
+const digits = toLatinDigits
 const employeeName = (employee: Employee) => [employee.first_name, employee.second_name, employee.third_name, employee.fourth_name].filter(Boolean).join(' ') || employee.full_name || ''
 const dateLabel = (value: any) => value ? String(value).slice(0, 10).replace(/-/g, '/') : ''
 
@@ -27,8 +28,8 @@ export default function ContractAttachmentsPage() {
   const selectedEmployee = employees.find(employee => employee.id === selectedEmployeeId) || null
   const department = selectedEmployee?.department || departments.find(item => item.id === selectedEmployee?.department_id) || null
   const visibleEmployees = useMemo(() => {
-    const q = digits(search.trim()).toLocaleLowerCase()
-    return employees.filter(employee => !q || [employee.employee_no, employeeName(employee)].some(value => digits(String(value || '')).toLocaleLowerCase().includes(q)))
+    const q = normalizeDigitText(search.trim())
+    return employees.filter(employee => !q || [employee.employee_no, employeeName(employee)].some(value => normalizeDigitText(value || '').includes(q)))
   }, [employees, search])
 
   async function loadEmployees() {
@@ -147,7 +148,7 @@ export default function ContractAttachmentsPage() {
     <div className="record-form">
       <div className="form-heading"><h3>هەڵبژاردنی فەرمانبەر</h3></div>
       <div className="record-grid">
-        <label className="permanent-employee-picker"><span>فەرمانبەری گرێبەست (گەڕان بە ژمارە یان ناوی فەرمانبەر)</span><div className="permanent-employee-searchbar"><input className="permanent-employee-search-input" ref={employeeSearchRef} value={search} onFocus={() => setEmployeePickerOpen(true)} onChange={event => { setSearch(digits(event.target.value)); setSelectedEmployeeId(''); setEmployeePickerOpen(true) }} onKeyDown={event => { if (event.key === 'F2') { event.preventDefault(); setEmployeePickerOpen(true); employeeSearchRef.current?.focus() } if (event.key === 'Escape') setEmployeePickerOpen(false); if (event.key === 'Enter' && employeePickerOpen && visibleEmployees.length) { event.preventDefault(); setSelectedEmployeeId(visibleEmployees[0].id); setSearch(employeeName(visibleEmployees[0])); setEmployeePickerOpen(false) } }} placeholder="ژمارە یان ناوی فەرمانبەر بنووسە..." disabled={loading}/><button className="primary permanent-employee-search-button" type="button" disabled={loading} onClick={() => { setEmployeePickerOpen(true); employeeSearchRef.current?.focus() }}><Search size={17}/> گەڕان</button><button className="secondary permanent-employee-clear-button" type="button" disabled={loading && !search} onClick={() => { setSearch(''); setSelectedEmployeeId(''); setEmployeePickerOpen(false); employeeSearchRef.current?.focus() }}><X size={16}/> پاککردنەوە</button></div>
+        <label className="permanent-employee-picker"><span>فەرمانبەری گرێبەست (گەڕان بە ژمارە یان ناوی فەرمانبەر)</span><div className="permanent-employee-searchbar"><input className="permanent-employee-search-input" ref={employeeSearchRef} value={toArabicDigits(search)} onFocus={() => setEmployeePickerOpen(true)} onChange={event => { setSearch(digits(event.target.value)); setSelectedEmployeeId(''); setEmployeePickerOpen(true) }} onKeyDown={event => { if (event.key === 'F2') { event.preventDefault(); setEmployeePickerOpen(true); employeeSearchRef.current?.focus() } if (event.key === 'Escape') setEmployeePickerOpen(false); if (event.key === 'Enter' && employeePickerOpen && visibleEmployees.length) { event.preventDefault(); setSelectedEmployeeId(visibleEmployees[0].id); setSearch(employeeName(visibleEmployees[0])); setEmployeePickerOpen(false) } }} placeholder="ژمارە یان ناوی فەرمانبەر بنووسە..." disabled={loading}/><button className="primary permanent-employee-search-button" type="button" disabled={loading} onClick={() => { setEmployeePickerOpen(true); employeeSearchRef.current?.focus() }}><Search size={17}/> گەڕان</button><button className="secondary permanent-employee-clear-button" type="button" disabled={loading && !search} onClick={() => { setSearch(''); setSelectedEmployeeId(''); setEmployeePickerOpen(false); employeeSearchRef.current?.focus() }}><X size={16}/> پاککردنەوە</button></div>
           {employeePickerOpen && !loading && <div className="permanent-employee-options" role="listbox">{visibleEmployees.slice(0,100).map(employee => <button type="button" role="option" aria-selected={selectedEmployeeId===employee.id} key={employee.id} onMouseDown={event => event.preventDefault()} onClick={() => { setSelectedEmployeeId(employee.id); setSearch(employeeName(employee)); setEmployeePickerOpen(false); }}>{employee.employee_no || '—'} | {employeeName(employee)}</button>)}{visibleEmployees.length===0 && <p>هیچ فەرمانبەرێک بەو ژمارە یان ناوە نەدۆزرایەوە.</p>}{visibleEmployees.length>100 && <p>بۆ وردترکردنەوەی گەڕان، ژمارە یان ناوی فەرمانبەر تەواوتر بنووسە.</p>}</div>}
         </label>
       </div>
