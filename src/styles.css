@@ -1564,66 +1564,66 @@ footer{color:#91a8ba}
 
 
 
-/* Permanent employee form — rebuilt from the supplied one-page A4 reference */
+/* Permanent employee A4 form — clean single-page layout */
 .pef-modern-sheet{
   box-sizing:border-box!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;
-  margin:18px auto!important;padding:8mm 9mm 7mm!important;display:flex!important;flex-direction:column!important;
-  overflow:hidden!important;background:#fff!important;color:#101820!important;border:1px solid #d5dde2!important;
-  box-shadow:0 5px 22px #10253618!important;direction:rtl!important;
-  font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,serif!important;line-height:1.35!important;
+  margin:18px auto!important;padding:7mm 8mm 6mm!important;display:flex!important;flex-direction:column!important;
+  overflow:hidden!important;background:#fff!important;color:#182b3a!important;border:1px solid #d5dfe7!important;
+  box-shadow:0 4px 18px #142b3d18!important;direction:rtl!important;
+  font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,serif!important;line-height:1.28!important;
 }
-.pef-modern-header{flex:0 0 auto!important;margin:0 0 4mm!important;padding:0 0 3mm!important;border-bottom:1.1mm solid #172b3a!important;text-align:center!important}
-.pef-modern-header h1{margin:0!important;padding:0 1mm!important;color:#101820!important;font-size:13pt!important;line-height:1.55!important;font-weight:900!important}
-.pef-modern-content{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:2mm!important;overflow:hidden!important}
+.pef-modern-header{flex:0 0 auto!important;margin:0 0 3mm!important;padding:0 0 2.5mm!important;border-bottom:1px solid #263e50!important;text-align:center!important}
+.pef-modern-header h1{margin:0!important;padding:0 1mm!important;color:#142c3e!important;font-size:12pt!important;line-height:1.5!important;font-weight:900!important}
+.pef-modern-content{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:1.8mm!important;overflow:hidden!important}
 .pef-modern-content>.pef-modern-grid,.pef-modern-content>.pef-modern-identifiers,.pef-modern-content>.pef-modern-bottom-row{flex:0 0 auto!important;margin:0!important;min-width:0!important}
 .pef-modern-grid{display:grid!important;gap:2mm!important;align-items:stretch!important}
 .pef-row-1{grid-template-columns:minmax(0,1fr)!important}
 .pef-row-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .pef-row-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-.pef-row-5{grid-template-columns:.82fr repeat(4,minmax(0,1fr))!important}
-.pef-modern-field{display:flex!important;min-width:0!important;min-height:14mm!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:1mm!important;padding:0!important;border:0!important;background:transparent!important;break-inside:avoid!important}
-.pef-modern-field>span{display:inline-flex!important;align-self:flex-start!important;box-sizing:border-box!important;max-width:100%!important;padding:.8mm 2mm!important;border:1px solid #263b49!important;border-radius:.5mm!important;background:#fff!important;color:#172b3a!important;font-size:8.5pt!important;line-height:1.25!important;font-weight:900!important}
-.pef-modern-field>b{display:flex!important;align-items:center!important;box-sizing:border-box!important;width:100%!important;min-height:9mm!important;padding:1.2mm 2mm!important;border:1px solid #263b49!important;border-radius:.5mm!important;background:#fff!important;color:#101820!important;font-size:10pt!important;line-height:1.35!important;font-weight:900!important;overflow-wrap:anywhere!important}
+.pef-row-5{grid-template-columns:.85fr repeat(4,minmax(0,1fr))!important}
+.pef-modern-field{display:flex!important;min-width:0!important;min-height:0!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:.8mm!important;padding:0!important;border:0!important;background:transparent!important;break-inside:avoid!important}
+.pef-modern-field>span{display:inline-flex!important;align-self:flex-start!important;max-width:100%!important;padding:.6mm 1.8mm!important;border:1px solid #aebdca!important;border-radius:1mm!important;background:#eef3f7!important;color:#284457!important;font-size:8pt!important;line-height:1.25!important;font-weight:800!important}
+.pef-modern-field>b{display:flex!important;align-items:center!important;box-sizing:border-box!important;width:100%!important;min-height:8mm!important;padding:1mm 1.8mm!important;border:1px solid #b9c6d0!important;border-radius:1mm!important;background:#fff!important;color:#172b3a!important;font-size:9.5pt!important;line-height:1.3!important;font-weight:800!important;overflow-wrap:anywhere!important}
 .pef-district-field{min-width:0!important}
-.pef-district-value{display:grid!important;grid-template-columns:minmax(0,1fr) 19mm!important;gap:1.5mm!important;align-items:stretch!important;min-width:0!important}
-.pef-district-value>b{min-width:0!important;min-height:19mm!important}
-.pef-employee-photo-frame{box-sizing:border-box!important;width:19mm!important;height:19mm!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:1mm!important;border:1px dashed #657987!important;background:#fff!important;color:#596b76!important;font-size:6.5pt!important;text-align:center!important}
+.pef-district-value{display:grid!important;grid-template-columns:minmax(0,1fr) 16mm!important;gap:1.5mm!important;align-items:stretch!important;min-width:0!important}
+.pef-district-value>b{min-width:0!important;min-height:17mm!important}
+.pef-employee-photo-frame{box-sizing:border-box!important;width:16mm!important;height:17mm!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;padding:.7mm!important;border:1px solid #b9c6d0!important;background:#f8fafb!important;color:#71808b!important;font-size:6pt!important;text-align:center!important}
 .pef-employee-photo-frame img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
-.pef-modern-identifiers{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4mm!important;align-items:stretch!important}
-.pef-modern-barcode-card{display:flex!important;min-width:0!important;min-height:30mm!important;box-sizing:border-box!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1mm!important;padding:1.5mm 3mm!important;border:1px solid #263b49!important;background:#fff!important}
-.pef-modern-barcode-card>span{color:#172b3a!important;font-size:8.5pt!important;font-weight:900!important}
-.pef-modern-barcode-card svg{display:block!important;width:100%!important;height:18mm!important}
-.pef-modern-barcode-card b{color:#101820!important;font-size:10.5pt!important;font-weight:900!important;line-height:1.2!important;letter-spacing:.2px!important}
-.pef-modern-bottom-row{display:grid!important;grid-template-columns:minmax(0,1fr) 48mm!important;gap:4mm!important;align-items:stretch!important;min-width:0!important}
-.pef-modern-notes{display:flex!important;min-width:0!important;flex-direction:column!important;gap:1.2mm!important;margin:0!important;break-inside:avoid!important}
-.pef-modern-notes strong{align-self:flex-start!important;min-width:22mm!important;box-sizing:border-box!important;padding:1mm 3mm!important;border:1px solid #263b49!important;background:#fff!important;color:#172b3a!important;font-size:8.5pt!important;text-align:center!important}
-.pef-modern-notes p{box-sizing:border-box!important;width:100%!important;height:25mm!important;min-height:25mm!important;margin:0!important;padding:2mm!important;border:1px solid #263b49!important;background:#fff!important;color:#101820!important;font-size:9.5pt!important;line-height:1.4!important;white-space:pre-wrap!important;overflow:hidden!important;overflow-wrap:anywhere!important}
-.pef-modern-disclaimer{margin:1.5mm 0 0!important;padding:0!important;color:#172b3a!important;font-size:8.5pt!important;line-height:1.55!important;font-weight:900!important;text-align:right!important}
-.pef-modern-qr-card{display:flex!important;box-sizing:border-box!important;width:48mm!important;min-width:48mm!important;min-height:48mm!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1mm!important;padding:1.5mm!important;border:1px solid #263b49!important;background:#fff!important;break-inside:avoid!important}
-.pef-modern-qr-card img{display:block!important;width:40mm!important;height:40mm!important;max-width:none!important;max-height:none!important;object-fit:contain!important;image-rendering:pixelated!important}
-.pef-modern-qr-card strong{display:block!important;max-width:100%!important;color:#101820!important;font-size:8.5pt!important;line-height:1.3!important;font-weight:900!important;text-align:center!important;overflow-wrap:anywhere!important}
-.pef-modern-footer{flex:0 0 13mm!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr)!important;gap:2mm!important;align-items:center!important;margin:3mm 0 0!important;padding:2.5mm 0 0!important;border-top:1.1mm solid #172b3a!important;direction:rtl!important;color:#101820!important;font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,serif!important;font-size:8pt!important;line-height:1.35!important;font-weight:900!important}
+.pef-modern-identifiers{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:3mm!important;align-items:stretch!important}
+.pef-modern-barcode-card{display:flex!important;min-width:0!important;min-height:25mm!important;box-sizing:border-box!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:.7mm!important;padding:1mm 2.5mm!important;border:1px solid #b9c6d0!important;border-radius:1mm!important;background:#fff!important}
+.pef-modern-barcode-card>span{color:#284457!important;font-size:8pt!important;font-weight:800!important}
+.pef-modern-barcode-card svg{display:block!important;width:100%!important;height:14mm!important}
+.pef-modern-barcode-card b{color:#172b3a!important;font-size:9.5pt!important;font-weight:900!important;line-height:1.15!important;letter-spacing:.2px!important}
+.pef-modern-bottom-row{display:grid!important;grid-template-columns:minmax(0,1fr) 43mm!important;gap:3mm!important;align-items:stretch!important;min-width:0!important}
+.pef-modern-notes{display:flex!important;min-width:0!important;flex-direction:column!important;gap:1mm!important;margin:0!important;break-inside:avoid!important}
+.pef-modern-notes strong{align-self:flex-start!important;min-width:20mm!important;padding:.7mm 2.5mm!important;border:1px solid #aebdca!important;border-radius:1mm!important;background:#eef3f7!important;color:#284457!important;font-size:8pt!important;text-align:center!important}
+.pef-modern-notes p{box-sizing:border-box!important;width:100%!important;height:20mm!important;min-height:20mm!important;margin:0!important;padding:1.5mm!important;border:1px solid #b9c6d0!important;border-radius:1mm!important;background:#fff!important;color:#172b3a!important;font-size:9pt!important;line-height:1.35!important;white-space:pre-wrap!important;overflow:hidden!important;overflow-wrap:anywhere!important}
+.pef-modern-disclaimer{margin:1mm 0 0!important;padding:0!important;color:#344b5b!important;font-size:7.5pt!important;line-height:1.45!important;font-weight:800!important;text-align:right!important}
+.pef-modern-qr-card{display:flex!important;box-sizing:border-box!important;width:43mm!important;min-width:43mm!important;min-height:43mm!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:.8mm!important;padding:1mm!important;border:1px solid #b9c6d0!important;border-radius:1mm!important;background:#fff!important;break-inside:avoid!important}
+.pef-modern-qr-card img{display:block!important;width:35mm!important;height:35mm!important;max-width:none!important;max-height:none!important;object-fit:contain!important;image-rendering:pixelated!important}
+.pef-modern-qr-card strong{display:block!important;max-width:100%!important;color:#172b3a!important;font-size:7.5pt!important;line-height:1.2!important;font-weight:900!important;text-align:center!important;overflow-wrap:anywhere!important}
+.pef-modern-footer{flex:0 0 11mm!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr)!important;gap:1.5mm!important;align-items:center!important;margin:2mm 0 0!important;padding:2mm 0 0!important;border-top:1px solid #263e50!important;direction:rtl!important;color:#263e50!important;font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,serif!important;font-size:7.5pt!important;line-height:1.25!important;font-weight:800!important}
 .pef-footer-date{grid-column:1!important;text-align:right!important;direction:rtl!important}
-.pef-footer-signature{grid-column:2!important;text-align:center!important;direction:ltr!important;white-space:nowrap!important;font-family:Arial,sans-serif!important;font-size:8pt!important}
-.pef-footer-count{grid-column:3!important;text-align:left!important;direction:rtl!important;font-size:7.5pt!important}
+.pef-footer-signature{grid-column:2!important;text-align:center!important;direction:ltr!important;white-space:nowrap!important;font-family:Arial,sans-serif!important;font-size:7pt!important}
+.pef-footer-count{grid-column:3!important;text-align:left!important;direction:rtl!important;font-size:7pt!important}
 @media(max-width:800px){
- .pef-modern-sheet{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:12px auto!important;padding:16px!important}
+ .pef-modern-sheet{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:12px auto!important;padding:14px!important}
  .pef-row-5,.pef-row-3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- .pef-modern-bottom-row{grid-template-columns:minmax(0,1fr) 48mm!important}
+ .pef-modern-bottom-row{grid-template-columns:minmax(0,1fr) 43mm!important}
  .pef-modern-footer{grid-template-columns:1fr!important;flex:0 0 auto!important}
  .pef-footer-date,.pef-footer-signature,.pef-footer-count{grid-column:1!important;text-align:center!important}
 }
 @page{size:A4 portrait;margin:0}
 @media print{
  @page{size:A4 portrait;margin:0}
- html,body{width:210mm!important;height:297mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+ html,body{width:210mm!important;height:297mm!important;min-width:210mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
  body *{visibility:hidden!important}
  .permanent-employee-print-page,.permanent-employee-print-page *{visibility:visible!important}
- .permanent-employee-print-page{position:absolute!important;top:0!important;right:0!important;width:210mm!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important}
  .permanent-employee-print-controls{display:none!important}
- .pef-modern-sheet{position:relative!important;display:flex!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;margin:0!important;padding:8mm 9mm 7mm!important;border:0!important;box-shadow:none!important;overflow:hidden!important;break-after:avoid-page!important;page-break-after:avoid!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ .permanent-employee-print-page{position:absolute!important;top:0!important;right:0!important;width:210mm!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important}
+ .pef-modern-sheet{position:relative!important;display:flex!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;margin:0!important;padding:7mm 8mm 6mm!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;break-after:avoid-page!important;page-break-after:avoid!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
  .pef-modern-content{justify-content:space-between!important;overflow:hidden!important}
  .pef-modern-footer{break-inside:avoid!important;page-break-inside:avoid!important}
- .pef-modern-qr-card img{display:block!important;visibility:visible!important;width:40mm!important;height:40mm!important}
+ .pef-modern-qr-card img{display:block!important;visibility:visible!important;width:35mm!important;height:35mm!important}
  .pef-modern-field>span,.pef-modern-field>b,.pef-modern-notes p,.pef-modern-qr-card,.pef-modern-barcode-card{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
 }
