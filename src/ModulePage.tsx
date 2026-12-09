@@ -8,6 +8,7 @@ import { toArabicDigits, toLatinDigits, normalizeDigitText } from './lib/digits'
 import PermanentAttachmentsPage from './PermanentAttachmentsPage'
 import ContractAttachmentsPage from './ContractAttachmentsPage'
 import PermanentEmployeePrint from './PermanentEmployeePrint'
+import PermanentWordExport from './PermanentWordExport'
 
 type Field = { key:string; label:string; type?:'text'|'date'|'number'|'select'|'textarea'; options?:string[]; required?:boolean; wide?:boolean }
 type Row = Record<string, any>
@@ -292,6 +293,7 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
  if(isInfo)return <section className="panel data-module" dir="rtl"><ModuleHeader title={title} onRefresh={load}/><div className="searchbox"><Search size={16}/><input value={toArabicDigits(search)} onChange={e=>setSearch(latinDigits(e.target.value))} placeholder="گەڕان بە ژمارە یان ناوی فەرمانبەر"/></div>{loading?<p className="muted">چاوەڕێ بکە...</p>:<div className="data-table-wrap"><table className="data-table"><thead><tr>{['employee_no','full_name','department_id','biometric_code','upn'].map((k,i)=><th key={k}>{['ژمارە','ناوی چواری','ناوی فەرمانگە','کۆدی بایۆمێتری','کۆدی UPN'][i]}</th>)}</tr></thead><tbody>{visible.map(r=><tr key={r.id}>{['employee_no','full_name','department_id','biometric_code','upn'].map(k=><td key={k}>{display(r,k)}</td>)}</tr>)}</tbody></table></div>}{error&&<p className="error">{error}</p>}</section>
  return <section className="panel data-module" dir="rtl">
   <ModuleHeader title={title} onRefresh={load}/>
+  {moduleId==='permanent'&&<PermanentWordExport/>}
   <div className={moduleId==='salary'?'module-toolbar salary-module-toolbar':'module-toolbar'}>
    {moduleId==='salary' ? <>
     <div className="salary-search-grid" dir="rtl">
