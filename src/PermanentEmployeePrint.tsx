@@ -214,7 +214,7 @@ export default function PermanentEmployeePrint() {
 
     {selected && <article className="pef-modern-sheet" aria-label="فۆرمی چاپی فەرمانبەری هەمیشەیی">
       <header className="pef-modern-header">
-        <h1>فۆرﻣﻰ تایبەتمەند بە فەرمانبەرانی بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی - ﻣﯿﻼﮐﻰ ﻫﻪﻣﯿﺸﻪﯾﻰ</h1>
+        <h1><span>فۆرمی تایبەتمەند بە فەرمانبەرانی</span><span>بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی — میلاکی هەمیشەیی</span></h1>
       </header>
 
       <div className="pef-modern-content">
@@ -283,7 +283,7 @@ export default function PermanentEmployeePrint() {
         <div className="pef-modern-notes">
           <strong>تێبینی</strong>
           <p>{display('notes') === '—' ? '—' : display('notes')}</p>
-          <div className="pef-modern-disclaimer">تێبینی: ئەم فۆرمە تەنها تایبەتمەندە بە فەرمانبەرانی بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی / ﻣﯿﻼﮐﻰ ﻫﻪﻣﯿﺸﻪﯾﻰ.</div>
+          <div className="pef-modern-disclaimer">تێبینی: ئەم فۆرمە تەنها تایبەتمەندە بە فەرمانبەرانی بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی / میلاکی هەمیشەیی.</div>
         </div>
         <div className="pef-modern-qr-card">
           {qrDataUrl && <img ref={qrImageRef} src={qrDataUrl} alt="کۆدی QR ی فەرمانبەر"/>}
