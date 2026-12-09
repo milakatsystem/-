@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent, FocusEvent, ChangeEvent } from 'react'
-import { Activity, Database, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, Eye, EyeOff, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Printer, Search, Settings, ShieldCheck, Trash2, UserCog, Users, X, Wifi, WifiOff } from 'lucide-react'
+import { Activity, Database, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, Eye, EyeOff, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, ShieldCheck, Trash2, UserCog, Users, X, Wifi, WifiOff } from 'lucide-react'
 import { supabase, supabaseReady } from './lib/supabase'
 import ModulePage from './ModulePage'
 import DashboardDataTools from './DashboardDataTools'
@@ -15,7 +15,6 @@ import RetirementPage from './RetirementPage'
 
 const sections = [
   { id: 'permanent', title: 'فەرمانبەرانی هەمیشەیی', icon: Users, group: 'فەرمانبەران' },
-  { id: 'permanent-print', title: 'چاپی فۆرمی فەرمانبەری هەمیشەیی', icon: Printer, group: 'فەرمانبەران' },
   { id: 'contract', title: 'فەرمانبەرانی گرێبەست', icon: Users, group: 'فەرمانبەران' },
   { id: 'daily', title: 'فەرمانبەرانی کرێی ڕۆژانە', icon: Users, group: 'فەرمانبەران' },
   { id: 'add-permanent', title: 'زیادبوونی فەرمانبەرانی هەمیشەیی', icon: Activity, group: 'گۆڕانکارییەکانی فەرمانبەران' },
