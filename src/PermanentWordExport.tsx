@@ -47,7 +47,7 @@ export default function PermanentWordExport(){
      ['جۆری میلاک',fieldValue(full,'milak_type')||''],['ناوی فەرمانگە',full.department_name||'']
     ] as [string,string][]
     const qrFile=base+'.png',bioFile=base+'_biometric.png',upnFile=base+'_upn.png'
-    qrs.file(qrFile,await QRCode.toDataURL(JSON.stringify(Object.fromEntries(qrValues)),{width:420,margin:2,errorCorrectionLevel:'H',color:{dark:'#102536',light:'#ffffff'}}).then(async u=>{const b=await fetch(u).then(x=>x.blob());return b}))
+    const qrDataUrl=await QRCode.toDataURL(JSON.stringify(Object.fromEntries(qrValues)),{width:420,margin:2,errorCorrectionLevel:'H',color:{dark:'#102536',light:'#ffffff'}});const qrBlob:Blob=await (await fetch(qrDataUrl)).blob();qrs.file(qrFile,qrBlob)
     const biometric=String(fieldValue(full,'biometric_code')||''),upn=String(fieldValue(full,'upn')||'')
     if(biometric)bars.file(bioFile,await barcodePng(biometric))
     if(upn)bars.file(upnFile,await barcodePng(upn))
