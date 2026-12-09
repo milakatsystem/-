@@ -1647,104 +1647,152 @@ footer{color:#91a8ba}
 }
 
 
-/* Refined print form: separate label/value frames, district photo and aligned footer */
-.pef-modern-field{
-  min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;
-  background:transparent!important;display:flex!important;flex-direction:column!important;
-  align-items:stretch!important;gap:1mm!important;justify-content:flex-start!important;
-}
-.pef-modern-field>span{
-  display:block!important;box-sizing:border-box!important;width:max-content!important;max-width:100%!important;
-  padding:1mm 2.2mm!important;border:1px solid #718797!important;border-radius:1mm!important;
-  background:#eaf0f4!important;color:#172b39!important;font-size:8.5pt!important;line-height:1.25!important;
-}
-.pef-modern-field>b{
-  display:flex!important;box-sizing:border-box!important;align-items:center!important;min-height:9mm!important;
-  width:100%!important;padding:1mm 2.2mm!important;border:1px solid #a8b5be!important;border-radius:1mm!important;
-  background:#fff!important;font-size:9.5pt!important;line-height:1.3!important;max-height:none!important;overflow-wrap:anywhere!important;
-}
-.pef-district-field{min-width:0!important}
-.pef-district-value{display:grid!important;grid-template-columns:minmax(0,1fr) 19mm!important;gap:1.5mm!important;align-items:stretch!important}
-.pef-district-value>b{min-width:0!important}
-.pef-employee-photo-frame{
-  box-sizing:border-box!important;width:19mm!important;height:19mm!important;min-height:19mm!important;
-  border:1px solid #718797!important;border-radius:1mm!important;background:#f5f7f9!important;
-  display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;
-  color:#526573!important;font-size:7pt!important;text-align:center!important;padding:1mm!important;
-}
-.pef-employee-photo-frame img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
-.pef-modern-bottom-row{grid-template-columns:minmax(0,1fr) 40mm!important;gap:3mm!important;align-items:stretch!important}
-.pef-modern-notes{min-width:0!important}
-.pef-modern-qr-card{width:40mm!important;min-width:40mm!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}
-.pef-modern-footer{
-  direction:rtl!important;grid-template-columns:1fr 1fr 1.5fr!important;align-items:center!important;
-  border-top:1px solid #17384d!important;border-bottom:0!important;padding-top:2mm!important;margin-top:3mm!important;
-}
-.pef-footer-date{text-align:right!important;direction:rtl!important}
-.pef-footer-signature{text-align:center!important;direction:ltr!important;white-space:nowrap!important}
-.pef-footer-count{text-align:left!important;direction:rtl!important}
-@media print{
- .pef-modern-field>span{font-size:8pt!important}
- .pef-modern-field>b{font-size:9pt!important;min-height:8mm!important}
- .pef-district-value{grid-template-columns:minmax(0,1fr) 18mm!important}
- .pef-employee-photo-frame{width:18mm!important;height:18mm!important;min-height:18mm!important}
- .pef-modern-bottom-row{grid-template-columns:minmax(0,1fr) 39mm!important}
- .pef-modern-qr-card{width:39mm!important;min-width:39mm!important}
-}
-
-
-/* Final print composition: fixed header/footer with fields flowing in the middle */
+/* Permanent employee print form — single, unified A4 layout */
 .pef-modern-sheet{
-  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  box-sizing:border-box!important;
   width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;
-  box-sizing:border-box!important;padding:7mm 9mm 6mm!important;overflow:hidden!important;
+  margin:20px auto!important;padding:8mm 9mm 7mm!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  overflow:hidden!important;background:#fff!important;color:#172b3a!important;
+  border:1px solid #d7e0e6!important;box-shadow:0 5px 22px #10253618!important;
+  direction:rtl!important;font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,serif!important;
+  line-height:1.3!important;
 }
-.pef-modern-header{flex:0 0 auto!important;margin:0 0 3mm!important;padding:0 0 2mm!important}
-.pef-modern-header h1{font-size:12pt!important;line-height:1.35!important;padding:0!important}
+.pef-modern-header{
+  flex:0 0 auto!important;margin:0 0 3mm!important;padding:0 0 3mm!important;
+  border-bottom:1.2mm solid #17384d!important;text-align:center!important;
+}
+.pef-modern-header h1{
+  margin:0!important;padding:0 1mm!important;color:#142b3a!important;
+  font-size:13pt!important;line-height:1.5!important;font-weight:900!important;
+}
 .pef-modern-content{
   flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;
-  justify-content:space-between!important;gap:1.2mm!important;overflow:hidden!important;
+  justify-content:flex-start!important;gap:2.2mm!important;overflow:hidden!important;
 }
-.pef-modern-content>.pef-modern-grid{flex:0 0 auto!important;margin-top:0!important;gap:1.2mm!important}
-.pef-modern-content>.pef-modern-identifiers{flex:0 0 auto!important;margin-top:0!important;gap:2mm!important}
-.pef-modern-content>.pef-modern-bottom-row{flex:0 0 auto!important;margin-top:0!important;grid-template-columns:minmax(0,1fr) 38mm!important;gap:2.5mm!important}
-.pef-modern-field{min-width:0!important;min-height:0!important;gap:.6mm!important}
+.pef-modern-content>.pef-modern-grid,
+.pef-modern-content>.pef-modern-identifiers,
+.pef-modern-content>.pef-modern-bottom-row{
+  flex:0 0 auto!important;margin:0!important;min-width:0!important;
+}
+.pef-modern-grid{display:grid!important;gap:2mm!important;align-items:stretch!important}
+.pef-row-1{grid-template-columns:minmax(0,1fr)!important}
+.pef-row-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.pef-row-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.pef-row-5{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.pef-modern-field{
+  display:flex!important;min-width:0!important;min-height:0!important;
+  flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+  gap:.8mm!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  break-inside:avoid!important;
+}
 .pef-modern-field>span{
-  display:inline-flex!important;align-self:flex-start!important;width:auto!important;max-width:100%!important;
-  min-height:0!important;padding:.45mm 1.3mm!important;border:1px solid #aab6bf!important;border-radius:.6mm!important;
-  background:#edf1f4!important;font-size:7.5pt!important;line-height:1.15!important;
+  display:inline-flex!important;align-self:flex-start!important;box-sizing:border-box!important;
+  width:max-content!important;max-width:100%!important;min-height:0!important;
+  padding:.65mm 1.8mm!important;border:1px solid #6f8493!important;border-radius:.7mm!important;
+  background:#eaf0f4!important;color:#253b49!important;font-size:8pt!important;line-height:1.2!important;font-weight:800!important;
 }
 .pef-modern-field>b{
-  min-height:7mm!important;padding:.6mm 1.4mm!important;border:1px solid #b7c0c7!important;
-  border-radius:.6mm!important;font-size:8.5pt!important;line-height:1.2!important;
+  display:flex!important;align-items:center!important;box-sizing:border-box!important;
+  width:100%!important;min-height:8mm!important;max-height:none!important;
+  padding:1mm 1.8mm!important;border:1px solid #aebbc4!important;border-radius:.7mm!important;
+  background:#fff!important;color:#111d25!important;font-size:9.5pt!important;line-height:1.35!important;
+  font-weight:800!important;overflow-wrap:anywhere!important;
 }
-.pef-district-value{grid-template-columns:minmax(0,1fr) 16mm!important;gap:1mm!important}
-.pef-employee-photo-frame{width:16mm!important;height:16mm!important;min-height:16mm!important;font-size:6pt!important}
-.pef-modern-barcode-card{min-height:19mm!important;padding:.8mm 2mm!important;gap:.5mm!important}
-.pef-modern-barcode-card>span{font-size:7pt!important}
-.pef-modern-barcode-card svg{height:10mm!important}
-.pef-modern-barcode-card b{font-size:8.5pt!important}
-.pef-modern-notes{gap:.7mm!important}
-.pef-modern-notes strong{font-size:7.5pt!important;padding:.6mm 2mm!important}
-.pef-modern-notes p{height:13mm!important;min-height:13mm!important;padding:1mm!important;font-size:8pt!important}
-.pef-modern-disclaimer{margin-top:.5mm!important;padding:.5mm 0!important;font-size:7pt!important;line-height:1.25!important}
-.pef-modern-qr-card{width:38mm!important;min-width:38mm!important;min-height:0!important;padding:1mm!important;gap:.7mm!important}
-.pef-modern-qr-card img{display:block!important;width:30mm!important;height:30mm!important;object-fit:contain!important;image-rendering:pixelated!important}
-.pef-modern-qr-card strong{font-size:7.5pt!important;line-height:1.2!important}
+.pef-district-field{min-width:0!important}
+.pef-district-value{
+  display:grid!important;grid-template-columns:minmax(0,1fr) 18mm!important;
+  gap:1.5mm!important;align-items:stretch!important;min-width:0!important;
+}
+.pef-district-value>b{min-width:0!important}
+.pef-employee-photo-frame{
+  box-sizing:border-box!important;width:18mm!important;height:18mm!important;min-height:18mm!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;
+  padding:1mm!important;border:1px solid #8799a5!important;border-radius:1mm!important;
+  background:#f4f7f9!important;color:#596b76!important;font-size:6.5pt!important;text-align:center!important;
+}
+.pef-employee-photo-frame img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
+.pef-modern-identifiers{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:3mm!important;align-items:stretch!important;
+}
+.pef-modern-barcode-card{
+  display:flex!important;min-width:0!important;min-height:23mm!important;box-sizing:border-box!important;
+  flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1mm!important;
+  padding:1.5mm 2.5mm!important;border:1px solid #aebbc4!important;border-radius:1mm!important;background:#fff!important;
+}
+.pef-modern-barcode-card>span{color:#344b59!important;font-size:8pt!important;font-weight:800!important}
+.pef-modern-barcode-card svg{display:block!important;width:100%!important;height:13mm!important}
+.pef-modern-barcode-card b{color:#111d25!important;font-size:10pt!important;font-weight:900!important;line-height:1.2!important}
+.pef-modern-bottom-row{
+  display:grid!important;grid-template-columns:minmax(0,1fr) 40mm!important;
+  gap:3mm!important;align-items:stretch!important;min-width:0!important;
+}
+.pef-modern-notes{
+  display:flex!important;min-width:0!important;flex-direction:column!important;gap:1mm!important;
+  margin:0!important;break-inside:avoid!important;
+}
+.pef-modern-notes strong{
+  align-self:flex-start!important;min-width:22mm!important;box-sizing:border-box!important;
+  padding:.8mm 2.5mm!important;border:1px solid #6f8493!important;border-radius:.7mm!important;
+  background:#eaf0f4!important;color:#253b49!important;font-size:8pt!important;text-align:center!important;
+}
+.pef-modern-notes p{
+  box-sizing:border-box!important;width:100%!important;height:23mm!important;min-height:23mm!important;
+  margin:0!important;padding:2mm!important;border:1px solid #aebbc4!important;border-radius:.7mm!important;
+  background:#fff!important;color:#111d25!important;font-size:9pt!important;line-height:1.4!important;
+  white-space:pre-wrap!important;overflow:hidden!important;overflow-wrap:anywhere!important;
+}
+.pef-modern-disclaimer{
+  margin:1mm 0 0!important;padding:0!important;color:#263b48!important;
+  font-size:8pt!important;line-height:1.45!important;font-weight:800!important;text-align:right!important;
+}
+.pef-modern-qr-card{
+  display:flex!important;box-sizing:border-box!important;width:40mm!important;min-width:40mm!important;
+  min-height:40mm!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:1mm!important;padding:1.5mm!important;border:1px solid #8295a2!important;border-radius:1mm!important;
+  background:#fff!important;break-inside:avoid!important;
+}
+.pef-modern-qr-card img{
+  display:block!important;width:33mm!important;height:33mm!important;max-width:none!important;max-height:none!important;
+  object-fit:contain!important;image-rendering:pixelated!important;
+}
+.pef-modern-qr-card strong{
+  display:block!important;max-width:100%!important;color:#111d25!important;
+  font-size:8pt!important;line-height:1.25!important;font-weight:900!important;text-align:center!important;overflow-wrap:anywhere!important;
+}
 .pef-modern-footer{
   flex:0 0 13mm!important;box-sizing:border-box!important;display:grid!important;
-  grid-template-columns:minmax(0,1fr) 1fr minmax(0,1.3fr)!important;gap:2mm!important;
-  align-items:center!important;margin:3mm 0 0!important;padding:2mm 0 0!important;
-  border-top:1px solid #17384d!important;direction:rtl!important;font-size:8pt!important;line-height:1.25!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr)!important;
+  gap:2mm!important;align-items:center!important;margin: auto 0 0!important;padding:2.5mm 0 0!important;
+  border-top:1px solid #17384d!important;direction:rtl!important;color:#172b3a!important;
+  font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,serif!important;font-size:8pt!important;
+  line-height:1.3!important;font-weight:800!important;
 }
 .pef-footer-date{grid-column:1!important;text-align:right!important;direction:rtl!important}
-.pef-footer-signature{grid-column:2!important;text-align:center!important;direction:ltr!important;font-size:8pt!important;white-space:nowrap!important}
-.pef-footer-count{grid-column:3!important;text-align:left!important;direction:rtl!important;font-size:7.5pt!important;line-height:1.3!important}
+.pef-footer-signature{grid-column:2!important;text-align:center!important;direction:ltr!important;white-space:nowrap!important;font-family:Arial,sans-serif!important;font-size:8pt!important}
+.pef-footer-count{grid-column:3!important;text-align:left!important;direction:rtl!important;font-size:7.5pt!important}
+@media(max-width:800px){
+ .pef-modern-sheet{width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:12px auto!important;padding:16px!important}
+ .pef-modern-grid.pef-row-5,.pef-modern-grid.pef-row-3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .pef-modern-bottom-row{grid-template-columns:minmax(0,1fr) 40mm!important}
+}
+@page{size:A4 portrait;margin:0}
 @media print{
- @page{size:A4 portrait;margin:0!important}
  html,body{width:210mm!important;height:297mm!important;margin:0!important;padding:0!important;overflow:hidden!important}
+ body *{visibility:hidden!important}
+ .permanent-employee-print-page,.permanent-employee-print-page *{visibility:visible!important}
  .permanent-employee-print-page{position:absolute!important;top:0!important;right:0!important;width:210mm!important;margin:0!important;padding:0!important}
- .pef-modern-sheet{width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important}
- .pef-modern-content{justify-content:space-between!important}
+ .permanent-employee-print-controls{display:none!important}
+ .pef-modern-sheet{
+  position:relative!important;display:flex!important;width:210mm!important;height:297mm!important;
+  min-height:297mm!important;max-height:297mm!important;margin:0!important;padding:8mm 9mm 7mm!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;
+  break-after:avoid-page!important;page-break-after:avoid!important;
+  print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important;
+ }
+ .pef-modern-content{justify-content:flex-start!important;overflow:hidden!important}
  .pef-modern-footer{break-inside:avoid!important;page-break-inside:avoid!important}
+ .pef-modern-qr-card img{display:block!important;visibility:visible!important;width:33mm!important;height:33mm!important}
+ .pef-modern-field>span,.pef-modern-field>b,.pef-modern-notes p,.pef-modern-qr-card,.pef-modern-barcode-card{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
 }
