@@ -172,7 +172,7 @@ export default function PermanentEmployeePrint() {
       {loading && <p className="muted">چاوەڕێ بکە...</p>}
       {searched && searchMatches.length > 1 && !selected && <div className="pef-results">{searchMatches.slice(0, 80).map(row => <button type="button" key={row.id} onClick={() => chooseEmployee(row.id)}>{arabicDigits(employeeNumber(row))} | {employeeName(row)}</button>)}</div>}
       {error && <p className="error">{error}</p>}
-      {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(employeeNumber(selected))} | {employeeName(selected)}</strong>{(!qrReady || !pdfReady) && <span> — ئامادەکردنی فۆرمی چاپ...</span>}</p>}
+      {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(employeeNumber(selected))} | {employeeName(selected)}</strong>{(!qrReady) && <span> — ئامادەکردنی فۆرمی چاپ...</span>}</p>}
     </div>
 
     {selected && <article className="pef-modern-sheet" aria-label="فۆرمی چاپی فەرمانبەری هەمیشەیی">
