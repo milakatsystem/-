@@ -36,10 +36,10 @@ export default function PermanentEmployeePrint() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [qrReady, setQrReady] = useState(false)
+  const [qrDataUrl, setQrDataUrl] = useState('')
   const searchRef = useRef<HTMLInputElement | null>(null)
   const biometricRef = useRef<SVGSVGElement | null>(null)
   const upnRef = useRef<SVGSVGElement | null>(null)
-  const qrRef = useRef<HTMLCanvasElement | null>(null)
 
   async function loadEmployees() {
     if (!supabase) {
@@ -122,10 +122,10 @@ export default function PermanentEmployeePrint() {
       try { JsBarcode(upnRef.current, upn, { format: 'CODE128', displayValue: false, margin: 0, height: 48, width: 1.55, background: '#ffffff', lineColor: '#102536' }) }
       catch { if (upnRef.current) upnRef.current.innerHTML = '' }
     } else if (upnRef.current) upnRef.current.innerHTML = ''
-    if (qrRef.current && qrPayload) {
-      QRCode.toCanvas(qrRef.current, qrPayload, { width: 280, margin: 2, errorCorrectionLevel: 'H', color: { dark: '#102536', light: '#ffffff' } })
-        .then(() => setQrReady(true))
-        .catch(() => setError('دروستکردنی کۆدی QR سەرکەوتوو نەبوو.'))
+    if (qrPayload) {
+      QRCode.toDataURL(qrPayload, { width: 420, margin: 3, errorCorrectionLevel: 'H', color: { dark: '#102536', light: '#ffffff' } })
+        .then(url => { setQrDataUrl(url); setQrReady(true) })
+        .catch(() => { setQrDataUrl(''); setError('دروستکردنی کۆدی QR سەرکەوتوو نەبوو.') })
     }
   }, [selectedId, qrPayload, biometric, upn])
 
@@ -181,6 +181,7 @@ export default function PermanentEmployeePrint() {
         <h1>فۆرﻣﻰ تایبەتمەند بە فەرمانبەرانی بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی - ﻣﯿﻼﮐﻰ ﻫﻪﻣﯿﺸﻪﯾﻰ</h1>
       </header>
 
+      <div className="pef-modern-content">
       <div className="pef-modern-grid pef-row-3">
         <div className="pef-modern-field"><span>کۆدی سەرەکی</span><b>{toArabicDigits(mainCode || '—')}</b></div>
         <div className="pef-modern-field pef-district-field">
@@ -249,9 +250,11 @@ export default function PermanentEmployeePrint() {
           <div className="pef-modern-disclaimer">تێبینی: ئەم فۆرمە تەنها تایبەتمەندە بە فەرمانبەرانی بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی / ﻣﯿﻼﮐﻰ ﻫﻪﻣﯿﺸﻪﯾﻰ.</div>
         </div>
         <div className="pef-modern-qr-card">
-          <canvas ref={qrRef} aria-label="کۆدی QR ی فەرمانبەر"/>
+          {qrDataUrl && <img src={qrDataUrl} alt="کۆدی QR ی فەرمانبەر"/>}
           <strong>{employeeName(selected)}</strong>
         </div>
+      </div>
+
       </div>
 
       <footer className="pef-modern-footer">
