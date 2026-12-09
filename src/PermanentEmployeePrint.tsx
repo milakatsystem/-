@@ -127,17 +127,15 @@ export default function PermanentEmployeePrint() {
       catch { if (upnRef.current) upnRef.current.innerHTML = '' }
     } else if (upnRef.current) upnRef.current.innerHTML = ''
     if (qrPayload && qrValues.length > 0) {
-      QRCode.toString(qrPayload, {
-        type: 'svg',
+      QRCode.toDataURL(qrPayload, {
         width: 420,
-        margin: 3,
+        margin: 2,
         errorCorrectionLevel: 'H',
         color: { dark: '#102536', light: '#ffffff' }
       })
-        .then(svg => {
+        .then(dataUrl => {
           if (!active) return
-          const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-          setQrDataUrl(svgUrl)
+          setQrDataUrl(dataUrl)
           setQrReady(true)
           setError('')
         })
