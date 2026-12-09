@@ -1691,3 +1691,60 @@ footer{color:#91a8ba}
  .pef-modern-bottom-row{grid-template-columns:minmax(0,1fr) 39mm!important}
  .pef-modern-qr-card{width:39mm!important;min-width:39mm!important}
 }
+
+
+/* Final print composition: fixed header/footer with fields flowing in the middle */
+.pef-modern-sheet{
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;
+  box-sizing:border-box!important;padding:7mm 9mm 6mm!important;overflow:hidden!important;
+}
+.pef-modern-header{flex:0 0 auto!important;margin:0 0 3mm!important;padding:0 0 2mm!important}
+.pef-modern-header h1{font-size:12pt!important;line-height:1.35!important;padding:0!important}
+.pef-modern-content{
+  flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;
+  justify-content:space-between!important;gap:1.2mm!important;overflow:hidden!important;
+}
+.pef-modern-content>.pef-modern-grid{flex:0 0 auto!important;margin-top:0!important;gap:1.2mm!important}
+.pef-modern-content>.pef-modern-identifiers{flex:0 0 auto!important;margin-top:0!important;gap:2mm!important}
+.pef-modern-content>.pef-modern-bottom-row{flex:0 0 auto!important;margin-top:0!important;grid-template-columns:minmax(0,1fr) 38mm!important;gap:2.5mm!important}
+.pef-modern-field{min-width:0!important;min-height:0!important;gap:.6mm!important}
+.pef-modern-field>span{
+  display:inline-flex!important;align-self:flex-start!important;width:auto!important;max-width:100%!important;
+  min-height:0!important;padding:.45mm 1.3mm!important;border:1px solid #aab6bf!important;border-radius:.6mm!important;
+  background:#edf1f4!important;font-size:7.5pt!important;line-height:1.15!important;
+}
+.pef-modern-field>b{
+  min-height:7mm!important;padding:.6mm 1.4mm!important;border:1px solid #b7c0c7!important;
+  border-radius:.6mm!important;font-size:8.5pt!important;line-height:1.2!important;
+}
+.pef-district-value{grid-template-columns:minmax(0,1fr) 16mm!important;gap:1mm!important}
+.pef-employee-photo-frame{width:16mm!important;height:16mm!important;min-height:16mm!important;font-size:6pt!important}
+.pef-modern-barcode-card{min-height:19mm!important;padding:.8mm 2mm!important;gap:.5mm!important}
+.pef-modern-barcode-card>span{font-size:7pt!important}
+.pef-modern-barcode-card svg{height:10mm!important}
+.pef-modern-barcode-card b{font-size:8.5pt!important}
+.pef-modern-notes{gap:.7mm!important}
+.pef-modern-notes strong{font-size:7.5pt!important;padding:.6mm 2mm!important}
+.pef-modern-notes p{height:13mm!important;min-height:13mm!important;padding:1mm!important;font-size:8pt!important}
+.pef-modern-disclaimer{margin-top:.5mm!important;padding:.5mm 0!important;font-size:7pt!important;line-height:1.25!important}
+.pef-modern-qr-card{width:38mm!important;min-width:38mm!important;min-height:0!important;padding:1mm!important;gap:.7mm!important}
+.pef-modern-qr-card img{display:block!important;width:30mm!important;height:30mm!important;object-fit:contain!important;image-rendering:pixelated!important}
+.pef-modern-qr-card strong{font-size:7.5pt!important;line-height:1.2!important}
+.pef-modern-footer{
+  flex:0 0 13mm!important;box-sizing:border-box!important;display:grid!important;
+  grid-template-columns:minmax(0,1fr) 1fr minmax(0,1.3fr)!important;gap:2mm!important;
+  align-items:center!important;margin:3mm 0 0!important;padding:2mm 0 0!important;
+  border-top:1px solid #17384d!important;direction:rtl!important;font-size:8pt!important;line-height:1.25!important;
+}
+.pef-footer-date{grid-column:1!important;text-align:right!important;direction:rtl!important}
+.pef-footer-signature{grid-column:2!important;text-align:center!important;direction:ltr!important;font-size:8pt!important;white-space:nowrap!important}
+.pef-footer-count{grid-column:3!important;text-align:left!important;direction:rtl!important;font-size:7.5pt!important;line-height:1.3!important}
+@media print{
+ @page{size:A4 portrait;margin:0!important}
+ html,body{width:210mm!important;height:297mm!important;margin:0!important;padding:0!important;overflow:hidden!important}
+ .permanent-employee-print-page{position:absolute!important;top:0!important;right:0!important;width:210mm!important;margin:0!important;padding:0!important}
+ .pef-modern-sheet{width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important}
+ .pef-modern-content{justify-content:space-between!important}
+ .pef-modern-footer{break-inside:avoid!important;page-break-inside:avoid!important}
+}
