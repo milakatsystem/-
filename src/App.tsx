@@ -10,6 +10,7 @@ import DashboardEmployeeCount from './DashboardEmployeeCount'
 import AdminUserDataSummary from './AdminUserDataSummary'
 import AdminUsers from './AdminUsers'
 import AdminUserMonitoring from './AdminUserMonitoring'
+import { toArabicDigits, toLatinDigits } from './lib/digits'
 import RetirementPage from './RetirementPage'
 
 const sections = [
@@ -40,7 +41,7 @@ const sections = [
   { id: 'contract-qr', title: 'کۆدی QR ی فەرمانبەرانی گرێبەست', icon: Fingerprint, group: 'زانیاری و خزمەتگوزارییەکان' },
   { id: 'storage-monitor', title: 'چاودێری قەبارەی داتا و شوێنی پاشەکەوتکردن', icon: Database, group: 'زانیاری و خزمەتگوزارییەکان' },
 ]
-const digits = (s: string) => s.replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
+const digits = toLatinDigits
 const arabicDigits = (s: string) => String(s).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
 
 type User = { id?: string; email?: string; user_metadata?: { username?: string; display_name?: string } }
@@ -481,12 +482,12 @@ export default function App() {
       <div className="recovery-warning">ئاگاداربە! كۆدی فریاكەوتن، تەنها بۆ یەكجار بەكاردێت و بەكارهێنەر بۆ جارێكی تر دەبێت كۆدی فریاكەوتنی نوێ وەربگرێت، دوای چونەژوورەوە بۆ ناو سیستەمی میلاكات، تكایە سەردانی بەشی رێكخستنەكان بكە و پاشان وشەی نهێنی نوێ تۆمار بكە، تاكو توشی ئەم حاڵەتە نەبیتەوە.</div>
       <form onSubmit={verifyRecovery} className="recovery-page-form">
         <label>ناوی بەکارهێنەر</label>
-        <input ref={recoveryUsernameInputRef} value={recoveryUsername} onChange={e=>setRecoveryUsername(digits(e.target.value))} autoComplete="username" required/>
+        <input ref={recoveryUsernameInputRef} value={toArabicDigits(recoveryUsername)} onChange={e=>setRecoveryUsername(digits(e.target.value))} autoComplete="username" required/>
         <label>ناوی خوازراو</label>
         <input value={recoveryDisplayName} readOnly/>
         <label>کۆدی فریاکەوتن</label>
         <div className="recovery-code-row">
-          <input className="recovery-code-input" dir="ltr" inputMode="numeric" maxLength={6} value={recoveryToken} onChange={e=>setRecoveryToken(digits(e.target.value).replace(/[^0-9]/g,'').slice(0,6))} placeholder="000000" required/>
+          <input className="recovery-code-input" dir="ltr" inputMode="numeric" maxLength={6} value={toArabicDigits(recoveryToken)} onChange={e=>setRecoveryToken(digits(e.target.value).replace(/[^0-9]/g,'').slice(0,6))} placeholder="000000" required/>
           <button className="recovery-copy recovery-paste" type="button" onClick={async()=>{try{const pasted=await navigator.clipboard.readText();const clean=digits(pasted).replace(/[^0-9]/g,'').slice(0,6);if(clean)setRecoveryToken(clean);else setRecoveryError('لە کلیپبۆرددا کۆدی ژمارەیی نەدۆزرایەوە.')}catch{setRecoveryError('دەستگەیشتن بە کلیپبۆرد ڕێگەپێدراو نییە؛ کۆدەکە بە دەستی دابنێ.')}}}>دانانەوەی کۆد</button>
         </div>
         <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'چوونەژوورەوە'}</button>
@@ -495,7 +496,7 @@ export default function App() {
       <div className="recovery-issued-panel" dir="rtl">
         <label htmlFor="recovery-issued-code">کۆدی فریاکەوتن</label>
         <div className="recovery-code-row">
-          <input id="recovery-issued-code" className="recovery-code-input" dir="ltr" readOnly value={recoveryIssuedCode}/>
+          <input id="recovery-issued-code" className="recovery-code-input" dir="ltr" readOnly value={toArabicDigits(recoveryIssuedCode)}/>
           <button className="recovery-copy" type="button" onClick={copyRecoveryCode}>کۆدپی کردن</button>
         </div>
         <small>کۆدی فریاکەوتن لە خوارەوە پیشان دراوە، تکایە کۆپی بکە و لە خانەی کۆدی فریاکەوتنی سەرووتر دای بنێرەوە.</small>
@@ -530,7 +531,7 @@ export default function App() {
           </div>
           <form onSubmit={registerAccount} className="register-form">
             <label>ناوی بەکارهێنەر</label>
-            <input ref={registerUsernameInputRef} id="register-username" type="text" onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();registerPasswordInputRef.current?.focus()}}} value={registerUsername} onChange={e=>setRegisterUsername(digits(e.target.value))} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
+            <input ref={registerUsernameInputRef} id="register-username" type="text" onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();registerPasswordInputRef.current?.focus()}}} value={toArabicDigits(registerUsername)} onChange={e=>setRegisterUsername(digits(e.target.value))} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
             <label>وشەی نهێنی</label>
             <div className="password-field"><input data-password-field="true" ref={registerPasswordInputRef} dir="ltr" style={{textAlign:"left"}} type={showRegisterPassword ? "text" : "password"} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();registerConfirmPasswordInputRef.current?.focus()}}} value={registerPassword} onChange={e=>setRegisterPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="new-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowRegisterPassword(v=>!v);window.requestAnimationFrame(()=>{registerPasswordInputRef.current?.focus();registerPasswordInputRef.current?.setSelectionRange(0,0)})}} aria-label={showRegisterPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"}>{showRegisterPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
             <label>دووبارەی وشەی نهێنی</label>
@@ -547,7 +548,7 @@ export default function App() {
           </div>
           <form onSubmit={login}>
             <label>ناوی بەکارهێنەر</label>
-            <input ref={usernameInputRef} autoFocus type="text" onKeyDown={e=>{if(e.key==="Enter"&&!e.nativeEvent.isComposing){e.preventDefault();passwordInputRef.current?.focus()}}} value={username} onChange={e=>setUsername(digits(e.target.value))} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
+            <input ref={usernameInputRef} autoFocus type="text" onKeyDown={e=>{if(e.key==="Enter"&&!e.nativeEvent.isComposing){e.preventDefault();passwordInputRef.current?.focus()}}} value={toArabicDigits(username)} onChange={e=>setUsername(digits(e.target.value))} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
             <label>وشەی نهێنی</label>
             <div className="password-field"><input data-password-field="true" ref={passwordInputRef} dir="ltr" style={{textAlign:"left"}} type={showPassword ? "text" : "password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="current-password" inputMode="text" required/><button className="password-toggle" type="button" onClick={()=>{setShowPassword(v=>!v);passwordInputRef.current?.focus()}} aria-label={showPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showPassword ? "شاردنەوە" : "نیشاندان"}>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
             <button className="primary full login-submit" type="submit">چوونەژوورەوە</button>
