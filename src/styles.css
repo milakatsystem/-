@@ -1480,3 +1480,14 @@ footer{color:#91a8ba}
   .pef-overlay{display:block!important;position:absolute!important;inset:0!important;width:210mm!important;height:297mm!important;z-index:2!important}
 }
 
+
+/* Salary grade, stage and amount search layout */
+.salary-module-toolbar{display:flex;align-items:end;justify-content:flex-start;gap:12px;flex-wrap:wrap}
+.salary-search-grid{display:grid;grid-template-columns:minmax(105px,150px) minmax(105px,150px) minmax(180px,230px);gap:10px;flex:0 1 auto;min-width:0}
+.salary-search-item{display:flex;flex-direction:column;gap:6px;min-width:0}
+.salary-search-item label{font-size:11px;font-weight:700;color:#40566b}
+.salary-search-item input{width:100%;height:38px;min-width:0;box-sizing:border-box;border:1px solid #d5e0e9;border-radius:8px;background:#fff;padding:8px 10px;font:inherit;font-size:12px;color:#263e55;direction:ltr;text-align:right}
+.salary-search-item input:focus{outline:0;border-color:#6ba6d8;box-shadow:0 0 0 3px #6ba6d81c}
+.salary-search-buttons{display:flex;align-items:center;gap:8px;padding-bottom:1px}
+.salary-search-buttons .compact{height:38px;white-space:nowrap}
+@media(max-width:640px){.salary-module-toolbar{align-items:stretch;flex-direction:column}.salary-search-grid{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.salary-search-item label{font-size:10px}.salary-search-buttons{width:100%}.salary-search-buttons button{flex:1}}
