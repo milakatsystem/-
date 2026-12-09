@@ -11,6 +11,7 @@ import AdminUserDataSummary from './AdminUserDataSummary'
 import AdminUsers from './AdminUsers'
 import AdminUserMonitoring from './AdminUserMonitoring'
 import { toArabicDigits, toLatinDigits } from './lib/digits'
+import { toArabicDigits, toLatinDigits } from './lib/digits'
 import RetirementPage from './RetirementPage'
 
 const sections = [
@@ -580,12 +581,12 @@ export default function App() {
         </form> : <>
           <form onSubmit={verifyRecovery}>
             <label>ناوی بەکارهێنەر</label>
-            <input ref={recoveryUsernameInputRef} value={recoveryUsername} onChange={e=>setRecoveryUsername(digits(e.target.value))} autoComplete="username" required/>
+            <input ref={recoveryUsernameInputRef} value={toArabicDigits(recoveryUsername)} onChange={e=>setRecoveryUsername(digits(e.target.value))} autoComplete="username" required/>
             <label>ناوی خوازراو</label>
             <input value={recoveryDisplayName} readOnly/>
             <label>کۆدی فریاکەوتن</label>
             <div className="recovery-code-row">
-              <input className="recovery-code-input" dir="ltr" inputMode="numeric" maxLength={6} value={recoveryToken} onChange={e=>setRecoveryToken(digits(e.target.value).replace(/[^0-9]/g,'').slice(0,6))} placeholder="000000" required/>
+              <input className="recovery-code-input" dir="ltr" inputMode="numeric" maxLength={6} value={toArabicDigits(recoveryToken)} onChange={e=>setRecoveryToken(digits(e.target.value).replace(/[^0-9]/g,'').slice(0,6))} placeholder="000000" required/>
               <button className="recovery-copy recovery-paste" type="button" onClick={async()=>{try{const pasted=await navigator.clipboard.readText();const clean=digits(pasted).replace(/[^0-9]/g,'').slice(0,6);if(clean)setRecoveryToken(clean);else setRecoveryError('لە کلیپبۆرددا کۆدی ژمارەیی نەدۆزرایەوە.')}catch{setRecoveryError('دەستگەیشتن بە کلیپبۆرد ڕێگەپێدراو نییە؛ کۆدەکە بە دەستی دابنێ.')}}}>دانانەوەی کۆد</button>
             </div>
             <button className="primary full" type="submit" disabled={recoveryBusy}>{recoveryBusy ? 'تکایە چاوەڕێ بکە...' : 'چوونەژوورەوە'}</button>
@@ -594,7 +595,7 @@ export default function App() {
           <div className="recovery-issued-panel" dir="rtl">
             <label htmlFor="recovery-issued-code">کۆدی فریاکەوتن</label>
             <div className="recovery-code-row">
-              <input id="recovery-issued-code" className="recovery-code-input" dir="ltr" readOnly value={recoveryIssuedCode}/>
+              <input id="recovery-issued-code" className="recovery-code-input" dir="ltr" readOnly value={toArabicDigits(recoveryIssuedCode)}/>
               <button className="recovery-copy" type="button" onClick={()=>void navigator.clipboard?.writeText(recoveryIssuedCode)}>کۆدپی کردن</button>
             </div>
             <small>کۆدی فریاکەوتن لە خوارەوە پیشان دراوە، تکایە کۆپی بکە و لە خانەی کۆدی فریاکەوتنی سەرووتر دای بنێرەوە.</small>
