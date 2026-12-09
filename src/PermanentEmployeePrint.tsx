@@ -177,88 +177,78 @@ export default function PermanentEmployeePrint() {
 
     {selected && <article className="pef-modern-sheet" aria-label="فۆرمی چاپی فەرمانبەری هەمیشەیی">
       <header className="pef-modern-header">
-        <div className="pef-modern-mark">م</div>
-        <div className="pef-modern-heading">
-          <p>حکومەتی هەرێمی کوردستان - عێراق</p>
-          <p>وەزارەتی شارەوانی و گەشتوگوزار</p>
-          <p>بەڕێوەبەرایەتی گشتی ئاو و ئاوەڕۆ</p>
-          <h1>بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی</h1>
-          <h2>فۆرمی زانیاری فەرمانبەری هەمیشەیی</h2>
-        </div>
-        <div className="pef-modern-code">
-          <span>کۆدی سەرەکی</span>
-          <strong>{arabicDigits(mainCode || '—')}</strong>
-        </div>
+        <h1>فۆرﻣﻰ تایبەتمەند بە فەرمانبەرانی بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی - ﻣﯿﻼﮐﻰ ﻫﻪﻣﯿﺸﻪﯾﻰ</h1>
       </header>
 
-      <section className="pef-modern-section">
-        <h3><i>١</i> زانیاری فەرمانگە و پلە</h3>
-        <div className="pef-modern-grid pef-modern-grid-3">
-          <div className="pef-modern-field"><span>ناوی فەرمانگە</span><b>{displayDepartment}</b></div>
-          <div className="pef-modern-field"><span>ناوی قەزا</span><b>{displayDistrict}</b></div>
-          <div className="pef-modern-field"><span>پلە</span><b>{arabicDigits(display('grade'))}</b></div>
-          <div className="pef-modern-field"><span>قۆناغ</span><b>{arabicDigits(display('stage'))}</b></div>
-        </div>
-      </section>
+      <div className="pef-modern-grid pef-row-3">
+        <div className="pef-modern-field"><span>کۆدی سەرەکی</span><b>{toArabicDigits(mainCode || '—')}</b></div>
+        <div className="pef-modern-field"><span>ناوی قەزا</span><b>{displayDistrict}</b></div>
+        <div className="pef-modern-field"><span>ناوی فەرمانگە</span><b>{displayDepartment}</b></div>
+      </div>
 
-      <section className="pef-modern-section">
-        <h3><i>٢</i> زانیاری خوێندن و بڕوانامە</h3>
-        <div className="pef-modern-grid pef-modern-grid-3">
-          <div className="pef-modern-field"><span>بڕوانامە</span><b>{display('certificate')}</b></div>
-          <div className="pef-modern-field"><span>پسپۆڕی</span><b>{display('specialization')}</b></div>
-          <div className="pef-modern-field"><span>ساڵی بەدەستهێنانی بڕوانامە</span><b>{arabicDigits(display('certificate_year'))}</b></div>
-        </div>
-      </section>
+      <div className="pef-modern-grid pef-row-2 pef-row-spaced">
+        <div className="pef-modern-field"><span>پلە</span><b>{toArabicDigits(display('grade'))}</b></div>
+        <div className="pef-modern-field"><span>قۆناغ</span><b>{toArabicDigits(display('stage'))}</b></div>
+      </div>
 
-      <section className="pef-modern-section">
-        <h3><i>٣</i> ناسنامەی فەرمانبەر</h3>
-        <div className="pef-modern-grid pef-modern-grid-4">
-          <div className="pef-modern-field"><span>ناوی یەکەم</span><b>{display('first_name')}</b></div>
-          <div className="pef-modern-field"><span>ناوی دووەم</span><b>{display('second_name')}</b></div>
-          <div className="pef-modern-field"><span>ناوی سێیەم</span><b>{display('third_name')}</b></div>
-          <div className="pef-modern-field"><span>ناوی چوارەم</span><b>{display('fourth_name')}</b></div>
-          <div className="pef-modern-field"><span>ژمارەی فەرمانبەر</span><b>{arabicDigits(employeeNumber(selected))}</b></div>
-          <div className="pef-modern-field"><span>ڕەگەز</span><b>{display('gender')}</b></div>
-          <div className="pef-modern-field"><span>بەرواری لەدایکبوون</span><b>{arabicDigits(display('date_of_birth'))}</b></div>
-          <div className="pef-modern-field"><span>ناونیشانی فەرمانبەری</span><b>{display('employee_address')}</b></div>
-        </div>
-      </section>
+      <div className="pef-modern-grid pef-row-3 pef-row-spaced">
+        <div className="pef-modern-field"><span>بڕوانامە</span><b>{display('certificate')}</b></div>
+        <div className="pef-modern-field"><span>پسپۆڕی</span><b>{display('specialization')}</b></div>
+        <div className="pef-modern-field"><span>ساڵی بەدەستهێنان</span><b>{toArabicDigits(display('certificate_year'))}</b></div>
+      </div>
 
-      <section className="pef-modern-section">
-        <h3><i>٤</i> زانیاری دامەزراندن و نیشتەجێبوون</h3>
-        <div className="pef-modern-grid pef-modern-grid-3">
-          <div className="pef-modern-field"><span>بەرواری دامەزراندن</span><b>{arabicDigits(display('employment_date'))}</b></div>
-          <div className="pef-modern-field"><span>جۆری میلاک</span><b>{display('milak_type')}</b></div>
-          <div className="pef-modern-field"><span>شوێنی نیشتەجێبوون</span><b>{display('residence_address')}</b></div>
-        </div>
-      </section>
+      <div className="pef-modern-grid pef-row-5 pef-row-spaced">
+        <div className="pef-modern-field"><span>ژمارەی فەرمانبەر</span><b>{toArabicDigits(employeeNumber(selected))}</b></div>
+        <div className="pef-modern-field"><span>ناوی یەکەم</span><b>{display('first_name')}</b></div>
+        <div className="pef-modern-field"><span>ناوی دووەم</span><b>{display('second_name')}</b></div>
+        <div className="pef-modern-field"><span>ناوی سێیەم</span><b>{display('third_name')}</b></div>
+        <div className="pef-modern-field"><span>ناوی چوارەم</span><b>{display('fourth_name')}</b></div>
+      </div>
 
-      <section className="pef-modern-identifiers">
+      <div className="pef-modern-grid pef-row-2 pef-row-spaced">
+        <div className="pef-modern-field"><span>ڕەگەز</span><b>{display('gender')}</b></div>
+        <div className="pef-modern-field"><span>بەرواری لەدایکبوون</span><b>{toArabicDigits(display('date_of_birth'))}</b></div>
+      </div>
+
+      <div className="pef-modern-grid pef-row-1 pef-row-spaced">
+        <div className="pef-modern-field"><span>ناونیشانی فەرمانبەرێتی</span><b>{display('employee_address')}</b></div>
+      </div>
+
+      <div className="pef-modern-grid pef-row-3 pef-row-spaced">
+        <div className="pef-modern-field"><span>بەرواری دامەزراندن</span><b>{toArabicDigits(display('employment_date'))}</b></div>
+        <div className="pef-modern-field"><span>جۆری میلاک</span><b>{display('milak_type')}</b></div>
+        <div className="pef-modern-field"><span>شوێنی نیشتەجێبوون</span><b>{display('residence_address')}</b></div>
+      </div>
+
+      <div className="pef-modern-identifiers pef-row-spaced">
         <div className="pef-modern-barcode-card">
-          <span>کۆدی بایۆمەتری</span>
-          <svg ref={biometricRef} aria-label="بارکۆدی بایۆمەتری"/>
-          <b>{arabicDigits(biometric) || '—'}</b>
+          <span>کۆدی بایۆمێتری</span>
+          <svg ref={biometricRef} aria-label="بارکۆدی بایۆمێتری"/>
+          <b>{toArabicDigits(biometric) || '—'}</b>
         </div>
         <div className="pef-modern-barcode-card">
           <span>کۆدی UPN</span>
           <svg ref={upnRef} aria-label="بارکۆدی UPN"/>
-          <b>{arabicDigits(upn) || '—'}</b>
+          <b>{toArabicDigits(upn) || '—'}</b>
+        </div>
+      </div>
+
+      <div className="pef-modern-bottom-row pef-row-spaced">
+        <div className="pef-modern-notes">
+          <strong>تێبینی</strong>
+          <p>{display('notes') === '—' ? '—' : display('notes')}</p>
+          <div className="pef-modern-disclaimer">تێبینی: ئەم فۆرمە تەنها تایبەتمەندە بە فەرمانبەرانی بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی / ﻣﯿﻼﮐﻰ ﻫﻪﻣﯿﺸﻪﯾﻰ.</div>
         </div>
         <div className="pef-modern-qr-card">
           <canvas ref={qrRef} aria-label="کۆدی QR ی فەرمانبەر"/>
-          <span>کۆدی ناساندنی فەرمانبەر</span>
+          <strong>{employeeName(selected)}</strong>
         </div>
-      </section>
-
-      <section className="pef-modern-notes">
-        <strong>تێبینی</strong>
-        <p>{display('notes') === '—' ? '—' : display('notes')}</p>
-      </section>
+      </div>
 
       <footer className="pef-modern-footer">
-        <span>ئەم فۆرمە تایبەتە بە فەرمانبەرانی میلاکی هەمیشەیی</span>
-        <strong>{arabicDigits(employeeName(selected))}</strong>
-        <span>بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی</span>
+        <div className="pef-footer-date">{toArabicDigits(new Intl.DateTimeFormat('ku-IQ', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()))}</div>
+        <div className="pef-footer-signature">*Kargery-Milakat-Supervisor-2013</div>
+        <div className="pef-footer-count">ئەم فەرمانبەرە ژمارە {toArabicDigits(employees.findIndex(row => row.id === selected.id) + 1)} ـە لە کۆی {toArabicDigits(employees.length)} ژمارەی فەرمانبەر</div>
       </footer>
     </article>}
     {!selected && !loading && !error && <p className="muted pef-empty-state">بۆ پیشاندانی فۆرم، ژمارەی فەرمانبەر یان ناوی چواری بنووسە و گەڕان بکە.</p>}
