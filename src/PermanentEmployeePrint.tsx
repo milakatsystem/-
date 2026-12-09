@@ -101,6 +101,7 @@ export default function PermanentEmployeePrint() {
   const upn = String(fieldValue(selected, 'upn') ?? '')
   const displayDepartment = departmentName || '—'
   const displayDistrict = department?.district || selected?.district || selected?.form_data?.district || '—'
+  const employeePhoto = selected ? (selected.photo_url || selected.employee_photo_url || selected.photo || selected.avatar_url || selected.profile_image || selected.form_data?.photo_url || selected.form_data?.employee_photo_url || selected.form_data?.photo || selected.form_data?.avatar_url || selected.form_data?.profile_image || '') : ''
   const mainCode = department?.main_code || selected?.main_code || selected?.form_data?.main_code || ''
   const display = (key: string) => {
     const value = fieldValue(selected, key)
@@ -182,7 +183,15 @@ export default function PermanentEmployeePrint() {
 
       <div className="pef-modern-grid pef-row-3">
         <div className="pef-modern-field"><span>کۆدی سەرەکی</span><b>{toArabicDigits(mainCode || '—')}</b></div>
-        <div className="pef-modern-field"><span>ناوی قەزا</span><b>{displayDistrict}</b></div>
+        <div className="pef-modern-field pef-district-field">
+          <span>ناوی قەزا</span>
+          <div className="pef-district-value">
+            <b>{displayDistrict}</b>
+            <div className="pef-employee-photo-frame">
+              {employeePhoto ? <img src={employeePhoto} alt="وێنەی فەرمانبەر"/> : <span>وێنەی فەرمانبەر</span>}
+            </div>
+          </div>
+        </div>
         <div className="pef-modern-field"><span>ناوی فەرمانگە</span><b>{displayDepartment}</b></div>
       </div>
 
