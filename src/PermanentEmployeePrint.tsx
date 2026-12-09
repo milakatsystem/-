@@ -126,10 +126,30 @@ export default function PermanentEmployeePrint() {
       try { JsBarcode(upnRef.current, upn, { format: 'CODE128', displayValue: false, margin: 0, height: 48, width: 1.55, background: '#ffffff', lineColor: '#102536' }) }
       catch { if (upnRef.current) upnRef.current.innerHTML = '' }
     } else if (upnRef.current) upnRef.current.innerHTML = ''
-    if (qrPayload) {
-      QRCode.toDataURL(qrPayload, { width: 420, margin: 3, errorCorrectionLevel: 'H', color: { dark: '#102536', light: '#ffffff' } })
-        .then(url => { if (active) { setQrDataUrl(url); setQrReady(true) } })
-        .catch(() => { if (active) { setQrDataUrl(''); setQrReady(false); setError('دروستکردنی کۆدی QR سەرکەوتوو نەبوو.') } })
+    if (qrPayload && qrValues.length > 0) {
+      QRCode.toString(qrPayload, {
+        type: 'svg',
+        width: 420,
+        margin: 3,
+        errorCorrectionLevel: 'H',
+        color: { dark: '#102536', light: '#ffffff' }
+      })
+        .then(svg => {
+          if (!active) return
+          const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+          setQrDataUrl(svgUrl)
+          setQrReady(true)
+          setError('')
+        })
+        .catch(() => {
+          if (!active) return
+          setQrDataUrl('')
+          setQrReady(false)
+          setError('دروستکردنی کۆدی QR سەرکەوتوو نەبوو؛ تکایە فەرمانبەرەکە دووبارە هەڵبژێرە.')
+        })
+    } else {
+      setQrDataUrl('')
+      setQrReady(false)
     }
     return () => { active = false }
   }, [selectedId, qrPayload, biometric, upn])
