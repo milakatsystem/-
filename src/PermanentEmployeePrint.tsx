@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, Printer, Eraser, RefreshCw } from 'lucide-react'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
-import { PDFDocument } from 'pdf-lib'
 import { supabase } from './lib/supabase'
 import { toArabicDigits, toLatinDigits } from './lib/digits'
 
@@ -37,7 +36,6 @@ export default function PermanentEmployeePrint() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [qrReady, setQrReady] = useState(false)
-  const [pdfReady, setPdfReady] = useState(false)
   const searchRef = useRef<HTMLInputElement | null>(null)
   const biometricRef = useRef<SVGSVGElement | null>(null)
   const upnRef = useRef<SVGSVGElement | null>(null)
@@ -113,7 +111,7 @@ export default function PermanentEmployeePrint() {
   const overlayValue = (value: any, left: number, top: number, width: number, height: number) => <div className="pef-overlay-value" style={{ left: `${left + 0.55}mm`, top: `${top + 0.55}mm`, width: `${width - 1.1}mm`, height: `${height - 1.1}mm` }}>{arabicDigits(value || '—')}</div>
 
   useEffect(() => {
-    if (!selected) { setQrReady(false); setPdfReady(false); return }
+    if (!selected) { setQrReady(false); return }
     setQrReady(false)
     if (biometricRef.current && biometric) {
       try { JsBarcode(biometricRef.current, biometric, { format: 'CODE128', displayValue: false, margin: 0, height: 48, width: 1.55, background: '#ffffff', lineColor: '#102536' }) }
@@ -130,114 +128,9 @@ export default function PermanentEmployeePrint() {
     }
   }, [selectedId, qrPayload, biometric, upn])
 
-  async function printSelectedForm() {
-    if (!selected || !qrReady || !pdfReady) return
-    try {
-      await document.fonts.ready
-      const pdfResponse = await fetch(`${import.meta.env.BASE_URL}Hamishaiy_Info_Form.pdf`)
-      if (!pdfResponse.ok) throw new Error('PDF')
-      const pdfDoc = await PDFDocument.load(await pdfResponse.arrayBuffer())
-      const page = pdfDoc.getPages()[0]
-      const pageSize = page.getSize()
-      const scale = 8
-      const canvas = document.createElement('canvas')
-      canvas.width = 210 * scale
-      canvas.height = 297 * scale
-      const ctx = canvas.getContext('2d')
-      if (!ctx) throw new Error('Canvas')
-      ctx.scale(scale, scale)
-      ctx.textBaseline = 'middle'
-      ctx.direction = 'rtl'
-      ctx.fillStyle = '#111'
-      ctx.textAlign = 'center'
-      const drawText = (value: any, left: number, top: number, width: number, height: number, fontPx = 3.15) => {
-        ctx.fillStyle = '#fff'
-        ctx.fillRect(left, top, width, height)
-        const text = arabicDigits(value || '—')
-        let size = fontPx
-        ctx.font = `700 ${size}px "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif`
-        while (size > 1.7 && ctx.measureText(text).width > width - 1.5) {
-          size -= 0.15
-          ctx.font = `700 ${size}px "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif`
-        }
-        ctx.fillStyle = '#111'
-        ctx.fillText(text, left + width / 2, top + height / 2, width - 1.5)
-      }
-      const mm = (x: number, y: number, w: number, h: number, v: any, fs?: number) =>
-        drawText(v, x, y, w, h, fs)
-      mm(132.6,21.78,24.32,8.88,mainCode)
-      mm(51.39,44.62,74.23,9.73,displayDepartment)
-      mm(126.89,44.62,55.83,9.73,displayDistrict)
-      mm(143.6,67.46,17.34,9.52,display('stage'))
-      mm(163.9,67.46,17.76,9.52,display('grade'))
-      mm(9.52,88.61,48.01,10.36,display('certificate_year'))
-      mm(62.6,88.61,63.44,10.36,display('specialization'))
-      mm(127.73,88.61,53.5,10.36,display('certificate'))
-      mm(5.92,114.62,37.85,11,display('fourth_name'))
-      mm(44.62,114.62,37.64,11,display('third_name'))
-      mm(82.9,114.62,36.16,11,display('second_name'))
-      mm(120.12,114.62,38.7,11,display('first_name'))
-      mm(160.73,114.62,21.57,11,employeeNumber(selected))
-      mm(97.92,136.4,54.56,10.36,display('date_of_birth'))
-      mm(156.92,136.4,23.69,10.36,display('gender'))
-      mm(72.75,159.67,107.85,10.15,display('employee_address'))
-      mm(27.92,181.87,63.87,10.36,display('residence_address'))
-      mm(94.32,181.87,39.55,10.36,display('milak_type'))
-      mm(135.98,181.87,44.62,10.36,display('employment_date'))
-      const drawBarcode = async (svg: SVGSVGElement | null, left: number, top: number, width: number, value: string) => {
-        ctx.fillStyle = '#fff'
-        ctx.fillRect(left, top, width, 20.8)
-        if (svg && svg.innerHTML && value) {
-          const markup = new XMLSerializer().serializeToString(svg)
-          const bitmap = await createImageBitmap(new Blob([markup], { type: 'image/svg+xml' }))
-          ctx.drawImage(bitmap, left + 1, top + 1, width - 2, 15)
-          bitmap.close()
-        }
-        ctx.font = '900 2.9px Arial, sans-serif'
-        ctx.fillStyle = '#111'
-        ctx.textAlign = 'center'
-        ctx.fillText(arabicDigits(value || '—'), left + width / 2, top + 18.1, width - 2)
-      }
-      await drawBarcode(upnRef.current, 6.5, 204.2, 99.5, upn)
-      await drawBarcode(biometricRef.current, 110.9, 204.2, 68, biometric)
-      if (qrRef.current) {
-        ctx.fillStyle = '#fff'
-        ctx.fillRect(18.5, 228, 38, 38)
-        ctx.drawImage(qrRef.current, 18.5, 228, 38, 38)
-      }
-      mm(6.2,268.8,68,5.8,employeeName(selected),2.5)
-      const notes = display('notes') === '—' ? '' : display('notes')
-      ctx.fillStyle = '#fff'
-      ctx.fillRect(68,228.1,89,18.8)
-      ctx.font = '700 2.7px "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, sans-serif'
-      ctx.textAlign = 'right'
-      ctx.direction = 'rtl'
-      const noteWords = arabicDigits(notes).trim().split(/\s+/).filter(Boolean)
-      let line = ''
-      let y = 231
-      for (const word of noteWords) {
-        const test = line ? line + ' ' + word : word
-        if (ctx.measureText(test).width > 86 && line) {
-          ctx.fillStyle = '#111'; ctx.fillText(line, 155, y, 86); line = word; y += 4
-        } else line = test
-      }
-      if (line && y < 247) { ctx.fillStyle = '#111'; ctx.fillText(line, 155, y, 86) }
-      const png = await canvas.toDataURL('image/png')
-      const overlay = await pdfDoc.embedPng(png)
-      page.drawImage(overlay, { x: 0, y: 0, width: pageSize.width, height: pageSize.height })
-      const bytes = await pdfDoc.save()
-      const blob = new Blob([bytes], { type: 'application/pdf' })
-      const url = URL.createObjectURL(blob)
-      const opened = window.open(url, '_blank')
-      if (!opened) {
-        const link = document.createElement('a')
-        link.href = url
-        link.download = `فۆرمی-فەرمانبەر-${arabicDigits(employeeNumber(selected))}.pdf`
-        link.click()
-      }
-    } catch {
-      setError('دروستکردنی فۆرمی PDF سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')
-    }
+  function printSelectedForm() {
+    if (!selected || !qrReady) return
+    window.print()
   }
 
   function runSearch() {
@@ -274,7 +167,7 @@ export default function PermanentEmployeePrint() {
         <div className="searchbox"><Search size={18}/><input ref={searchRef} value={toArabicDigits(search)} onChange={event => { setSearch(arabicDigits(event.target.value)); setSearched(false); setSelectedId(''); setError('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); runSearch() } }} placeholder="ژمارەی فەرمانبەر یان ناوی چواری بنووسە..." autoComplete="off"/></div>
         <button type="button" className="primary compact" onClick={runSearch}><Search size={16}/> گەڕان</button>
         <button type="button" className="secondary compact" onClick={clearSearch}><Eraser size={16}/> پاککردنەوە</button>
-        <button type="button" className="primary compact pef-print-button" onClick={() => void printSelectedForm()} disabled={!selected || !qrReady || !pdfReady}><Printer size={16}/> چاپکردن</button>
+        <button type="button" className="primary compact pef-print-button" onClick={() => void printSelectedForm()} disabled={!selected || !qrReady}><Printer size={16}/> چاپکردن</button>
       </div>
       {loading && <p className="muted">چاوەڕێ بکە...</p>}
       {searched && searchMatches.length > 1 && !selected && <div className="pef-results">{searchMatches.slice(0, 80).map(row => <button type="button" key={row.id} onClick={() => chooseEmployee(row.id)}>{arabicDigits(employeeNumber(row))} | {employeeName(row)}</button>)}</div>}
@@ -282,41 +175,91 @@ export default function PermanentEmployeePrint() {
       {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(employeeNumber(selected))} | {employeeName(selected)}</strong>{(!qrReady || !pdfReady) && <span> — ئامادەکردنی فۆرمی چاپ...</span>}</p>}
     </div>
 
-    {selected && <article className="pef-sheet" aria-label="فۆرمی چاپی فەرمانبەری هەمیشەیی">
-      <iframe className="pef-pdf-background" title="فۆرمی بنەڕەتی فەرمانبەر" onLoad={() => setPdfReady(true)} src={`${import.meta.env.BASE_URL}Hamishaiy_Info_Form.pdf#toolbar=0&navpanes=0&scrollbar=0`} />
-      <div className="pef-overlay" dir="rtl">
-         
-        {overlayValue(mainCode, 132.6, 21.78, 24.32, 8.88)}
-        {overlayValue(displayDepartment, 51.39, 44.62, 74.23, 9.73)}
-        {overlayValue(displayDistrict, 126.89, 44.62, 55.83, 9.73)}
-        {overlayValue(display('stage'), 143.6, 67.46, 17.34, 9.52)}
-        {overlayValue(display('grade'), 163.9, 67.46, 17.76, 9.52)}
-        {overlayValue(display('certificate_year'), 9.52, 88.61, 48.01, 10.36)}
-        {overlayValue(display('specialization'), 62.6, 88.61, 63.44, 10.36)}
-        {overlayValue(display('certificate'), 127.73, 88.61, 53.5, 10.36)}
-        {overlayValue(display('fourth_name'), 5.92, 114.62, 37.85, 11)}
-        {overlayValue(display('third_name'), 44.62, 114.62, 37.64, 11)}
-        {overlayValue(display('second_name'), 82.9, 114.62, 36.16, 11)}
-        {overlayValue(display('first_name'), 120.12, 114.62, 38.7, 11)}
-        {overlayValue(employeeNumber(selected), 160.73, 114.62, 21.57, 11)}
-        {overlayValue(display('date_of_birth'), 97.92, 136.4, 54.56, 10.36)}
-        {overlayValue(display('gender'), 156.92, 136.4, 23.69, 10.36)}
-        {overlayValue(display('employee_address'), 72.75, 159.67, 107.85, 10.15)}
-        {overlayValue(display('residence_address'), 27.92, 181.87, 63.87, 10.36)}
-        {overlayValue(display('milak_type'), 94.32, 181.87, 39.55, 10.36)}
-        {overlayValue(display('employment_date'), 135.98, 181.87, 44.62, 10.36)}
-        <div className="pef-overlay-barcode" style={{left:'6.5mm',top:'204.2mm',width:'99.5mm',height:'20.8mm'}}>
+    {selected && <article className="pef-modern-sheet" aria-label="فۆرمی چاپی فەرمانبەری هەمیشەیی">
+      <header className="pef-modern-header">
+        <div className="pef-modern-mark">م</div>
+        <div className="pef-modern-heading">
+          <p>حکومەتی هەرێمی کوردستان - عێراق</p>
+          <p>وەزارەتی شارەوانی و گەشتوگوزار</p>
+          <p>بەڕێوەبەرایەتی گشتی ئاو و ئاوەڕۆ</p>
+          <h1>بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی</h1>
+          <h2>فۆرمی زانیاری فەرمانبەری هەمیشەیی</h2>
+        </div>
+        <div className="pef-modern-code">
+          <span>کۆدی سەرەکی</span>
+          <strong>{arabicDigits(mainCode || '—')}</strong>
+        </div>
+      </header>
+
+      <section className="pef-modern-section">
+        <h3><i>١</i> زانیاری فەرمانگە و پلە</h3>
+        <div className="pef-modern-grid pef-modern-grid-3">
+          <div className="pef-modern-field"><span>ناوی فەرمانگە</span><b>{displayDepartment}</b></div>
+          <div className="pef-modern-field"><span>ناوی قەزا</span><b>{displayDistrict}</b></div>
+          <div className="pef-modern-field"><span>پلە</span><b>{arabicDigits(display('grade'))}</b></div>
+          <div className="pef-modern-field"><span>قۆناغ</span><b>{arabicDigits(display('stage'))}</b></div>
+        </div>
+      </section>
+
+      <section className="pef-modern-section">
+        <h3><i>٢</i> زانیاری خوێندن و بڕوانامە</h3>
+        <div className="pef-modern-grid pef-modern-grid-3">
+          <div className="pef-modern-field"><span>بڕوانامە</span><b>{display('certificate')}</b></div>
+          <div className="pef-modern-field"><span>پسپۆڕی</span><b>{display('specialization')}</b></div>
+          <div className="pef-modern-field"><span>ساڵی بەدەستهێنانی بڕوانامە</span><b>{arabicDigits(display('certificate_year'))}</b></div>
+        </div>
+      </section>
+
+      <section className="pef-modern-section">
+        <h3><i>٣</i> ناسنامەی فەرمانبەر</h3>
+        <div className="pef-modern-grid pef-modern-grid-4">
+          <div className="pef-modern-field"><span>ناوی یەکەم</span><b>{display('first_name')}</b></div>
+          <div className="pef-modern-field"><span>ناوی دووەم</span><b>{display('second_name')}</b></div>
+          <div className="pef-modern-field"><span>ناوی سێیەم</span><b>{display('third_name')}</b></div>
+          <div className="pef-modern-field"><span>ناوی چوارەم</span><b>{display('fourth_name')}</b></div>
+          <div className="pef-modern-field"><span>ژمارەی فەرمانبەر</span><b>{arabicDigits(employeeNumber(selected))}</b></div>
+          <div className="pef-modern-field"><span>ڕەگەز</span><b>{display('gender')}</b></div>
+          <div className="pef-modern-field"><span>بەرواری لەدایکبوون</span><b>{arabicDigits(display('date_of_birth'))}</b></div>
+          <div className="pef-modern-field"><span>ناونیشانی فەرمانبەری</span><b>{display('employee_address')}</b></div>
+        </div>
+      </section>
+
+      <section className="pef-modern-section">
+        <h3><i>٤</i> زانیاری دامەزراندن و نیشتەجێبوون</h3>
+        <div className="pef-modern-grid pef-modern-grid-3">
+          <div className="pef-modern-field"><span>بەرواری دامەزراندن</span><b>{arabicDigits(display('employment_date'))}</b></div>
+          <div className="pef-modern-field"><span>جۆری میلاک</span><b>{display('milak_type')}</b></div>
+          <div className="pef-modern-field"><span>شوێنی نیشتەجێبوون</span><b>{display('residence_address')}</b></div>
+        </div>
+      </section>
+
+      <section className="pef-modern-identifiers">
+        <div className="pef-modern-barcode-card">
+          <span>کۆدی بایۆمەتری</span>
+          <svg ref={biometricRef} aria-label="بارکۆدی بایۆمەتری"/>
+          <b>{arabicDigits(biometric) || '—'}</b>
+        </div>
+        <div className="pef-modern-barcode-card">
+          <span>کۆدی UPN</span>
           <svg ref={upnRef} aria-label="بارکۆدی UPN"/>
           <b>{arabicDigits(upn) || '—'}</b>
         </div>
-        <div className="pef-overlay-barcode" style={{left:'110.9mm',top:'204.2mm',width:'68mm',height:'20.8mm'}}>
-          <svg ref={biometricRef} aria-label="بارکۆدی بایۆمێتری"/>
-          <b>{arabicDigits(biometric) || '—'}</b>
+        <div className="pef-modern-qr-card">
+          <canvas ref={qrRef} aria-label="کۆدی QR ی فەرمانبەر"/>
+          <span>کۆدی ناساندنی فەرمانبەر</span>
         </div>
-        <div className="pef-overlay-qr"><canvas ref={qrRef} aria-label="کۆدی QR ی فەرمانبەر"/></div>
-        <div className="pef-overlay-qrname">{arabicDigits(employeeName(selected))}</div>
-        <div className="pef-overlay-notes">{arabicDigits(display('notes') === '—' ? '' : display('notes'))}</div>
-      </div>
+      </section>
+
+      <section className="pef-modern-notes">
+        <strong>تێبینی</strong>
+        <p>{display('notes') === '—' ? '—' : display('notes')}</p>
+      </section>
+
+      <footer className="pef-modern-footer">
+        <span>ئەم فۆرمە تایبەتە بە فەرمانبەرانی میلاکی هەمیشەیی</span>
+        <strong>{arabicDigits(employeeName(selected))}</strong>
+        <span>بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی</span>
+      </footer>
     </article>}
     {!selected && !loading && !error && <p className="muted pef-empty-state">بۆ پیشاندانی فۆرم، ژمارەی فەرمانبەر یان ناوی چواری بنووسە و گەڕان بکە.</p>}
   </section>
