@@ -3,8 +3,9 @@ import { supabase } from './lib/supabase'
 
 type Employee = Record<string, any>
 type DateStep = 'first' | 'second'
-const arabic = (v: unknown) => String(v ?? '').replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
-const latin = (v: unknown) => String(v ?? '').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
+import { toArabicDigits, toLatinDigits } from './lib/digits'
+const arabic = toArabicDigits
+const latin = toLatinDigits
 const numeric = (v: unknown) => { const n=Number(latin(v)); return Number.isFinite(n)?n:Number.MAX_SAFE_INTEGER }
 const dateLabel = (v: unknown) => { if(!v)return ''; const p=String(v).slice(0,10).split(/[-/]/); return p.length===3?arabic(`${p[0]}/${p[1]}/${p[2]}`):arabic(v) }
 const toISO = (value:string) => {
