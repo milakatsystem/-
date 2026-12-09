@@ -11,7 +11,6 @@ import AdminUserDataSummary from './AdminUserDataSummary'
 import AdminUsers from './AdminUsers'
 import AdminUserMonitoring from './AdminUserMonitoring'
 import { toArabicDigits, toLatinDigits } from './lib/digits'
-import { toArabicDigits, toLatinDigits } from './lib/digits'
 import RetirementPage from './RetirementPage'
 
 const sections = [
