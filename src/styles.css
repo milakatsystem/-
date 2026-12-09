@@ -1491,3 +1491,31 @@ footer{color:#91a8ba}
 .salary-search-buttons{display:flex;align-items:center;gap:8px;padding-bottom:1px}
 .salary-search-buttons .compact{height:38px;white-space:nowrap}
 @media(max-width:640px){.salary-module-toolbar{align-items:stretch;flex-direction:column}.salary-search-grid{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.salary-search-item label{font-size:10px}.salary-search-buttons{width:100%}.salary-search-buttons button{flex:1}}
+
+
+/* High-contrast, larger text for the three salary search fields only */
+.salary-search-item label{
+  color:#fff!important;
+  font-size:15px!important;
+  font-weight:800!important;
+  line-height:1.7;
+}
+.salary-search-item input{
+  min-height:44px;
+  height:44px;
+  background:#17384d!important;
+  border:1px solid #58788f!important;
+  color:#fff!important;
+  font-size:17px!important;
+  font-weight:700;
+  caret-color:#fff;
+}
+.salary-search-item input::placeholder{
+  color:#d5e2eb!important;
+  opacity:1;
+  font-size:16px;
+}
+.salary-search-item input:focus{
+  border-color:#8fc5ef!important;
+  box-shadow:0 0 0 3px #8fc5ef35!important;
+}
