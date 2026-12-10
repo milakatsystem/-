@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Download } from 'lucide-react'
 import JSZip from 'jszip'
-import * as XLSX from 'xlsx'
+import ExcelJS from 'exceljs'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
 import { supabase } from './lib/supabase'
@@ -35,7 +35,7 @@ export default function PermanentWordExport(){
    ])
    if(deptRes.error)throw deptRes.error;if(gradeRes.error)throw gradeRes.error
    const depts=new Map((deptRes.data||[]).map((d:Row)=>[d.id,d]));const grades=new Map((gradeRes.data||[]).map((d:Row)=>[d.employee_id,d]))
-   const zip=new JSZip(),qrs=zip.folder('کۆدی-دووڕەهەندی')!,bars=zip.folder('بارکۆد')!,rows:Row[]=[]
+   const zip=new JSZip(),qrs=zip.folder('کۆدی-دووڕەهەندی')!,bars=zip.folder('بارکۆد')!,rows:Row[]=[];const imageAssets:{row:number;kind:'qr'|'barcode';blob:Blob}[]=[]
    for(let i=0;i<employees.length;i++){
     const r=employees[i],dep:any=depts.get(r.department_id)||{},gr:any=grades.get(r.id)||{}
     const full={...r,...gr,main_code:r.form_data?.main_code||dep.main_code||'',governorate:r.form_data?.governorate||dep.governorate||'',district:r.form_data?.district||dep.district||'',department_name:r.form_data?.department_name||dep.department_name||''}
@@ -47,10 +47,10 @@ export default function PermanentWordExport(){
      ['جۆری میلاک',fieldValue(full,'milak_type')||''],['ناوی فەرمانگە',full.department_name||'']
     ] as [string,string][]
     const qrFile=base+'.png',bioFile=base+'_بایۆمێتری.png',upnFile=base+'_یوپیئێن.png'
-    const qrDataUrl=await QRCode.toDataURL(JSON.stringify(Object.fromEntries(qrValues)),{width:420,margin:2,errorCorrectionLevel:'H',color:{dark:'#102536',light:'#ffffff'}});const qrBlob:Blob=await (await fetch(qrDataUrl)).blob();qrs.file(qrFile,qrBlob)
+    const qrDataUrl=await QRCode.toDataURL(JSON.stringify(Object.fromEntries(qrValues)),{width:420,margin:2,errorCorrectionLevel:'H',color:{dark:'#102536',light:'#ffffff'}});const qrBlob:Blob=await (await fetch(qrDataUrl)).blob();qrs.file(qrFile,qrBlob);imageAssets.push({row:i+2,kind:'qr',blob:qrBlob})
     const biometric=String(fieldValue(full,'biometric_code')||''),upn=String(fieldValue(full,'upn')||'')
-    if(biometric)bars.file(bioFile,await barcodePng(biometric))
-    if(upn)bars.file(upnFile,await barcodePng(upn))
+    if(biometric){const b=await barcodePng(biometric);bars.file(bioFile,b);imageAssets.push({row:i+2,kind:'barcode',blob:b})}
+    if(upn){const b=await barcodePng(upn);bars.file(upnFile,b);imageAssets.push({row:i+2,kind:'barcode',blob:b})}
     const out:Row={}
     for(const [key,label] of fields){let v=fieldValue(full,key);if(key==='salary_amount'&&v!==''&&v!==null)v=latin(v)+' دینار';if(/date/.test(key)&&v)v=qrDate(v);out[label]=latin(v)}
     out['وێنەی QR (ناونیشان)']='کۆدی-دووڕەهەندی/'+qrFile
@@ -58,9 +58,23 @@ export default function PermanentWordExport(){
     out['بارکۆدی UPN (ناونیشان)']=upn?'بارکۆد/'+upnFile:''
     rows.push(out)
    }
-   const sheet=XLSX.utils.json_to_sheet(rows);sheet['!cols']=Object.keys(rows[0]||{}).map(()=>({wch:24}))
-   const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,sheet,'فەرمانبەرانی هەمیشەیی')
-   zip.file('فەرمانبەرانی-هەمیشەیی.xlsx',XLSX.write(book,{bookType:'xlsx',type:'array'}))
+   const book=new ExcelJS.Workbook();book.creator='سیستەمی میلاكات';book.created=new Date()
+   const sheet=book.addWorksheet('فەرمانبەرانی هەمیشەیی',{views:[{rightToLeft:true,state:'frozen',ySplit:1}]})
+   const headers=Object.keys(rows[0]||{})
+   sheet.addRow(headers)
+   sheet.getRow(1).font={bold:true,color:{argb:'FFFFFFFF'},name:'Noto Naskh Arabic',size:11}
+   sheet.getRow(1).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF17364D'}}
+   sheet.getRow(1).alignment={vertical:'middle',horizontal:'center',wrapText:true}
+   sheet.getRow(1).height=34
+   sheet.columns=headers.map((_,i)=>({key:'c'+i,width:i>=24&&i<=26?19:i===27?15:22}))
+   rows.forEach((item,index)=>{const values=headers.map(h=>h==='بڕی مووچە'?salaryNumber(item[h]):h==='كۆی گشتی'?'':item[h]??'');const row=sheet.addRow(values);row.height=58;row.alignment={vertical:'middle',horizontal:'center',wrapText:true};row.font={name:'Noto Naskh Arabic',size:10,color:{argb:'FF172B3A'}};row.eachCell(cell=>{cell.border={bottom:{style:'hair',color:{argb:'FFD5DEE5'}}}})})
+   const qrCol=headers.indexOf('وێنەی QR (ناونیشان)'),bioCol=headers.indexOf('بارکۆدی بایۆمێتری (ناونیشان)'),upnCol=headers.indexOf('بارکۆدی UPN (ناونیشان)')
+   for(const asset of imageAssets){const base64=await new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(reader.error);reader.readAsDataURL(asset.blob)});const id=book.addImage({base64,extension:'png'});const col=asset.kind==='qr'?qrCol:(asset.row&&rows[asset.row-2]?.['بارکۆدی بایۆمێتری (ناونیشان)']?.includes('_بایۆمێتری')?bioCol:upnCol);sheet.addImage(id,{tl:{col,row:asset.row-1},ext:{width:asset.kind==='qr'?64:104,height:asset.kind==='qr'?64:54},editAs:'oneCell'})}
+   const salaryCol=headers.indexOf('بڕی مووچە')+1;if(salaryCol>0)sheet.getColumn(salaryCol).numFmt='#,##0 "دینار"'
+   const totalCol=headers.indexOf('كۆی گشتی')+1
+   if(totalCol>0&&rows.length){sheet.getCell(2,totalCol).value={formula:`COUNTA(E2:E${rows.length+1})`};sheet.getCell(2,totalCol).font={bold:true,color:{argb:'FF17364D'}};sheet.getColumn(totalCol).width=16}
+   const xlsx=await book.xlsx.writeBuffer()
+   zip.file('فەرمانبەرانی-هەمیشەیی.xlsx',xlsx)
    zip.file('ڕێنمایی.txt','ڕێنمایی بەکارهێنان بۆ وۆرد\n\n1) فایلەکە لە ZIP دەربهێنە و PermanentEmployees.xlsx و بوخچەکانی QR و Barcodes لە هەمان بوخچە بهێڵەوە.\n2) لە Word بچۆ بۆ بەشی تێکەڵکردنی زانیاری > هەڵبژاردنی وەرگرەکان > بەکارهێنانی لیستی ئامادە و PermanentEmployees.xlsx هەڵبژێرە.\n3) لە زیادکردنی خانەی تێکەڵکردن خانەکانی پێویست بۆ فۆرمەکەت زیاد بکە.\n4) بۆ QR و بارکۆد، لە Word خانەی خانەی پیشاندانی وێنە بەکاربهێنە و ناونیشانی وێنەکە لە ستوونی ناونیشانەکانی وێنە لە Excel وەربگرە؛ کۆدی دووڕەهەندی لە ستوونی وێنەی کۆدی دووڕەهەندی، بارکۆدی بایۆمێتری لە ستوونی بارکۆدی بایۆمێتری، و بارکۆدی یوپیئێن لە ستوونی بارکۆدی یوپیئێن.\n5) Mailings > تەواوکردنی تێکەڵکردن > دەستکاریکردنی بەڵگەنامە تاکەکان هەڵبژێرە؛ لە دۆکیومێنتی دەرچوو Ctrl+A و پاشان F9 بکە بۆ نوێکردنەوەی وێنەکان.\n6) پێش چاپی هەموو فەرمانبەران، تەنها 2 یان 3 تۆمار تاقی بکەرەوە.\n\nئەم فایلە تۆمارە چالاکەکانی فەرمانبەرانی هەمیشەیی لە کاتی دەرکردندا لەخۆدەگرێت.')
    const blob=await zip.generateAsync({type:'blob'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='فەرمانبەرانی-هەمیشەیی.zip';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)
    setMessage('دەرکردنی '+employees.length+' تۆمار تەواو بوو.')
