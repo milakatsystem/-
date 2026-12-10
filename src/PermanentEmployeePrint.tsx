@@ -3,11 +3,10 @@ import { Search, Printer, Eraser, RefreshCw } from 'lucide-react'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
 import { supabase } from './lib/supabase'
-import { toArabicDigits } from './lib/digits'
 
 type Row = Record<string, any>
-const arabicDigits = toArabicDigits
 const latinDigits = (value: string) => String(value ?? '').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
+const arabicDigits = latinDigits
 const normalizeDateValue = (value: any) => {
   const v = latinDigits(String(value || '')).trim()
   if (!v) return ''
@@ -23,9 +22,9 @@ const normalizeDateValue = (value: any) => {
   if (year < 1 || year > 9999 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return v
   return String(year).padStart(4, '0') + '/' + String(month).padStart(2, '0') + '/' + String(day).padStart(2, '0')
 }
-const dateToUi = (value: any) => toArabicDigits(normalizeDateValue(String(value ?? '').slice(0, 10).replace(/-/g, '/')))
+const dateToUi = (value: any) => latinDigits(normalizeDateValue(String(value ?? '').slice(0, 10).replace(/-/g, '/')))
 const kurdishMonths = ['کانوونی دووەم','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەممووز','ئاب','ئەیلوول','تشرینی یەکەم','تشرینی دووەم','کانوونی یەکەم']
-const kurdishDate = (date = new Date()) => toArabicDigits(`${date.getDate()}ی ${kurdishMonths[date.getMonth()]} ${date.getFullYear()}`)
+const kurdishDate = (date = new Date()) => latinDigits(`${date.getDate()}ی ${kurdishMonths[date.getMonth()]} ${date.getFullYear()}`)
 const employeeName = (r: Row) => ['first_name', 'second_name', 'third_name', 'fourth_name'].map(key => r[key] || r.form_data?.[key] || '').filter(Boolean).join(' ') || r.full_name || r.form_data?.full_name || ''
 const fieldValue = (r: Row | null, key: string) => r ? (r[key] || r.form_data?.[key] || '') : ''
 
@@ -222,7 +221,7 @@ export default function PermanentEmployeePrint() {
         <button type="button" className="secondary refresh-btn" onClick={() => void loadEmployees()}><RefreshCw size={15}/> نوێکردنەوە</button>
       </div>
       <div className="pef-search-row">
-        <div className="searchbox"><Search size={18}/><input ref={searchRef} value={toArabicDigits(search)} onChange={event => { setSearch(latinDigits(event.target.value)); setSearched(false); setSelectedId(''); setError('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); runSearch() } }} placeholder="ژمارەی فەرمانبەر یان ناوی چواری بنووسە..." autoComplete="off"/></div>
+        <div className="searchbox"><Search size={18}/><input ref={searchRef} value={latinDigits(search)} onChange={event => { setSearch(latinDigits(event.target.value)); setSearched(false); setSelectedId(''); setError('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); runSearch() } }} placeholder="ژمارەی فەرمانبەر یان ناوی چواری بنووسە..." autoComplete="off"/></div>
         <button type="button" className="primary compact" onClick={runSearch}><Search size={16}/> گەڕان</button>
         <button type="button" className="secondary compact" onClick={clearSearch}><Eraser size={16}/> پاککردنەوە</button>
         <button type="button" className="primary compact pef-print-button" onClick={() => void printSelectedForm()} disabled={!selected || !qrReady}><Printer size={16}/> چاپکردن</button>
@@ -240,7 +239,7 @@ export default function PermanentEmployeePrint() {
 
       <div className="pef-modern-content">
       <div className="pef-modern-grid pef-row-3">
-        <div className="pef-modern-field"><span>کۆدی سەرەکی</span><b>{toArabicDigits(mainCode || '—')}</b></div>
+        <div className="pef-modern-field"><span>کۆدی سەرەکی</span><b>{latinDigits(mainCode || '—')}</b></div>
         <div className="pef-modern-field pef-district-field">
           <span>ناوی قەزا</span>
           <div className="pef-district-value">
@@ -254,18 +253,18 @@ export default function PermanentEmployeePrint() {
       </div>
 
       <div className="pef-modern-grid pef-row-2 pef-row-spaced">
-        <div className="pef-modern-field"><span>پلە</span><b>{toArabicDigits(display('grade'))}</b></div>
-        <div className="pef-modern-field"><span>قۆناغ</span><b>{toArabicDigits(display('stage'))}</b></div>
+        <div className="pef-modern-field"><span>پلە</span><b>{latinDigits(display('grade'))}</b></div>
+        <div className="pef-modern-field"><span>قۆناغ</span><b>{latinDigits(display('stage'))}</b></div>
       </div>
 
       <div className="pef-modern-grid pef-row-3 pef-row-spaced">
         <div className="pef-modern-field"><span>بڕوانامە</span><b>{display('certificate')}</b></div>
         <div className="pef-modern-field"><span>پسپۆڕی</span><b>{display('specialization')}</b></div>
-        <div className="pef-modern-field"><span>ساڵی بەدەستهێنان</span><b>{toArabicDigits(display('certificate_year'))}</b></div>
+        <div className="pef-modern-field"><span>ساڵی بەدەستهێنان</span><b>{latinDigits(display('certificate_year'))}</b></div>
       </div>
 
       <div className="pef-modern-grid pef-row-5 pef-row-spaced">
-        <div className="pef-modern-field"><span>ژمارەی فەرمانبەر</span><b>{toArabicDigits(employeeNumber(selected))}</b></div>
+        <div className="pef-modern-field"><span>ژمارەی فەرمانبەر</span><b>{latinDigits(employeeNumber(selected))}</b></div>
         <div className="pef-modern-field"><span>ناوی یەکەم</span><b>{display('first_name')}</b></div>
         <div className="pef-modern-field"><span>ناوی دووەم</span><b>{display('second_name')}</b></div>
         <div className="pef-modern-field"><span>ناوی سێیەم</span><b>{display('third_name')}</b></div>
@@ -274,7 +273,7 @@ export default function PermanentEmployeePrint() {
 
       <div className="pef-modern-grid pef-row-2 pef-row-spaced">
         <div className="pef-modern-field"><span>ڕەگەز</span><b>{display('gender')}</b></div>
-        <div className="pef-modern-field"><span>بەرواری لەدایکبوون</span><b>{toArabicDigits(display('date_of_birth'))}</b></div>
+        <div className="pef-modern-field"><span>بەرواری لەدایکبوون</span><b>{latinDigits(display('date_of_birth'))}</b></div>
       </div>
 
       <div className="pef-modern-grid pef-row-1 pef-row-spaced">
@@ -282,7 +281,7 @@ export default function PermanentEmployeePrint() {
       </div>
 
       <div className="pef-modern-grid pef-row-3 pef-row-spaced">
-        <div className="pef-modern-field"><span>بەرواری دامەزراندن</span><b>{toArabicDigits(display('employment_date'))}</b></div>
+        <div className="pef-modern-field"><span>بەرواری دامەزراندن</span><b>{latinDigits(display('employment_date'))}</b></div>
         <div className="pef-modern-field"><span>جۆری میلاک</span><b>{display('milak_type')}</b></div>
         <div className="pef-modern-field"><span>شوێنی نیشتەجێبوون</span><b>{display('residence_address')}</b></div>
       </div>
@@ -291,12 +290,12 @@ export default function PermanentEmployeePrint() {
         <div className="pef-modern-barcode-card">
           <span>کۆدی بایۆمێتری</span>
           <svg ref={biometricRef} aria-label="بارکۆدی بایۆمێتری"/>
-          <b>{toArabicDigits(biometric) || '—'}</b>
+          <b>{latinDigits(biometric) || '—'}</b>
         </div>
         <div className="pef-modern-barcode-card">
           <span>کۆدی UPN</span>
           <svg ref={upnRef} aria-label="بارکۆدی UPN"/>
-          <b>{toArabicDigits(upn) || '—'}</b>
+          <b>{latinDigits(upn) || '—'}</b>
         </div>
       </div>
 
@@ -317,7 +316,7 @@ export default function PermanentEmployeePrint() {
       <footer className="pef-modern-footer">
         <div className="pef-footer-date">{kurdishDate()}</div>
         <div className="pef-footer-signature">*سەرپەرشتیاری میلاكات</div>
-        <div className="pef-footer-count">ئەم فەرمانبەرە ژمارە {toArabicDigits(String(employees.findIndex(row => row.id === selected.id) + 1))} ـە لە کۆی {toArabicDigits(String(employees.length))} ژمارەی فەرمانبەر</div>
+        <div className="pef-footer-count">ئەم فەرمانبەرە ژمارە {latinDigits(String(employees.findIndex(row => row.id === selected.id) + 1))} ـە لە کۆی {latinDigits(String(employees.length))} ژمارەی فەرمانبەر</div>
       </footer>
     </article>}
     {!selected && !loading && !error && <p className="muted pef-empty-state">بۆ پیشاندانی فۆرم، ژمارەی فەرمانبەر یان ناوی چواری بنووسە و گەڕان بکە.</p>}
