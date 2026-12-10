@@ -1890,3 +1890,116 @@ footer{color:#91a8ba}
  .permanent-employee-print-page .pef-qr-vector{width:19mm!important;height:19mm!important;min-width:19mm!important;min-height:19mm!important}
  .permanent-employee-print-page .pef-qr-vector svg{display:block!important;width:19mm!important;height:19mm!important}
 }
+
+
+/* Reliable A4 printing: never crop the employee form or its QR/barcodes. */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+@media print {
+  html, body, #root {
+    width: 210mm !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  .permanent-employee-print-page,
+  .permanent-employee-print-page * {
+    visibility: visible !important;
+  }
+  .permanent-employee-print-controls,
+  .pef-empty-state {
+    display: none !important;
+  }
+  .permanent-employee-print-page {
+    position: static !important;
+    display: block !important;
+    width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    background: #fff !important;
+  }
+  .permanent-employee-print-page .pef-modern-sheet {
+    position: relative !important;
+    display: flex !important;
+    box-sizing: border-box !important;
+    width: 210mm !important;
+    height: auto !important;
+    min-height: 297mm !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 8mm 9mm 7mm !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    break-after: avoid-page !important;
+    page-break-after: avoid !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+  .permanent-employee-print-page .pef-modern-sheet,
+  .permanent-employee-print-page .pef-modern-sheet * {
+    visibility: visible !important;
+  }
+  .permanent-employee-print-page .pef-official-header,
+  .permanent-employee-print-page .pef-employee-summary,
+  .permanent-employee-print-page .pef-form-section,
+  .permanent-employee-print-page .pef-codes-section,
+  .permanent-employee-print-page .pef-notes-section,
+  .permanent-employee-print-page .pef-official-footer {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .permanent-employee-print-page .pef-code-grid {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .permanent-employee-print-page .pef-code-panel svg {
+    display: block !important;
+    visibility: visible !important;
+    width: 100% !important;
+    height: 13mm !important;
+    overflow: visible !important;
+  }
+  .permanent-employee-print-page .pef-qr-panel,
+  .permanent-employee-print-page .pef-qr-vector {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    overflow: visible !important;
+  }
+  .permanent-employee-print-page .pef-qr-vector {
+    width: 19mm !important;
+    height: 19mm !important;
+    min-width: 19mm !important;
+    min-height: 19mm !important;
+  }
+  .permanent-employee-print-page .pef-qr-vector svg {
+    display: block !important;
+    visibility: visible !important;
+    width: 19mm !important;
+    height: 19mm !important;
+    max-width: none !important;
+    max-height: none !important;
+  }
+  .permanent-employee-print-page .pef-notes-section p {
+    height: auto !important;
+    min-height: 11mm !important;
+    overflow: visible !important;
+  }
+}
