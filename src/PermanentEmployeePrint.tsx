@@ -43,7 +43,8 @@ export default function PermanentEmployeePrint() {
   const qrSvgRef = useRef<HTMLDivElement | null>(null)
 
   async function loadEmployees() {
-    if (!supabase) {
+    const db = supabase
+    if (!db) {
       setError('پەیوەندی بە داتابەیس ئامادە نییە.')
       setLoading(false)
       return
@@ -54,7 +55,7 @@ export default function PermanentEmployeePrint() {
     const employeeRows: Row[] = []
     const pageSize = 1000
     for (let offset = 0; offset < 10000; offset += pageSize) {
-      const { data, error: employeeError } = await supabase
+      const { data, error: employeeError } = await db
         .from('employees')
         .select('*')
         .eq('employment_type', 'permanent')
@@ -73,12 +74,12 @@ export default function PermanentEmployeePrint() {
 
     // Department names and grade/stage are supplementary. A missing optional table
     // must never prevent the employee's core information form from being printed.
-    const departmentResult = await supabase.from('departments').select('id,main_code,governorate,district,department_name')
+    const departmentResult = await db.from('departments').select('id,main_code,governorate,district,department_name')
     // Fetch supplementary grade/stage records in bounded employee-ID batches.
     // This avoids Supabase's default row cap silently omitting details for larger workforces.
     const detailResults = await Promise.all(
       Array.from({ length: Math.ceil(employeeRows.length / 500) }, (_, index) =>
-        supabase.from('permanent_employee_details')
+        db.from('permanent_employee_details')
           .select('employee_id,grade,stage')
           .in('employee_id', employeeRows.slice(index * 500, (index + 1) * 500).map(row => row.id))
       )
