@@ -1832,3 +1832,61 @@ footer{color:#91a8ba}
  .permanent-employee-print-page .pef-qr-vector{width:20mm!important;height:20mm!important}
  .permanent-employee-print-page .pef-qr-vector svg{display:block!important;width:20mm!important;height:20mm!important}
 }
+
+
+/* Final print calibration: permanent employee form */
+.permanent-employee-print-page .pef-modern-sheet{width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;margin:16px auto!important;padding:8mm 9mm 7mm!important;display:flex!important;flex-direction:column!important;gap:0!important;overflow:hidden!important;background:#fff!important;border:1px solid #aebbc5!important;border-top:3px solid #203b50!important;border-radius:0!important;box-shadow:0 4px 18px rgba(20,40,55,.08)!important;color:#172b3a!important;font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,serif!important;line-height:1.3!important}
+.permanent-employee-print-page .pef-official-header{display:grid!important;grid-template-columns:1fr 1.45fr 1fr!important;gap:3mm!important;align-items:center!important;padding:0 0 3mm!important;border-bottom:1.5px solid #203b50!important}
+.permanent-employee-print-page .pef-official-heading{display:flex!important;flex-direction:column!important;gap:1mm!important;text-align:right!important}
+.permanent-employee-print-page .pef-official-heading strong{font-size:8pt!important;color:#203b50!important;font-weight:800!important}
+.permanent-employee-print-page .pef-official-heading span{font-size:7pt!important;color:#586d7c!important}
+.permanent-employee-print-page .pef-official-title{text-align:center!important}
+.permanent-employee-print-page .pef-official-title h1{margin:0!important;font-size:12pt!important;font-weight:900!important;color:#172f43!important;line-height:1.4!important}
+.permanent-employee-print-page .pef-official-title p{margin:1mm 0 0!important;font-size:7.5pt!important;color:#667987!important}
+.permanent-employee-print-page .pef-official-meta{display:flex!important;flex-direction:column!important;gap:1.5mm!important}
+.permanent-employee-print-page .pef-official-meta>div{display:flex!important;justify-content:space-between!important;gap:1mm!important;padding:1mm!important;border:1px solid #c6d0d7!important}
+.permanent-employee-print-page .pef-official-meta span{font-size:6.5pt!important;color:#586d7c!important}
+.permanent-employee-print-page .pef-official-meta b{font-size:7.5pt!important;color:#172f43!important}
+.permanent-employee-print-page .pef-employee-summary{display:grid!important;grid-template-columns:23mm minmax(0,1fr)!important;gap:0!important;align-items:stretch!important;margin:3mm 0!important;border:1px solid #aebbc5!important;background:#fff!important}
+.permanent-employee-print-page .pef-photo{width:23mm!important;height:26mm!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;border:0!important;border-left:1px solid #aebbc5!important;background:#f7f8f9!important;color:#687985!important;font-size:7pt!important}
+.permanent-employee-print-page .pef-photo img{width:100%!important;height:100%!important;object-fit:cover!important}
+.permanent-employee-print-page .pef-summary-table{display:grid!important;grid-template-columns:1.35fr 1fr!important;align-content:stretch!important}
+.permanent-employee-print-page .pef-summary-table>div{min-width:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:1.5mm!important;padding:1mm 1.5mm!important;border-bottom:1px solid #d6dee3!important}
+.permanent-employee-print-page .pef-summary-table>div:nth-child(odd){border-left:1px solid #d6dee3!important}
+.permanent-employee-print-page .pef-summary-table label,.permanent-employee-print-page .pef-form-grid label,.permanent-employee-print-page .pef-notes-section label{font-size:7pt!important;color:#526879!important;font-weight:700!important;white-space:nowrap!important}
+.permanent-employee-print-page .pef-summary-table b{font-size:7.5pt!important;color:#172f43!important;font-weight:800!important;text-align:left!important;overflow-wrap:anywhere!important}
+.permanent-employee-print-page .pef-form-section{flex:0 0 auto!important;margin:0 0 2.5mm!important;break-inside:avoid!important;page-break-inside:avoid!important}
+.permanent-employee-print-page .pef-form-section h2{margin:0 0 1mm!important;padding:1mm 1.5mm!important;background:#e9eef1!important;border-right:2px solid #233f53!important;color:#203b50!important;font-size:8.5pt!important;font-weight:900!important}
+.permanent-employee-print-page .pef-form-grid{display:grid!important;gap:0!important;border-top:1px solid #aebbc5!important;border-right:1px solid #aebbc5!important}
+.permanent-employee-print-page .pef-form-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.permanent-employee-print-page .pef-form-grid>div{box-sizing:border-box!important;min-width:0!important;min-height:10mm!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:.6mm!important;padding:1mm 1.5mm!important;border-left:1px solid #aebbc5!important;border-bottom:1px solid #aebbc5!important;background:#fff!important}
+.permanent-employee-print-page .pef-form-grid>div.wide{grid-column:span 3!important;min-height:9mm!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:3mm!important}
+.permanent-employee-print-page .pef-form-grid b{font-size:8pt!important;line-height:1.25!important;color:#182e3e!important;font-weight:700!important;overflow-wrap:anywhere!important}
+.permanent-employee-print-page .pef-code-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 27mm!important;gap:2mm!important;align-items:stretch!important}
+.permanent-employee-print-page .pef-code-panel{min-width:0!important;height:24mm!important;min-height:24mm!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:.5mm!important;padding:1mm 2mm!important;border:1px solid #aebbc5!important;background:#fff!important}
+.permanent-employee-print-page .pef-code-panel label{font-size:7pt!important;color:#526879!important;font-weight:700!important}
+.permanent-employee-print-page .pef-code-panel svg{display:block!important;width:100%!important;height:13mm!important}
+.permanent-employee-print-page .pef-code-panel b{font-family:Arial,sans-serif!important;font-size:8pt!important;color:#172f43!important}
+.permanent-employee-print-page .pef-qr-panel{height:24mm!important;min-height:24mm!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:.3mm!important;padding:.5mm!important;border:1px solid #aebbc5!important;background:#fff!important}
+.permanent-employee-print-page .pef-qr-vector{display:flex!important;width:19mm!important;height:19mm!important;min-width:19mm!important;min-height:19mm!important;align-items:center!important;justify-content:center!important;background:#fff!important}
+.permanent-employee-print-page .pef-qr-vector svg{display:block!important;width:19mm!important;height:19mm!important;max-width:none!important;max-height:none!important;shape-rendering:crispEdges!important}
+.permanent-employee-print-page .pef-qr-panel span{font-size:6pt!important;color:#526879!important}
+.permanent-employee-print-page .pef-notes-section{flex:0 0 auto!important;display:flex!important;flex-direction:column!important;gap:.8mm!important;margin-top:2mm!important}
+.permanent-employee-print-page .pef-notes-section p{height:11mm!important;min-height:11mm!important;margin:0!important;padding:1mm 1.5mm!important;border:1px solid #aebbc5!important;background:#fff!important;color:#172f43!important;font-size:7.5pt!important;white-space:pre-wrap!important;overflow:hidden!important;overflow-wrap:anywhere!important}
+.permanent-employee-print-page .pef-official-footer{flex:0 0 auto!important;display:grid!important;grid-template-columns:1.2fr 1fr 1fr!important;gap:4mm!important;margin-top:auto!important;padding-top:2mm!important;border-top:1px solid #233f53!important}
+.permanent-employee-print-page .pef-official-footer>div{min-height:14mm!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:1mm!important}
+.permanent-employee-print-page .pef-official-footer span{font-size:7pt!important;color:#344d5f!important;font-weight:700!important}
+.permanent-employee-print-page .pef-official-footer i{display:block!important;width:80%!important;height:6mm!important;border-bottom:1px solid #526879!important}
+.permanent-employee-print-page .pef-official-footer b{font-size:7.5pt!important;color:#172f43!important}
+@media print{
+ html,body{width:210mm!important;height:297mm!important;min-width:210mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+ body *{visibility:hidden!important}
+ .permanent-employee-print-page,.permanent-employee-print-page *{visibility:visible!important}
+ .permanent-employee-print-controls{display:none!important}
+ .permanent-employee-print-page{position:absolute!important;top:0!important;right:0!important;width:210mm!important;height:297mm!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important}
+ .permanent-employee-print-page .pef-modern-sheet{display:flex!important;position:relative!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;margin:0!important;padding:8mm 9mm 7mm!important;border:0!important;border-top:3px solid #203b50!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ .permanent-employee-print-page .pef-official-header,.permanent-employee-print-page .pef-employee-summary,.permanent-employee-print-page .pef-form-section,.permanent-employee-print-page .pef-codes-section,.permanent-employee-print-page .pef-notes-section,.permanent-employee-print-page .pef-official-footer{break-inside:avoid!important;page-break-inside:avoid!important}
+ .permanent-employee-print-page .pef-qr-panel,.permanent-employee-print-page .pef-qr-vector,.permanent-employee-print-page .pef-qr-vector svg{display:flex!important;visibility:visible!important;opacity:1!important}
+ .permanent-employee-print-page .pef-qr-vector{width:19mm!important;height:19mm!important;min-width:19mm!important;min-height:19mm!important}
+ .permanent-employee-print-page .pef-qr-vector svg{display:block!important;width:19mm!important;height:19mm!important}
+}
