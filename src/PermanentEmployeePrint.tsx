@@ -42,7 +42,7 @@ export default function PermanentEmployeePrint() {
   const searchRef = useRef<HTMLInputElement | null>(null)
   const biometricRef = useRef<SVGSVGElement | null>(null)
   const upnRef = useRef<SVGSVGElement | null>(null)
-  const qrSvgRef = useRef<HTMLDivElement | null>(null)
+  const printRootRef = useRef<HTMLElement | null>(null)
 
   async function loadEmployees() {
     const db = supabase
@@ -190,7 +190,7 @@ export default function PermanentEmployeePrint() {
     }
 
     await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()))
-    const qrSvgElement = qrSvgRef.current?.querySelector('svg')
+    const qrSvgElement = printRootRef.current?.querySelector('.pfd-qr-content svg') as SVGSVGElement | null
     if (!qrSvgElement || !qrSvgElement.querySelector('path, rect')) {
       setError('کۆدی QR لە فۆرمدا ئامادە نییە؛ تکایە فەرمانبەرەکە دووبارە هەڵبژێرە.')
       return
@@ -223,7 +223,7 @@ export default function PermanentEmployeePrint() {
     setSearched(true)
   }
 
-  return <section className="panel data-module permanent-employee-print-page" dir="rtl">
+  return <section ref={printRootRef} className="panel data-module permanent-employee-print-page" dir="rtl">
     <div className="permanent-employee-print-controls">
       <div className="panel-head">
         <div><h2>چاپی فۆرمی فەرمانبەری هەمیشەیی</h2><p className="muted">فەرمانبەر هەڵبژێرە و فۆرمی زانیارییەکانی چاپ بکە.</p></div>
