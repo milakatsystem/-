@@ -1628,3 +1628,51 @@ footer{color:#91a8ba}
  .pef-modern-qr-card img{display:block!important;visibility:visible!important;width:35mm!important;height:35mm!important}
  .pef-modern-field>span,.pef-modern-field>b,.pef-modern-notes p,.pef-modern-qr-card,.pef-modern-barcode-card{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
 }
+
+/* Permanent employee form — professional institutional A4 redesign */
+.permanent-employee-print-page{background:#f1f5f8!important;padding:18px!important;border-radius:12px!important}
+.permanent-employee-print-controls{background:#fff!important;border:1px solid #d8e1e9!important;border-radius:12px!important;padding:18px!important;box-shadow:0 4px 16px rgba(22,43,61,.06)!important}
+.permanent-employee-print-controls .panel-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important;margin:0 0 16px!important;padding:0 0 14px!important;border-bottom:1px solid #e5ebf0!important}
+.permanent-employee-print-controls .panel-head h2{margin:0!important;color:#15344a!important;font-size:18px!important;font-weight:900!important}
+.permanent-employee-print-controls .panel-head p{margin:5px 0 0!important;color:#65798a!important;font-size:12px!important}
+.pef-search-row{display:grid!important;grid-template-columns:minmax(240px,1fr) auto auto auto!important;gap:9px!important;align-items:center!important}
+.pef-search-row .searchbox{min-height:44px!important;border:1px solid #cbd7e1!important;border-radius:8px!important;background:#fbfdff!important;padding:0 12px!important}
+.pef-search-row input{min-height:42px!important;font-size:13px!important;color:#1a3347!important}
+.pef-search-row button{min-height:42px!important;border-radius:8px!important;padding:0 15px!important;font-weight:800!important}
+.pef-results{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin-top:12px!important}
+.pef-results button{padding:11px 13px!important;border:1px solid #d8e2e9!important;border-radius:8px!important;background:#fff!important;text-align:right!important;color:#20394d!important;font-weight:700!important}
+.pef-selected-employee{margin:12px 0 0!important;padding:10px 13px!important;border-right:3px solid #b58b50!important;border-radius:5px!important;background:#f6f9fb!important;color:#3e5668!important;font-size:12px!important}
+.pef-modern-sheet{position:relative!important;border:1px solid #cbd6df!important;border-top:5px solid #17384d!important;border-radius:3px!important;box-shadow:0 12px 34px rgba(20,43,61,.12)!important}
+.pef-modern-header{padding:1mm 0 3mm!important;border-bottom:2px solid #b58b50!important;text-align:center!important}
+.pef-modern-header h1{color:#17384d!important;font-size:13pt!important;letter-spacing:0!important}
+.pef-modern-header h1 span:first-child{font-size:9pt!important;font-weight:700!important;color:#607486!important}
+.pef-modern-header h1 span:last-child{font-size:13pt!important;font-weight:900!important;color:#17384d!important}
+.pef-modern-content{gap:2.2mm!important}
+.pef-modern-grid{gap:2.2mm!important}
+.pef-modern-field>span{align-self:stretch!important;display:block!important;padding:1mm 1.7mm!important;border:0!important;border-right:2px solid #b58b50!important;border-radius:0!important;background:#edf2f6!important;color:#425d70!important;font-size:7.6pt!important;line-height:1.2!important}
+.pef-modern-field>b{min-height:8.2mm!important;padding:1.2mm 1.7mm!important;border:1px solid #d5dfe7!important;border-radius:1px!important;background:#fff!important;color:#182f42!important;font-size:9.2pt!important;font-weight:800!important}
+.pef-district-value>b{min-height:17mm!important}
+.pef-employee-photo-frame{border:1px solid #b58b50!important;background:#f4f7f9!important}
+.pef-modern-identifiers{gap:3mm!important}
+.pef-modern-barcode-card{border:1px solid #cbd6df!important;border-top:2px solid #b58b50!important;border-radius:2px!important;background:#f9fbfc!important}
+.pef-modern-barcode-card>span{color:#3b566a!important;font-size:8pt!important}
+.pef-modern-barcode-card svg{height:13mm!important}
+.pef-modern-barcode-card b{color:#17384d!important;font-size:9.5pt!important}
+.pef-modern-notes strong{border:0!important;border-right:2px solid #b58b50!important;border-radius:0!important;background:#edf2f6!important;color:#425d70!important;text-align:right!important}
+.pef-modern-notes p{border:1px solid #d5dfe7!important;border-radius:1px!important;background:#fff!important}
+.pef-modern-qr-card{border:1px solid #cbd6df!important;border-top:2px solid #b58b50!important;border-radius:2px!important;background:#fff!important}
+.pef-modern-qr-card strong{color:#17384d!important;font-size:8pt!important}
+.pef-modern-footer{display:grid!important;grid-template-columns:1fr 1fr 1.3fr!important;gap:3mm!important;align-items:center!important;margin-top:3mm!important;padding-top:2.5mm!important;border-top:1px solid #cbd6df!important;color:#435b6d!important;font-size:8pt!important}
+.pef-footer-signature{color:#17384d!important;font-weight:900!important}
+.pef-footer-count{text-align:left!important}
+@media(max-width:800px){
+ .permanent-employee-print-page{padding:10px!important}
+ .pef-search-row{grid-template-columns:1fr 1fr!important}
+ .pef-search-row .searchbox{grid-column:1/-1!important}
+ .pef-results{grid-template-columns:1fr!important}
+}
+@media print{
+ .permanent-employee-print-page{padding:0!important;background:#fff!important}
+ .pef-modern-sheet{border:0!important;border-top:4px solid #17384d!important;border-radius:0!important;box-shadow:none!important}
+ .pef-modern-footer{display:grid!important;grid-template-columns:1fr 1fr 1.3fr!important}
+}
