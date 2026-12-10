@@ -35,7 +35,7 @@ export default function PermanentWordExport(){
    ])
    if(deptRes.error)throw deptRes.error;if(gradeRes.error)throw gradeRes.error
    const depts=new Map((deptRes.data||[]).map((d:Row)=>[d.id,d]));const grades=new Map((gradeRes.data||[]).map((d:Row)=>[d.employee_id,d]))
-   const zip=new JSZip(),qrs=zip.folder('QR')!,bars=zip.folder('Barcodes')!,rows:Row[]=[]
+   const zip=new JSZip(),qrs=zip.folder('کۆدی-دووڕەهەندی')!,bars=zip.folder('بارکۆد')!,rows:Row[]=[]
    for(let i=0;i<employees.length;i++){
     const r=employees[i],dep:any=depts.get(r.department_id)||{},gr:any=grades.get(r.id)||{}
     const full={...r,...gr,main_code:r.form_data?.main_code||dep.main_code||'',governorate:r.form_data?.governorate||dep.governorate||'',district:r.form_data?.district||dep.district||'',department_name:r.form_data?.department_name||dep.department_name||''}
@@ -46,23 +46,23 @@ export default function PermanentWordExport(){
      ['بەرواری دامەزراندن',qrDate(fieldValue(full,'employment_date'))],['کۆدی UPN',fieldValue(full,'upn')||''],
      ['جۆری میلاک',fieldValue(full,'milak_type')||''],['ناوی فەرمانگە',full.department_name||'']
     ] as [string,string][]
-    const qrFile=base+'.png',bioFile=base+'_biometric.png',upnFile=base+'_upn.png'
+    const qrFile=base+'.png',bioFile=base+'_بایۆمێتری.png',upnFile=base+'_یوپیئێن.png'
     const qrDataUrl=await QRCode.toDataURL(JSON.stringify(Object.fromEntries(qrValues)),{width:420,margin:2,errorCorrectionLevel:'H',color:{dark:'#102536',light:'#ffffff'}});const qrBlob:Blob=await (await fetch(qrDataUrl)).blob();qrs.file(qrFile,qrBlob)
     const biometric=String(fieldValue(full,'biometric_code')||''),upn=String(fieldValue(full,'upn')||'')
     if(biometric)bars.file(bioFile,await barcodePng(biometric))
     if(upn)bars.file(upnFile,await barcodePng(upn))
     const out:Row={}
     for(const [key,label] of fields){let v=fieldValue(full,key);if(key==='salary_amount'&&v!==''&&v!==null)v=latin(v)+' دینار';if(/date/.test(key)&&v)v=qrDate(v);out[label]=latin(v)}
-    out['وێنەی QR (ناونیشان)']='QR/'+qrFile
-    out['بارکۆدی بایۆمێتری (ناونیشان)']=biometric?'Barcodes/'+bioFile:''
-    out['بارکۆدی UPN (ناونیشان)']=upn?'Barcodes/'+upnFile:''
+    out['وێنەی QR (ناونیشان)']='کۆدی-دووڕەهەندی/'+qrFile
+    out['بارکۆدی بایۆمێتری (ناونیشان)']=biometric?'بارکۆد/'+bioFile:''
+    out['بارکۆدی UPN (ناونیشان)']=upn?'بارکۆد/'+upnFile:''
     rows.push(out)
    }
    const sheet=XLSX.utils.json_to_sheet(rows);sheet['!cols']=Object.keys(rows[0]||{}).map(()=>({wch:24}))
    const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,sheet,'فەرمانبەرانی هەمیشەیی')
-   zip.file('PermanentEmployees.xlsx',XLSX.write(book,{bookType:'xlsx',type:'array'}))
-   zip.file('ڕێنمایی.txt','ڕێنمایی بەکارهێنان بۆ Word Mailings\n\n1) فایلەکە لە ZIP دەربهێنە و PermanentEmployees.xlsx و بوخچەکانی QR و Barcodes لە هەمان بوخچە بهێڵەوە.\n2) لە Word بچۆ بۆ Mailings > Select Recipients > Use an Existing List و PermanentEmployees.xlsx هەڵبژێرە.\n3) لە Insert Merge Field خانەکانی پێویست بۆ فۆرمەکەت زیاد بکە.\n4) بۆ QR و بارکۆد، لە Word خانەی INCLUDEPICTURE بەکاربهێنە و ناونیشانی وێنەکە لە ستوونی ناونیشانەکانی وێنە لە Excel وەربگرە؛ QR لە ستوونی وێنەی QR، بارکۆدی بایۆمێتری لە ستوونی بارکۆدی بایۆمێتری، و بارکۆدی UPN لە ستوونی بارکۆدی UPN.\n5) Mailings > Finish & Merge > Edit Individual Documents هەڵبژێرە؛ لە دۆکیومێنتی دەرچوو Ctrl+A و پاشان F9 بکە بۆ نوێکردنەوەی وێنەکان.\n6) پێش چاپی هەموو فەرمانبەران، تەنها 2 یان 3 تۆمار تاقی بکەرەوە.\n\nئەم فایلە تۆمارە چالاکەکانی فەرمانبەرانی هەمیشەیی لە کاتی دەرکردندا لەخۆدەگرێت.')
-   const blob=await zip.generateAsync({type:'blob'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Milakat_Word_Mailings.zip';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)
+   zip.file('فەرمانبەرانی-هەمیشەیی.xlsx',XLSX.write(book,{bookType:'xlsx',type:'array'}))
+   zip.file('ڕێنمایی.txt','ڕێنمایی بەکارهێنان بۆ وۆرد\n\n1) فایلەکە لە ZIP دەربهێنە و PermanentEmployees.xlsx و بوخچەکانی QR و Barcodes لە هەمان بوخچە بهێڵەوە.\n2) لە Word بچۆ بۆ بەشی تێکەڵکردنی زانیاری > هەڵبژاردنی وەرگرەکان > بەکارهێنانی لیستی ئامادە و PermanentEmployees.xlsx هەڵبژێرە.\n3) لە زیادکردنی خانەی تێکەڵکردن خانەکانی پێویست بۆ فۆرمەکەت زیاد بکە.\n4) بۆ QR و بارکۆد، لە Word خانەی خانەی پیشاندانی وێنە بەکاربهێنە و ناونیشانی وێنەکە لە ستوونی ناونیشانەکانی وێنە لە Excel وەربگرە؛ کۆدی دووڕەهەندی لە ستوونی وێنەی کۆدی دووڕەهەندی، بارکۆدی بایۆمێتری لە ستوونی بارکۆدی بایۆمێتری، و بارکۆدی یوپیئێن لە ستوونی بارکۆدی یوپیئێن.\n5) Mailings > تەواوکردنی تێکەڵکردن > دەستکاریکردنی بەڵگەنامە تاکەکان هەڵبژێرە؛ لە دۆکیومێنتی دەرچوو Ctrl+A و پاشان F9 بکە بۆ نوێکردنەوەی وێنەکان.\n6) پێش چاپی هەموو فەرمانبەران، تەنها 2 یان 3 تۆمار تاقی بکەرەوە.\n\nئەم فایلە تۆمارە چالاکەکانی فەرمانبەرانی هەمیشەیی لە کاتی دەرکردندا لەخۆدەگرێت.')
+   const blob=await zip.generateAsync({type:'blob'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='فەرمانبەرانی-هەمیشەیی.zip';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)
    setMessage('دەرکردنی '+employees.length+' تۆمار تەواو بوو.')
   }catch(e:any){setMessage('دەرکردن سەرکەوتوو نەبوو: '+String(e?.message||'هەڵەی نەناسراو'))}
   finally{setBusy(false)}
