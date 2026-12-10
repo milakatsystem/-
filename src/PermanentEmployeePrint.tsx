@@ -295,7 +295,7 @@ export default function PermanentEmployeePrint() {
 
       <footer className="pef-modern-footer">
         <div className="pef-footer-date">{kurdishDate()}</div>
-        <div className="pef-footer-signature">*Kargery-Milakat-Supervisor-2013</div>
+        <div className="pef-footer-signature">*سەرپەرشتیاری میلاكات</div>
         <div className="pef-footer-count">ئەم فەرمانبەرە ژمارە {latinDigits(String(employees.findIndex(row => row.id === selected.id) + 1))} ـە لە کۆی {latinDigits(String(employees.length))} ژمارەی فەرمانبەر</div>
       </footer>
     </article>}
