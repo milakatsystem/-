@@ -52,24 +52,44 @@ export default function PermanentEmployeePrint() {
     }
     setLoading(true)
     setError('')
-    const [employeeResult, departmentResult, detailResult] = await Promise.all([
-      supabase.from('employees').select('*').eq('employment_type', 'permanent').order('employee_no', { ascending: true }).limit(2000),
+    // Read the employee table in pages so records beyond the first 2,000 are not silently omitted.
+    const employeeRows: Row[] = []
+    const pageSize = 1000
+    for (let offset = 0; offset < 10000; offset += pageSize) {
+      const { data, error: employeeError } = await supabase
+        .from('employees')
+        .select('*')
+        .eq('employment_type', 'permanent')
+        .order('employee_no', { ascending: true })
+        .range(offset, offset + pageSize - 1)
+      if (employeeError) {
+        setError('بارکردنی زانیاریی فەرمانبەرانی هەمیشەیی سەرکەوتوو نەبوو. تکایە پەیوەندی داتابەیس بپشکنە و دووبارە هەوڵ بدە.')
+        setEmployees([])
+        setDepartments([])
+        setLoading(false)
+        return
+      }
+      employeeRows.push(...(data || []))
+      if (!data || data.length < pageSize) break
+    }
+
+    // Department names and grade/stage are supplementary. A missing optional table
+    // must never prevent the employee's core information form from being printed.
+    const [departmentResult, detailResult] = await Promise.all([
       supabase.from('departments').select('id,main_code,governorate,district,department_name'),
       supabase.from('permanent_employee_details').select('employee_id,grade,stage')
     ])
-    if (employeeResult.error || departmentResult.error || detailResult.error) {
-      setError('بارکردنی زانیاریی فەرمانبەرانی هەمیشەیی سەرکەوتوو نەبوو. تکایە پەیوەندی داتابەیس بپشکنە و دووبارە هەوڵ بدە.')
-      setEmployees([])
-      setDepartments([])
-      setLoading(false)
-      return
-    }
     const gradeByEmployee = new Map((detailResult.data || []).map((row: any) => [row.employee_id, row]))
-    const activeEmployees = (employeeResult.data || [])
+    const activeEmployees = employeeRows
       .filter((row: Row) => row.status !== 'inactive' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-'))
       .map((row: Row) => ({ ...row, ...(gradeByEmployee.get(row.id) || {}) }))
     setEmployees(activeEmployees)
     setDepartments(departmentResult.data || [])
+    if (departmentResult.error) {
+      setError('زانیاریی فەرمانگەکان بارنەکرا؛ بەڵام زانیاریی سەرەکیی فەرمانبەرەکان ئامادەیە.')
+    } else if (detailResult.error) {
+      setError('زانیاریی پلە و قۆناغ بارنەکرا؛ بەڵام دەتوانیت فۆرمی فەرمانبەر چاپ بکەیت.')
+    }
     setLoading(false)
   }
 
