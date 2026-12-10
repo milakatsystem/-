@@ -3,7 +3,7 @@ export const toLatinDigits = (value: unknown): string => String(value ?? '').rep
   return String(code >= 0x06F0 ? code - 0x06F0 : code - 0x0660);
 });
 
-// Keep displayed and printed digits in Western form (0-9).
+// Display Arabic-Indic digits; normalize both Arabic and Western input to Latin digits internally.
 export const toArabicDigits = (value: unknown): string =>
   String(value ?? '').replace(/[0-9]/g, digit => '٠١٢٣٤٥٦٧٨٩'[Number(digit)]);
 
