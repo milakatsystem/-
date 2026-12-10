@@ -119,7 +119,7 @@ export default function App() {
     const convertNode = (node: Node) => {
       if (node.nodeType === Node.TEXT_NODE) {
         const parent = node.parentElement
-        if (parent && !parent.closest('script,style,textarea,code,pre,[contenteditable="true"],.western-digits')) {
+        if (parent && !parent.closest('script,style,textarea,code,pre,[contenteditable="true"]')) {
           const value = node.nodeValue || ''
           const converted = arabicDigits(value)
           if (converted !== value) node.nodeValue = converted
@@ -128,16 +128,17 @@ export default function App() {
       }
       if (node.nodeType === Node.ELEMENT_NODE) {
         const element = node as HTMLElement
-        if (element.matches('script,style,code,pre,[contenteditable="true"]') || element.closest('.western-digits')) return
-        const fields = element.matches('input,textarea') ? [element] : Array.from(element.querySelectorAll('input,textarea'))
-        fields.forEach(field => {
-          if (field instanceof HTMLInputElement && field.type !== 'password' && !field.hasAttribute('data-password-field') && field.type !== 'date' && field.type !== 'time' && field.type !== 'datetime-local' && field.type !== 'month' && field.type !== 'week' && !field.classList.contains('retirement-date-input')) field.value = arabicDigits(field.value)
-          if (field instanceof HTMLTextAreaElement) field.value = arabicDigits(field.value)
+        if (element.matches('script,style,code,pre,[contenteditable="true"]')) return
+        const descendants = [element, ...Array.from(element.querySelectorAll('*'))] as HTMLElement[]
+        descendants.forEach(child => {
+          if (child.matches('script,style,code,pre,[contenteditable="true"]') || child.closest('script,style,code,pre,[contenteditable="true"]')) return
+          if (child instanceof HTMLInputElement && child.type !== 'password' && !child.hasAttribute('data-password-field') && !['date','time','datetime-local','month','week'].includes(child.type)) child.value = arabicDigits(child.value)
+          if (child instanceof HTMLTextAreaElement) child.value = arabicDigits(child.value)
+          for (const attr of ['placeholder','title','aria-label','alt']) {
+            const value = child.getAttribute(attr)
+            if (value && /[0-9۰-۹٠-٩]/.test(value)) child.setAttribute(attr, arabicDigits(value))
+          }
         })
-        for (const attr of ['placeholder','title','aria-label','alt']) {
-          const value = element.getAttribute(attr)
-          if (value && /[0-9]/.test(value)) element.setAttribute(attr, arabicDigits(value))
-        }
         const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
         let child: Node | null
         while ((child = walker.nextNode())) convertNode(child)
@@ -216,11 +217,11 @@ export default function App() {
   }
   function handleInputFocus(event: FocusEvent<HTMLElement>) {
     const target = event.target
-    if (!target.closest('.western-digits') && (((target instanceof HTMLInputElement && !target.hasAttribute('data-password-field') && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.classList.contains('retirement-date-input')))) target.value = arabicDigits(target.value)
+    if ((((target instanceof HTMLInputElement && !target.hasAttribute('data-password-field') && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement))) target.value = arabicDigits(target.value)
   }
   function handleDisplayedDigits(event: FormEvent<HTMLElement>) {
     const target = event.target
-    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) || target.closest('.western-digits') || (target instanceof HTMLInputElement && (target.hasAttribute('data-password-field') || ['password','date','time','datetime-local','month','week'].includes(target.type) || target.classList.contains('retirement-date-input')))) return
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) || (target instanceof HTMLInputElement && (target.hasAttribute('data-password-field') || ['password','date','time','datetime-local','month','week'].includes(target.type)))) return
     window.requestAnimationFrame(() => {
       if (!target.isConnected) return
       const value = arabicDigits(target.value)
@@ -233,7 +234,7 @@ export default function App() {
   }
   function handleInputBlur(event: FocusEvent<HTMLDivElement>) {
     const target = event.target
-    if (!target.closest('.western-digits') && (((target instanceof HTMLInputElement && !target.hasAttribute('data-password-field') && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement) && !(target instanceof HTMLInputElement && target.classList.contains('retirement-date-input')))) {
+    if ((((target instanceof HTMLInputElement && !target.hasAttribute('data-password-field') && !['password','date','time','datetime-local','month','week'].includes(target.type)) || target instanceof HTMLTextAreaElement))) {
       window.requestAnimationFrame(() => { target.value = arabicDigits(target.value) })
     }
   }
