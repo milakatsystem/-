@@ -1698,3 +1698,67 @@ footer{color:#91a8ba}
  .pef-qr-vector{width:35mm!important;height:35mm!important;min-width:35mm!important;min-height:35mm!important}
  .pef-qr-vector svg{display:block!important;width:35mm!important;height:35mm!important}
 }
+
+
+/* Single coherent institutional form layout */
+.pef-modern-sheet{width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;box-sizing:border-box!important;margin:18px auto!important;padding:8mm 9mm 7mm!important;display:flex!important;flex-direction:column!important;gap:0!important;overflow:hidden!important;background:#fff!important;border:1px solid #d7e0e7!important;border-top:5px solid #17384d!important;border-radius:3px!important;box-shadow:0 12px 34px rgba(20,43,61,.10)!important;color:#203849!important;font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,serif!important;direction:rtl!important}
+.pef-document-head{display:grid!important;grid-template-columns:17mm 1fr 34mm!important;align-items:center!important;gap:4mm!important;padding:0 0 4mm!important;border-bottom:2px solid #b28a50!important}
+.pef-document-mark{width:15mm!important;height:15mm!important;display:grid!important;place-items:center!important;border:1.5px solid #b28a50!important;border-radius:50%!important;color:#17384d!important;font-size:22pt!important;font-weight:900!important}
+.pef-document-institution{display:flex!important;flex-direction:column!important;gap:1mm!important;text-align:center!important}
+.pef-document-institution span{font-size:9pt!important;color:#526a7b!important;font-weight:700!important}
+.pef-document-institution strong{font-size:15pt!important;color:#17384d!important;font-weight:900!important}
+.pef-document-institution small{font-size:8pt!important;color:#82909a!important}
+.pef-document-number{display:flex!important;flex-direction:column!important;gap:1mm!important;align-items:center!important;padding:2mm!important;border:1px solid #d6e0e7!important;background:#f5f8fa!important}
+.pef-document-number small,.pef-identity-stamp span{font-size:7.5pt!important;color:#647989!important}
+.pef-document-number b{font-family:Arial,sans-serif!important;font-size:13pt!important;color:#17384d!important}
+.pef-identity-band{display:grid!important;grid-template-columns:25mm 1fr 30mm!important;gap:4mm!important;align-items:center!important;margin:4mm 0!important;padding:3mm!important;background:#f1f5f7!important;border-right:3px solid #b28a50!important}
+.pef-photo{width:23mm!important;height:27mm!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:#fff!important;border:1px solid #c8d4dc!important;color:#87949d!important;font-size:7pt!important;text-align:center!important}
+.pef-photo img{width:100%!important;height:100%!important;object-fit:cover!important}
+.pef-identity-main{min-width:0!important;display:flex!important;flex-direction:column!important;gap:1.5mm!important}
+.pef-identity-main small{font-size:8pt!important;color:#657b8b!important}
+.pef-identity-main>strong{font-size:15pt!important;color:#17384d!important;font-weight:900!important;overflow-wrap:anywhere!important}
+.pef-identity-main>div{display:flex!important;flex-wrap:wrap!important;gap:2mm 6mm!important;color:#647989!important;font-size:8pt!important}
+.pef-identity-main>div b{color:#263f50!important}
+.pef-identity-stamp{display:flex!important;flex-direction:column!important;gap:2mm!important;align-items:center!important;text-align:center!important;padding:2mm!important;border:1px solid #d0dbe2!important;background:#fff!important}
+.pef-identity-stamp b{font-size:9pt!important;color:#17384d!important}
+.pef-document-body{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:4mm!important}
+.pef-info-section{break-inside:avoid!important}
+.pef-info-section h3{display:flex!important;align-items:center!important;gap:2mm!important;margin:0 0 2mm!important;padding:0 0 1.5mm!important;border-bottom:1px solid #dce4e9!important;color:#17384d!important;font-size:10pt!important;font-weight:900!important}
+.pef-info-section h3 i{width:7mm!important;height:7mm!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#17384d!important;color:#fff!important;font-family:Arial,sans-serif!important;font-size:7pt!important;font-style:normal!important}
+.pef-info-grid{display:grid!important;gap:2mm!important}
+.pef-info-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.pef-info-field{min-width:0!important;min-height:14mm!important;display:flex!important;flex-direction:column!important;gap:1mm!important;padding:1.5mm 2mm!important;border:1px solid #dce4e9!important;background:#fff!important}
+.pef-info-field label,.pef-code-panel label,.pef-notes-section label{font-size:7.5pt!important;color:#718391!important;font-weight:700!important}
+.pef-info-field b{font-size:9pt!important;color:#243d4f!important;font-weight:800!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+.pef-info-wide{grid-column:span 3!important;min-height:12mm!important}
+.pef-code-grid{display:grid!important;grid-template-columns:1fr 1fr 34mm!important;gap:3mm!important;align-items:stretch!important}
+.pef-code-panel{min-width:0!important;min-height:29mm!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:1mm!important;padding:2mm!important;border:1px solid #d5dfe6!important;background:#fbfcfd!important}
+.pef-code-panel svg{display:block!important;width:100%!important;height:15mm!important}
+.pef-code-panel b{font-family:Arial,sans-serif!important;font-size:9pt!important;color:#17384d!important;letter-spacing:.3px!important}
+.pef-qr-panel{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1mm!important;padding:1.5mm!important;border:1px solid #d5dfe6!important;background:#fff!important}
+.pef-qr-vector{display:flex!important;width:27mm!important;height:27mm!important;align-items:center!important;justify-content:center!important;background:#fff!important}
+.pef-qr-vector svg{display:block!important;width:27mm!important;height:27mm!important;max-width:none!important;max-height:none!important;shape-rendering:crispEdges!important}
+.pef-qr-panel span{font-size:6.5pt!important;color:#607687!important;text-align:center!important}
+.pef-notes-section{display:flex!important;flex-direction:column!important;gap:1mm!important;break-inside:avoid!important}
+.pef-notes-section label{font-size:8pt!important;color:#526b7c!important;font-weight:800!important}
+.pef-notes-section p{height:17mm!important;min-height:17mm!important;margin:0!important;padding:2mm!important;border:1px solid #d5dfe6!important;color:#263e4f!important;font-size:8.5pt!important;white-space:pre-wrap!important;overflow:hidden!important;overflow-wrap:anywhere!important}
+.pef-document-footer{display:grid!important;grid-template-columns:1fr 1.4fr 1fr!important;gap:4mm!important;align-items:end!important;margin-top:4mm!important;padding-top:3mm!important;border-top:1px solid #cbd6de!important}
+.pef-document-footer>div{display:flex!important;flex-direction:column!important;gap:2mm!important;min-height:15mm!important}
+.pef-document-footer small{font-size:7pt!important;color:#738491!important}
+.pef-document-footer b{font-size:8pt!important;color:#30495a!important}
+.pef-signature span{display:block!important;width:80%!important;height:7mm!important;border-bottom:1px solid #758692!important}
+@media(max-width:800px){.pef-modern-sheet{width:100%!important;height:auto!important;max-height:none!important;min-height:0!important;padding:16px!important}.pef-info-3{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pef-info-wide{grid-column:span 2!important}.pef-code-grid{grid-template-columns:1fr 1fr!important}.pef-qr-panel{grid-column:1/-1!important}.pef-document-head{grid-template-columns:44px 1fr 80px!important}.pef-document-mark{width:40px!important;height:40px!important}.pef-identity-band{grid-template-columns:70px 1fr!important}.pef-photo{width:65px!important;height:75px!important}.pef-identity-stamp{grid-column:1/-1!important}.pef-document-footer{grid-template-columns:1fr!important}}
+@page{size:A4 portrait;margin:0}
+@media print{
+ html,body{width:210mm!important;height:297mm!important;min-width:210mm!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#fff!important}
+ body *{visibility:hidden!important}
+ .permanent-employee-print-page,.permanent-employee-print-page *{visibility:visible!important}
+ .permanent-employee-print-controls{display:none!important}
+ .permanent-employee-print-page{position:absolute!important;top:0!important;right:0!important;width:210mm!important;margin:0!important;padding:0!important;border:0!important;background:#fff!important}
+ .pef-modern-sheet{display:flex!important;position:relative!important;width:210mm!important;height:297mm!important;min-height:297mm!important;max-height:297mm!important;margin:0!important;padding:8mm 9mm 7mm!important;border:0!important;border-top:4px solid #17384d!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ .pef-document-body{overflow:hidden!important}
+ .pef-qr-panel,.pef-qr-vector,.pef-qr-vector svg{display:flex!important;visibility:visible!important;opacity:1!important}
+ .pef-qr-vector{width:27mm!important;height:27mm!important}
+ .pef-qr-vector svg{display:block!important;width:27mm!important;height:27mm!important}
+ .pef-info-field,.pef-code-panel,.pef-qr-panel,.pef-notes-section{break-inside:avoid!important;page-break-inside:avoid!important}
+}
