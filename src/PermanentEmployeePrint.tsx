@@ -128,7 +128,7 @@ export default function PermanentEmployeePrint() {
     ['جۆری میلاک', fieldValue(selected, 'milak_type')],
     ['ناوی فەرمانگە', departmentName]
   ] : []
-  const qrPayload = JSON.stringify({version:1,employee:{employeeNo:employeeNumber(selected),fullName:employeeName(selected),employeeAddress:fieldValue(selected,'employee_address'),gender:fieldValue(selected,'gender'),dateOfBirth:dateToUi(fieldValue(selected,'date_of_birth')),employmentDate:dateToUi(fieldValue(selected,'employment_date')),upn:fieldValue(selected,'upn'),biometricCode:fieldValue(selected,'biometric_code'),milakType:fieldValue(selected,'milak_type'),department:departmentName}})
+  const qrPayload = selected ? JSON.stringify({version:1,employee:{employeeNo:employeeNumber(selected),fullName:employeeName(selected),employeeAddress:fieldValue(selected,'employee_address'),gender:fieldValue(selected,'gender'),dateOfBirth:dateToUi(fieldValue(selected,'date_of_birth')),employmentDate:dateToUi(fieldValue(selected,'employment_date')),upn:fieldValue(selected,'upn'),biometricCode:fieldValue(selected,'biometric_code'),milakType:fieldValue(selected,'milak_type'),department:departmentName}}) : ''
   const biometric = String(fieldValue(selected, 'biometric_code') ?? '')
   const upn = String(fieldValue(selected, 'upn') ?? '')
   const displayDepartment = departmentName || '—'
