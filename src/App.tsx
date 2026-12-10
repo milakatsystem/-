@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent, FocusEvent, ChangeEvent } from 'react'
-import { Activity, Database, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, Eye, EyeOff, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, ShieldCheck, Trash2, UserCog, Users, X, Wifi, WifiOff } from 'lucide-react'
+import { Activity, Database, Archive, ArrowDownUp, BadgeCheck, Banknote, Bell, Eye, EyeOff, BookOpen, Building2, CalendarDays, ChevronDown, ClipboardList, FileBarChart, FileText, Fingerprint, Printer, FolderOpen, GraduationCap, LayoutDashboard, LogOut, Menu, Search, Settings, ShieldCheck, Trash2, UserCog, Users, X, Wifi, WifiOff } from 'lucide-react'
 import { supabase, supabaseReady } from './lib/supabase'
 import ModulePage from './ModulePage'
 import DashboardDataTools from './DashboardDataTools'
@@ -23,6 +23,7 @@ const sections = [
   { id: 'reduce-permanent', title: 'کەمبوونی فەرمانبەرانی هەمیشەیی', icon: Archive, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'reduce-contract', title: 'کەمبوونی فەرمانبەرانی گرێبەست', icon: Archive, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'permanent-info', title: 'زانیاری فەرمانبەری هەمیشەیی', icon: FileText, group: 'گۆڕانکارییەکانی فەرمانبەران' },
+  { id: 'permanent-print', title: 'چاپی زانیاری فەرمانبەری هەمیشەیی', icon: Printer, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'contract-info', title: 'زانیاری فەرمانبەری گرێبەست', icon: FileText, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'transfer-permanent', title: 'تەنسیبی فەرمانبەرانی هەمیشەیی', icon: ArrowDownUp, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'transfer-contract', title: 'تەنسیبی فەرمانبەرانی گرێبەست', icon: ArrowDownUp, group: 'گۆڕانکارییەکانی فەرمانبەران' },
