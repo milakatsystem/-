@@ -136,7 +136,10 @@ export default function App() {
           if (child instanceof HTMLTextAreaElement) child.value = arabicDigits(child.value)
           for (const attr of ['placeholder','title','aria-label','alt']) {
             const value = child.getAttribute(attr)
-            if (value && /[0-9۰-۹٠-٩]/.test(value)) child.setAttribute(attr, arabicDigits(value))
+            if (value && /[0-9۰-۹٠-٩]/.test(value)) {
+              const converted = arabicDigits(value)
+              if (converted !== value) child.setAttribute(attr, converted)
+            }
           }
         })
         const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
