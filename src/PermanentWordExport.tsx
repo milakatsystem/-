@@ -15,6 +15,7 @@ const fields:[string,string][]=[
  ['biometric_code','کۆدی بایۆمێتری'],['upn','کۆدی UPN'],['residence_address','ناونیشانی نیشتەجێبوون'],['notes','تێبینی']
 ]
 const latin=(v:any)=>String(v??'').replace(/[٠-٩۰-۹]/g,d=>String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d)%10))
+const salaryNumber=(value:any)=>{const raw=latin(value).replace(/[^0-9]/g,'');return raw?Number(raw):null}
 const qrName=(r:Row)=>['first_name','second_name','third_name','fourth_name'].map(k=>r[k]||r.form_data?.[k]||'').filter(Boolean).join(' ')||r.full_name||r.form_data?.full_name||''
 const qrDate=(v:any)=>{if(!v)return '';const raw=String(v).slice(0,10);const m=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/)||raw.match(/^(\d{4})\/(\d{2})\/(\d{2})$/);return m?m[1]+'/'+m[2]+'/'+m[3]:raw.replace(/-/g,'/')}
 const safeFile=(s:string)=>s.normalize('NFC').replace(/[<>:"/\\|?*\u0000-\u001F]/g,'_').replace(/\s+/g,' ').trim().slice(0,100)||'employee'
