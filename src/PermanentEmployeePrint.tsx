@@ -5,7 +5,7 @@ import QRCode from 'qrcode'
 import { supabase } from './lib/supabase'
 
 type Row = Record<string, any>
-const arabicDigits = toArabicDigits
+const arabicDigits = latinDigits
 const latinDigits = (value: string) => String(value ?? '').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
 const normalizeDateValue = (value: any) => {
   const v = latinDigits(String(value || '')).trim()
