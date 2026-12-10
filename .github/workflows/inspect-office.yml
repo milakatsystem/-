@@ -23,35 +23,24 @@ jobs:
       - name: Inspect workbook and Word template
         run: |
           python - <<'PY'
-          import json, os
+          import json
           from openpyxl import load_workbook
           from docx import Document
-          from docx.shared import Inches
           report = {}
-          xlsx = 'PermanentEmployees.xlsx'
-          wb = load_workbook(xlsx, data_only=False)
+          wb = load_workbook('PermanentEmployees.xlsx', data_only=False)
           report['workbook'] = {'sheets': []}
           for ws in wb.worksheets:
-              cells = []
+              rows = []
               for row in ws.iter_rows():
                   vals = [{'cell': c.coordinate, 'value': c.value, 'type': c.data_type} for c in row if c.value is not None]
-                  if vals: cells.append(vals)
-              report['workbook']['sheets'].append({
-                  'name': ws.title, 'max_row': ws.max_row, 'max_column': ws.max_column,
-                  'merged_cells': list(map(str, ws.merged_cells.ranges)),
-                  'images': [{'anchor': str(im.anchor._from.col) + ',' + str(im.anchor._from.row), 'width': im.width, 'height': im.height} for im in ws._images],
-                  'rows': cells
-              })
-          doc = Document('M_Hamishaiy_Form_Info.docx')
-          report['word'] = {
-              'sections': [{'page_width_inches': s.page_width.inches, 'page_height_inches': s.page_height.inches,
-                            'top_margin_inches': s.top_margin.inches, 'bottom_margin_inches': s.bottom_margin.inches,
-                            'left_margin_inches': s.left_margin.inches, 'right_margin_inches': s.right_margin.inches} for s in doc.sections],
-              'paragraphs': [{'text': p.text, 'style': p.style.name} for p in doc.paragraphs if p.text.strip()],
-              'tables': [[[[cell.text for cell in row.cells] for row in table.rows]][0] for table in doc.tables],
-              'inline_images': [{'width_inches': s.width.inches if s.width else None, 'height_inches': s.height.inches if s.height else None} for s in doc.inline_shapes]
-          }
-          print('OFFICE_INSPECTION_JSON_BEGIN')
-          print(json.dumps(report, ensure_ascii=False, indent=2))
-          print('OFFICE_INSPECTION_JSON_END')
+                  if vals: rows.append(vals)
+              report['workbook']['sheets'].append({'name':ws.title,'max_row':ws.max_row,'max_column':ws.max_column,'merged_cells':list(map(str,ws.merged_cells.ranges)),'images':[{'anchor':str(im.anchor._from.col)+','+str(im.anchor._from.row),'width':im.width,'height':im.height} for im in ws._images],'rows':rows})
+          doc=Document('M_Hamishaiy_Form_Info.docx')
+          report['word']={'sections':[{'page_width_inches':s.page_width.inches,'page_height_inches':s.page_height.inches,'top_margin_inches':s.top_margin.inches,'bottom_margin_inches':s.bottom_margin.inches,'left_margin_inches':s.left_margin.inches,'right_margin_inches':s.right_margin.inches} for s in doc.sections],'paragraphs':[{'text':p.text,'style':p.style.name} for p in doc.paragraphs if p.text.strip()],'tables':[[[cell.text for cell in row.cells] for row in table.rows] for table in doc.tables],'inline_images':[{'width_inches':s.width.inches if s.width else None,'height_inches':s.height.inches if s.height else None} for s in doc.inline_shapes]}
+          with open('office-inspection.json','w',encoding='utf-8') as f: json.dump(report,f,ensure_ascii=False,indent=2)
           PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: office-inspection
+          path: office-inspection.json
+          retention-days: 3
