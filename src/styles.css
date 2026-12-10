@@ -2102,3 +2102,23 @@ footer{color:#91a8ba}
  body:has(.pfd-workspace) .pfd-field.selected{outline:0!important}
  body:has(.pfd-workspace) .pfd-field i{display:none!important}
 }
+
+
+/* Precision handles and automatic date / employee index footer */
+.pfd-field{overflow:visible!important}
+.pfd-field .pfd-handle{position:absolute!important;display:block!important;width:9px!important;height:9px!important;min-width:9px!important;min-height:9px!important;padding:0!important;margin:0!important;background:#176b9f!important;border:1px solid #fff!important;box-shadow:0 0 0 1px #176b9f!important;z-index:8!important;touch-action:none!important}
+.pfd-handle-nw{left:-5px!important;top:-5px!important;cursor:nwse-resize!important}
+.pfd-handle-n{left:calc(50% - 4px)!important;top:-5px!important;cursor:ns-resize!important}
+.pfd-handle-ne{right:-5px!important;top:-5px!important;cursor:nesw-resize!important}
+.pfd-handle-e{right:-5px!important;top:calc(50% - 4px)!important;cursor:ew-resize!important}
+.pfd-handle-se{right:-5px!important;bottom:-5px!important;cursor:nwse-resize!important}
+.pfd-handle-s{left:calc(50% - 4px)!important;bottom:-5px!important;cursor:ns-resize!important}
+.pfd-handle-sw{left:-5px!important;bottom:-5px!important;cursor:nesw-resize!important}
+.pfd-handle-w{left:-5px!important;top:calc(50% - 4px)!important;cursor:ew-resize!important}
+.pfd-auto-footer{position:absolute;bottom:7mm;left:9mm;right:9mm;display:flex;justify-content:space-between;align-items:center;gap:8mm;padding-top:2mm;border-top:1px solid #8999a7;color:#172f43;font-family:"Noto Naskh Arabic",Arial,sans-serif;font-size:10px;font-weight:700;direction:rtl}
+.pfd-auto-footer span{display:block;white-space:nowrap}
+.pfd-properties input[type=number]{font-variant-numeric:tabular-nums;direction:ltr;text-align:left}
+@media print{
+ body:has(.pfd-workspace) .pfd-auto-footer{position:absolute!important;bottom:7mm!important;left:9mm!important;right:9mm!important}
+ body:has(.pfd-workspace) .pfd-field .pfd-handle{display:none!important}
+}
