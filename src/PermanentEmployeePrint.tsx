@@ -297,9 +297,10 @@ const DESIGN_FONTS=["Noto Naskh Arabic","Noto Sans Arabic","Amiri","Scheherazade
 const DESIGN_COLORS=["#000000","#434343","#666666","#999999","#b7b7b7","#d9d9d9","#efefef","#ffffff","#7f1d1d","#c00000","#e06666","#f4cccc","#783f04","#e69138","#f9cb9c","#fce5cd","#7f6000","#bf9000","#ffd966","#fff2cc","#38761d","#6aa84f","#b6d7a8","#d9ead3","#134f5c","#45818e","#a2c4c9","#d0e0e3","#1c4587","#3c78d8","#a4c2f4","#cfe2f3","#351c75","#674ea7","#b4a7d6","#d9d2e9","#741b47","#a64d79","#d5a6bd","#ead1dc"]
 function DesignerNumberInput({value,min,max,step=0.1,onChange}:{value:number;min:number;max:number;step?:number;onChange:(value:number)=>void}) {
  const [draft,setDraft]=useState(String(value))
- useEffect(()=>{setDraft(String(value))},[value])
+ const editing=useRef(false)
+ useEffect(()=>{if(!editing.current)setDraft(String(value))},[value])
  function commit(){const parsed=Number(draft.replace(",", "."));if(draft.trim()===""||!Number.isFinite(parsed)){setDraft(String(value));return}const next=Math.min(max,Math.max(min,parsed));setDraft(String(next));onChange(next)}
- return <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft} onChange={e=>{const next=e.target.value;if(!/^\\d*(?:[.,]\\d*)?$/.test(next))return;setDraft(next);if(next.trim()!==""&&!/[.,]$/.test(next)){const n=Number(next.replace(",","."));if(Number.isFinite(n))onChange(Math.min(max,Math.max(min,n)))}}} onBlur={commit} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur()}}} />
+ return <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft} onChange={e=>{const next=e.target.value;if(!/^\\d*(?:[.,]\\d*)?$/.test(next))return;setDraft(next);if(next.trim()!==""&&!/[.,]$/.test(next)){const n=Number(next.replace(",","."));if(Number.isFinite(n))onChange(Math.min(max,Math.max(min,n)))}}} onFocus={()=>{editing.current=true}} onBlur={()=>{editing.current=false;commit()}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur()}}} />
 }
 function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,employeeIndex,totalEmployees}:{employee:Row;department:string;display:(key:string)=>string;qrSvg:string;biometric:string;upn:string;employeeIndex:number;totalEmployees:number}) {
  const storageKey="milakat-permanent-form-layout-v2"
