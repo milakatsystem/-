@@ -37,11 +37,11 @@ export default function PermanentEmployeePrint() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [qrReady, setQrReady] = useState(false)
-  const [qrDataUrl, setQrDataUrl] = useState('')
+  const [qrSvg, setQrSvg] = useState('')
   const searchRef = useRef<HTMLInputElement | null>(null)
   const biometricRef = useRef<SVGSVGElement | null>(null)
   const upnRef = useRef<SVGSVGElement | null>(null)
-  const qrImageRef = useRef<HTMLImageElement | null>(null)
+  const qrSvgRef = useRef<HTMLDivElement | null>(null)
 
   async function loadEmployees() {
     if (!supabase) {
@@ -135,9 +135,9 @@ export default function PermanentEmployeePrint() {
 
   useEffect(() => {
     let active = true
-    if (!selected) { setQrReady(false); setQrDataUrl(''); return }
+    if (!selected) { setQrReady(false); setQrSvg(''); return }
     setQrReady(false)
-    setQrDataUrl('')
+    setQrSvg('')
     if (biometricRef.current && biometric) {
       try { JsBarcode(biometricRef.current, biometric, { format: 'CODE128', displayValue: false, margin: 0, height: 48, width: 1.55, background: '#ffffff', lineColor: '#102536' }) }
       catch { if (biometricRef.current) biometricRef.current.innerHTML = '' }
@@ -147,7 +147,7 @@ export default function PermanentEmployeePrint() {
       catch { if (upnRef.current) upnRef.current.innerHTML = '' }
     } else if (upnRef.current) upnRef.current.innerHTML = ''
     if (qrPayload && qrValues.length > 0) {
-      QRCode.toDataURL(qrPayload, {
+      QRCode.toString(qrPayload, { type: 'svg',
         width: 420,
         margin: 2,
         errorCorrectionLevel: 'H',
@@ -155,55 +155,35 @@ export default function PermanentEmployeePrint() {
       })
         .then(dataUrl => {
           if (!active) return
-          setQrDataUrl(dataUrl)
+          setQrSvg(dataUrl)
           setQrReady(true)
           setError('')
         })
         .catch(() => {
           if (!active) return
-          setQrDataUrl('')
+          setQrSvg('')
           setQrReady(false)
           setError('دروستکردنی کۆدی QR سەرکەوتوو نەبوو؛ تکایە فەرمانبەرەکە دووبارە هەڵبژێرە.')
         })
     } else {
-      setQrDataUrl('')
+      setQrSvg('')
       setQrReady(false)
     }
     return () => { active = false }
   }, [selectedId, qrPayload, biometric, upn])
 
   async function printSelectedForm() {
-    if (!selected || !qrReady || !qrDataUrl) {
+    if (!selected || !qrReady || !qrSvg) {
       setError('کۆدی QR هێشتا ئامادە نییە؛ تکایە چاوەڕێ بکە.')
       return
     }
 
-    // React may have updated qrReady before the new <img> ref is attached.
-    // Wait for the browser to commit the image before opening the print dialog.
     await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()))
-    const qrImage = qrImageRef.current
-    if (!qrImage) {
-      setError('وێنەی QR لە فۆرمدا نەدۆزرایەوە؛ فەرمانبەرەکە دووبارە هەڵبژێرە.')
+    const qrSvgElement = qrSvgRef.current?.querySelector('svg')
+    if (!qrSvgElement || !qrSvgElement.querySelector('path, rect')) {
+      setError('کۆدی QR لە فۆرمدا ئامادە نییە؛ تکایە فەرمانبەرەکە دووبارە هەڵبژێرە.')
       return
     }
-
-    try {
-      if (!qrImage.complete || qrImage.naturalWidth === 0) {
-        await new Promise<void>((resolve, reject) => {
-          qrImage.onload = () => resolve()
-          qrImage.onerror = () => reject(new Error('QR image load failed'))
-        })
-      }
-      if (typeof qrImage.decode === 'function') await qrImage.decode()
-      if (qrImage.naturalWidth === 0 || qrImage.naturalHeight === 0) {
-        throw new Error('QR image has no decoded pixels')
-      }
-    } catch {
-      setError('وێنەی QR ئامادە نییە؛ تکایە دووبارە هەوڵ بدە.')
-      return
-    }
-
-    // Allow layout and print styles to settle after image decoding.
     await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()))
     window.print()
   }
@@ -324,7 +304,7 @@ export default function PermanentEmployeePrint() {
           <div className="pef-modern-disclaimer">تێبینی: ئەم فۆرمە تەنها تایبەتمەندە بە فەرمانبەرانی بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی / میلاکی هەمیشەیی.</div>
         </div>
         <div className="pef-modern-qr-card">
-          {qrDataUrl && <img ref={qrImageRef} src={qrDataUrl} alt="کۆدی QR ی فەرمانبەر"/>}
+          {qrSvg && <div ref={qrSvgRef} className="pef-qr-vector" role="img" aria-label="کۆدی QR ی فەرمانبەر" dangerouslySetInnerHTML={{ __html: qrSvg }}/>}
           <strong>{employeeName(selected)}</strong>
         </div>
       </div>
