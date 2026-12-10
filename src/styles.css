@@ -2122,3 +2122,40 @@ footer{color:#91a8ba}
  body:has(.pfd-workspace) .pfd-auto-footer{position:absolute!important;bottom:7mm!important;left:9mm!important;right:9mm!important}
  body:has(.pfd-workspace) .pfd-field .pfd-handle{display:none!important}
 }
+
+
+/* Dark presentation frame around the permanent employee print form */
+.permanent-employee-print-page{
+  background:#142536!important;
+  border:1px solid #263f54!important;
+  color:#edf3f8!important;
+  padding:18px!important;
+  border-radius:8px!important;
+}
+.permanent-employee-print-page .panel-head h2,
+.permanent-employee-print-page .panel-head p,
+.permanent-employee-print-page .pef-selected-employee{
+  color:#edf3f8!important;
+}
+.permanent-employee-print-page .pef-modern-sheet{
+  background:#fff!important;
+  color:#172b3a!important;
+}
+.permanent-employee-print-page .pfd-stage{
+  background:#0d1b29!important;
+  border:1px solid #30485c!important;
+  border-radius:6px!important;
+}
+.permanent-employee-print-page .pfd-sheet{
+  background:#fff!important;
+  color:#172b3d!important;
+}
+@media print{
+  .permanent-employee-print-page{
+    background:#fff!important;
+    color:#000!important;
+    border:0!important;
+    padding:0!important;
+    box-shadow:none!important;
+  }
+}
