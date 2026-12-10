@@ -1,0 +1,29 @@
+name: Build corrected Office files
+on:
+  push:
+    branches:
+      - fix/office-documents
+    paths:
+      - 'scripts/fix_office_files.py'
+      - 'PermanentEmployees.xlsx'
+      - '.github/workflows/build-office-files.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  office:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install document tools
+        run: pip install openpyxl python-docx "qrcode[pil]" python-barcode pillow
+      - name: Generate corrected files
+        run: python scripts/fix_office_files.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corrected-office-files
+          path: output/
+          retention-days: 7

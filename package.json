@@ -17,7 +17,8 @@
     "qrcode": "^1.5.4",
     "pdf-lib": "^1.17.1",
     "xlsx": "^0.18.5",
-    "jszip": "^3.10.1"
+    "jszip": "^3.10.1",
+    "exceljs": "^4.4.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",
