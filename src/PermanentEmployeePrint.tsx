@@ -357,7 +357,7 @@ function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,
     {f.kind==="qr"?<>{qrSvg&&<span className="pfd-qr-content" dangerouslySetInnerHTML={{__html:qrSvg}}/>}<strong>{f.label}</strong></>:f.kind==="line"?null:f.kind==="shape"?null:<>{f.showLabel&&f.kind==="data"&&<strong>{f.label}</strong>}<span>{f.kind==="text"?f.value:f.value||"—"}</span></>}
     {(["nw","n","ne","e","se","s","sw","w"] as const).map(direction=><i key={direction} data-resize={direction} className={"pfd-handle pfd-handle-"+direction} title="گۆڕینی قەبارە"/>)}
    </div>)}
-   <footer className="pfd-auto-footer"><span>{new Intl.DateTimeFormat("ckb-IQ",{day:"numeric",month:"long",year:"numeric"}).format(new Date()).replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))}</span><span>فەرمانبەری ژمارە: {employeeIndex} لە کۆی {totalEmployees}</span></footer>
+   <footer className="pfd-auto-footer"><span>{new Intl.DateTimeFormat("ckb-IQ",{day:"numeric",month:"long",year:"numeric"}).format(new Date()).replace(/[٠-٩۰-۹]/g,d=>String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(d)%10))}</span><span>فەرمانبەری ژمارە: {employeeIndex} لە کۆی {totalEmployees}</span></footer>
   </div></div>
  </div>
 }
