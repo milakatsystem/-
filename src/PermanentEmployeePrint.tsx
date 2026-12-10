@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent } from 'react'
 import { Search, Printer, Eraser, RefreshCw } from 'lucide-react'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
@@ -296,11 +297,11 @@ function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn}
     id,kind:"data",label,value:id==="full_name"?employeeName(employee):id==="department"?department:id==="main_code"?String(employee.main_code||"—"):id==="employee_no"?String(employee.employee_no||"—"):id==="biometric_code"?biometric||"—":id==="upn"?upn||"—":display(key),
     x:8+(i%2)*96,y:26+Math.floor(i/2)*19,w:90,h:16,size:10,visible:i<16,color:"#172b3d",background:"#ffffff",borderColor:"#9aa9b5",bold:true,align:"right",showLabel:true
   }))
-  const [fields,setFields]=useState<DesignerField[]>(()=>{try{const raw=localStorage.getItem(storageKey);return raw?JSON.parse(raw):makeDefaults()}catch{return makeDefaults()}})
+  const [fields,setFields]=useState<DesignerField[]>(()=>{try{const raw=localStorage.getItem(storageKey);if(!raw)return makeDefaults();const parsed=JSON.parse(raw);return Array.isArray(parsed)?parsed:(parsed.fields||makeDefaults())}catch{return makeDefaults()}})
   const [active,setActive]=useState("full_name")
-  const [headerTitle,setHeaderTitle]=useState("فۆرمی زانیاریی فەرمانبەری هەمیشەیی")
-  const [headerOrg,setHeaderOrg]=useState("بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی")
-  const [drag,setDrag]=useState<{id:string;ox:number;oy:number}|null>(null)
+  const [headerTitle,setHeaderTitle]=useState(()=>{try{return JSON.parse(localStorage.getItem(storageKey)||"{}").headerTitle||"فۆرمی زانیاریی فەرمانبەری هەمیشەیی"}catch{return "فۆرمی زانیاریی فەرمانبەری هەمیشەیی"}})
+  const [headerOrg,setHeaderOrg]=useState(()=>{try{return JSON.parse(localStorage.getItem(storageKey)||"{}").headerOrg||"بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی"}catch{return "بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی"}})
+  const [drag,setDrag]=useState<{id:string;ox:number;oy:number;resize:boolean}|null>(null)
   const current=fields.find(f=>f.id===active)
   useEffect(()=>{setFields(old=>old.map(f=>f.kind==="data"?({...f,value:f.id==="full_name"?employeeName(employee):f.id==="department"?department:f.id==="biometric_code"?biometric:f.id==="upn"?upn:f.id==="employee_no"?String(employee.employee_no||"—"):f.id==="main_code"?String(employee.main_code||"—"):display(f.id)}):f))},[employee.id,department,biometric,upn])
   function update(id:string,patch:Partial<DesignerField>){setFields(old=>old.map(f=>f.id===id?{...f,...patch}:f))}
@@ -308,8 +309,8 @@ function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn}
   function addQr(){if(fields.some(f=>f.kind==="qr")){setActive(fields.find(f=>f.kind==="qr")!.id);return}const id="qr_code";setFields(old=>[...old,{id,kind:"qr",label:"کۆدی QR",value:"",x:165,y:258,w:25,h:25,size:9,visible:true,color:"#172b3d",background:"#ffffff",borderColor:"#9aa9b5",bold:false,align:"center",showLabel:true}]);setActive(id)}
   function save(){localStorage.setItem(storageKey,JSON.stringify({fields,headerTitle,headerOrg}));}
   function reset(){localStorage.removeItem(storageKey);setFields(makeDefaults());setHeaderTitle("فۆرمی زانیاریی فەرمانبەری هەمیشەیی");setHeaderOrg("بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی");setActive("full_name")}
-  function pointerDown(e:React.PointerEvent<HTMLDivElement>,f:DesignerField){if((e.target as HTMLElement).dataset.resize==="yes")return;const sheet=e.currentTarget.parentElement?.getBoundingClientRect();const target=e.currentTarget.getBoundingClientRect();if(!sheet)return;setActive(f.id);setDrag({id:f.id,ox:e.clientX-target.left,oy:e.clientY-target.top});e.currentTarget.setPointerCapture(e.pointerId)}
-  function pointerMove(e:React.PointerEvent<HTMLDivElement>){if(!drag)return;const sheet=e.currentTarget.getBoundingClientRect();const x=Math.max(0,Math.min(210-(fields.find(f=>f.id===drag.id)?.w||10),(e.clientX-sheet.left-drag.ox)/3.7795));const y=Math.max(0,Math.min(297-(fields.find(f=>f.id===drag.id)?.h||10),(e.clientY-sheet.top-drag.oy)/3.7795));update(drag.id,{x,y})}
+  function pointerDown(e:ReactPointerEvent<HTMLDivElement>,f:DesignerField){const sheet=e.currentTarget.parentElement?.getBoundingClientRect();const target=e.currentTarget.getBoundingClientRect();if(!sheet)return;setActive(f.id);setDrag({id:f.id,ox:e.clientX-target.left,oy:e.clientY-target.top,resize:(e.target as HTMLElement).dataset.resize==="yes"});e.currentTarget.setPointerCapture(e.pointerId)}
+  function pointerMove(e:ReactPointerEvent<HTMLDivElement>){if(!drag)return;const sheet=e.currentTarget.getBoundingClientRect();const f=fields.find(item=>item.id===drag.id);if(!f)return;if(drag.resize){const w=Math.max(12,Math.min(210-f.x,(e.clientX-sheet.left)/3.7795-f.x));const h=Math.max(8,Math.min(297-f.y,(e.clientY-sheet.top)/3.7795-f.y));update(drag.id,{w,h})}else{const x=Math.max(0,Math.min(210-f.w,(e.clientX-sheet.left-drag.ox)/3.7795));const y=Math.max(0,Math.min(297-f.h,(e.clientY-sheet.top-drag.oy)/3.7795));update(drag.id,{x,y})}}
   function removeCurrent(){if(!current)return;if(current.kind==="data")update(current.id,{visible:false});else setFields(old=>old.filter(f=>f.id!==current.id));setActive("full_name")}
   function changeSavedLayout(){const raw=localStorage.getItem(storageKey);if(!raw)return;try{const parsed=JSON.parse(raw);if(Array.isArray(parsed))setFields(parsed);else{setFields(parsed.fields||makeDefaults());setHeaderTitle(parsed.headerTitle||headerTitle);setHeaderOrg(parsed.headerOrg||headerOrg)}}catch{}}
   return <div className="pfd-workspace" dir="rtl">
@@ -342,7 +343,7 @@ function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn}
       <header className="pfd-heading"><b>حکومەتی هەرێمی کوردستان</b><b>{headerOrg}</b><h2>{headerTitle}</h2></header>
       {fields.filter(f=>f.visible).map(f=><div key={f.id} onPointerDown={e=>pointerDown(e,f)} className={"pfd-field "+(active===f.id?"selected":"")} style={{left:f.x+"mm",top:f.y+"mm",width:f.w+"mm",height:f.h+"mm",fontSize:f.size+"px",color:f.color,background:f.background,borderColor:f.borderColor,textAlign:f.align,fontWeight:f.bold?800:400}}>
         {f.kind==="qr"?<>{qrSvg&&<span className="pfd-qr-content" dangerouslySetInnerHTML={{__html:qrSvg}}/>}<strong>{f.label}</strong></>:<>{f.showLabel&&f.kind==="data"&&<strong>{f.label}</strong>}<span>{f.kind==="text"?f.value:f.value||"—"}</span></>}
-        <i data-resize="yes" title="خانەی هەڵبژێردراو"/>
+        <i data-resize="yes" title="گۆڕینی قەبارە"/>
       </div>)}
       <footer className="pfd-sign">واژووی سەرپەرشتیاری میلاكات: ____________________　　مۆر: __________</footer>
     </div></div>
