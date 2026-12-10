@@ -25,13 +25,13 @@ export default function ExcelRefreshAccess() {
       const secret = makeToken()
       const token_hash = await digest(secret)
       const { error: saveError } = await supabase.from('excel_refresh_tokens').insert({
-        owner_id: data.user.id, token_hash, label: 'Excel Power Query'
+        owner_id: data.user.id, token_hash, label: 'ئێکسڵ - پرسیاری پاوەر'
       })
       if (saveError) throw saveError
       setToken(secret)
-      setMessage('کلیلی Excel دروست کرا. ئەم کلیله تەنها یەک جار پیشان دەدرێت؛ لە شوێنێکی پارێزراودا هەڵیبگرە.')
+      setMessage('کلیلی ئێکسڵ دروست کرا. ئەم کلیلە تەنها یەک جار پیشان دەدرێت؛ لە شوێنێکی پارێزراودا هەڵیبگرە.')
     } catch (e: any) {
-      setError(e?.message || 'دروستکردنی کلیلی Excel سەرکەوتوو نەبوو.')
+      setError(e?.message || 'دروستکردنی کلیلی ئێکسڵ سەرکەوتوو نەبوو.')
     } finally { setBusy(false) }
   }
   async function revokeTokens() {
@@ -44,8 +44,8 @@ export default function ExcelRefreshAccess() {
         .update({ revoked_at: new Date().toISOString() }).eq('owner_id', data.user.id).is('revoked_at', null)
       if (revokeError) throw revokeError
       setToken('')
-      setMessage('هەموو کلیلی Excel ـی ئەم هەژمارە هەڵوەشێنرانەوە.')
-    } catch (e: any) { setError(e?.message || 'هەڵوەشاندنەوەی کلیلی Excel سەرکەوتوو نەبوو.') }
+      setMessage('هەموو کلیلی ئێکسڵی ئەم هەژمارە هەڵوەشێنرانەوە.')
+    } catch (e: any) { setError(e?.message || 'هەڵوەشاندنەوەی کلیلی ئێکسڵ سەرکەوتوو نەبوو.') }
     finally { setBusy(false) }
   }
   const powerQuery = (kind: 'permanent' | 'contract' | 'daily_wage') => {
@@ -53,25 +53,25 @@ export default function ExcelRefreshAccess() {
     return 'let\\n    Token = "' + safeToken + '",\\n    Source = Json.Document(Web.Contents("' + API_URL + '", [Headers=[Authorization="Bearer " & Token, Accept="application/json"]])),\\n    Data = Source[' + kind + '],\\n    Result = Table.FromRecords(Data)\\nin\\n    Result'
   }
   return <section className="panel" dir="rtl">
-    <div className="panel-head"><div><h2>پەیوەندی Excel و نوێکردنەوەی خۆکار</h2><p className="muted">دەرکردنی سێ جۆری فەرمانبەر بۆ Excel Power Query بە پاراستنی داتای هەر هەژمارێک.</p></div></div>
-    <p className="notice">کلیلی تایبەتی Excel دروست بکە. ئەم کلیله تەنها بۆ خوێندنەوەی داتای هەژمارەکەتە؛ وشەی نهێنی و کلیلی سەرەکی Supabase لە Excel دانانرێت.</p>
+    <div className="panel-head"><div><h2>پەیوەندی ئێکسڵ و نوێکردنەوەی خۆکار</h2><p className="muted">دەرکردنی سێ جۆری فەرمانبەر بۆ ئامرازی پرسیار و نوێکردنەوەی ئێکسڵ، بە پاراستنی داتای هەر هەژمارێک.</p></div></div>
+    <p className="notice">کلیلی تایبەتی ئێکسڵ دروست بکە. ئەم کلیلە تەنها بۆ خوێندنەوەی داتای هەژمارەکەتە؛ وشەی نهێنی و کلیلی سەرەکی داتابەیس لە فایلەکەدا دانانرێت.</p>
     <div className="form-actions">
-      <button type="button" className="primary" disabled={busy} onClick={() => void createToken()}>{busy ? 'تکایە چاوەڕێ بکە...' : 'دروستکردنی کلیلی Excel'}</button>
+      <button type="button" className="primary" disabled={busy} onClick={() => void createToken()}>{busy ? 'تکایە چاوەڕێ بکە...' : 'دروستکردنی کلیلی ئێکسڵ'}</button>
       <button type="button" className="secondary" disabled={busy} onClick={() => void revokeTokens()}>هەڵوەشاندنەوەی هەموو کلیلی پێشوو</button>
     </div>
     {message && <p className="success">{message}</p>}{error && <p className="error">{error}</p>}
     {token && <div className="panel" style={{marginTop:16}}>
-      <label>کلیلی Excel ـت (تەنها ئەم جارە پیشان دەدرێت)</label>
+      <label>کلیلی ئێکسڵت (تەنها ئەم جارە پیشان دەدرێت)</label>
       <textarea readOnly rows={3} dir="ltr" value={token}/>
-      <button type="button" className="secondary" onClick={() => void navigator.clipboard.writeText(token)}>کۆپیکردنی کلیلی Excel</button>
+      <button type="button" className="secondary" onClick={() => void navigator.clipboard.writeText(token)}>کۆپیکردنی کلیلی ئێکسڵ</button>
     </div>}
     <p><b>ناونیشانی API</b></p><code dir="ltr">{API_URL}</code>
-    <p>کلیلی Excel لە ناو کۆدی Power Query ـدا دادەنرێت؛ پێویست ناکات Named Range دروست بکەیت. دوای دروستکردنی کلیلی نوێ، کۆدی هەر جۆرێک کۆپی بکە.</p>
+    <p>کلیلی ئێکسڵ لە ناو کۆدی ئامرازی پرسیاردا دادەنرێت؛ پێویست ناکات ناوی تایبەت بۆ خانەیەک دابنێیت. دوای دروستکردنی کلیلی نوێ، کۆدی هەر جۆرێک کۆپی بکە.</p>
     {token && (['permanent','contract','daily_wage'] as const).map(kind => <details key={kind} style={{marginTop:10}}>
-      <summary>{kind === 'permanent' ? 'فەرمانبەرانی هەمیشەیی' : kind === 'contract' ? 'فەرمانبەرانی گرێبەست' : 'فەرمانبەرانی کرێی ڕۆژانە'} — کۆدی Power Query</summary>
+      <summary>{kind === 'permanent' ? 'فەرمانبەرانی هەمیشەیی' : kind === 'contract' ? 'فەرمانبەرانی گرێبەست' : 'فەرمانبەرانی کرێی ڕۆژانە'} — کۆدی پرسیار و نوێکردنەوە</summary>
       <pre dir="ltr" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{powerQuery(kind)}</pre>
       <button type="button" className="secondary" onClick={() => void navigator.clipboard.writeText(powerQuery(kind))}>کۆپیکردنی کۆدی ئەم جۆرە</button>
     </details>)}
-    <p className="muted">لە Excel: Data → Get Data → From Other Sources → Blank Query → Advanced Editor؛ کۆدی جۆری فەرمانبەری کۆپیکراو دابنێ. بۆ نوێکردنەوە Data → Refresh All. Word Mail Merge هەندێک جار پێویستی بە نوێکردنەوەی recipient list یان داخستن و کردنەوەی Word هەیە.</p>
+    <p className="muted">لە بەرنامەی ئێکسڵ، لە بەشی داتا ئامرازی وەرگرتنی داتا و پاشان پرسیاری بەتاڵ هەڵبژێرە؛ کۆدی کۆپیکراو لە دەستکاریکەری پێشکەوتوودا دابنێ. بۆ نوێکردنەوەی زانیارییەکان، فەرمانی نوێکردنەوەی هەموو داتا بەکاربهێنە. لە بەرنامەی وۆرد، بۆ تێکەڵکردنی نامەکان پێویستە لیستی وەرگرەکان نوێ بکەیتەوە یان بەرنامەکە دابخەیت و دووبارە بیکەیتەوە.</p>
   </section>
 }
