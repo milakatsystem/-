@@ -173,21 +173,39 @@ export default function PermanentEmployeePrint() {
   }, [selectedId, qrPayload, biometric, upn])
 
   async function printSelectedForm() {
-    if (!selected || !qrReady) return
+    if (!selected || !qrReady || !qrDataUrl) {
+      setError('کۆدی QR هێشتا ئامادە نییە؛ تکایە چاوەڕێ بکە.')
+      return
+    }
+
+    // React may have updated qrReady before the new <img> ref is attached.
+    // Wait for the browser to commit the image before opening the print dialog.
+    await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()))
     const qrImage = qrImageRef.current
-    if (qrImage) {
-      try {
-        if (!qrImage.complete) await new Promise<void>((resolve, reject) => {
+    if (!qrImage) {
+      setError('وێنەی QR لە فۆرمدا نەدۆزرایەوە؛ فەرمانبەرەکە دووبارە هەڵبژێرە.')
+      return
+    }
+
+    try {
+      if (!qrImage.complete || qrImage.naturalWidth === 0) {
+        await new Promise<void>((resolve, reject) => {
           qrImage.onload = () => resolve()
           qrImage.onerror = () => reject(new Error('QR image load failed'))
         })
-        await qrImage.decode()
-      } catch {
-        setError('وێنەی QR ئامادە نییە؛ تکایە دووبارە هەوڵ بدە.')
-        return
       }
+      if (typeof qrImage.decode === 'function') await qrImage.decode()
+      if (qrImage.naturalWidth === 0 || qrImage.naturalHeight === 0) {
+        throw new Error('QR image has no decoded pixels')
+      }
+    } catch {
+      setError('وێنەی QR ئامادە نییە؛ تکایە دووبارە هەوڵ بدە.')
+      return
     }
-    window.requestAnimationFrame(() => window.print())
+
+    // Allow layout and print styles to settle after image decoding.
+    await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()))
+    window.print()
   }
 
   function runSearch() {
