@@ -242,39 +242,7 @@ export default function PermanentEmployeePrint() {
     </div>
 
     {selected && designerOpen && <PermanentFormDesigner employee={selected} department={displayDepartment} display={display} qrSvg={qrSvg} biometric={biometric} upn={upn} employeeIndex={employees.findIndex(row=>row.id===selected.id)+1} totalEmployees={employees.length} />}
-    {selected && !designerOpen && <article className="pef-modern-sheet" aria-label="فۆرمی زانیاریی فەرمانبەری هەمیشەیی">
-      <header className="pef-official-header">
-        <div className="pef-official-heading"><strong>حکومەتی هەرێمی کوردستان</strong><strong>بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی</strong><span>بەشی کارگێڕی و میلاكات</span></div>
-        <div className="pef-official-title"><h1>فۆرمی زانیاریی فەرمانبەری هەمیشەیی</h1><p>تۆماری زانیاریی کەسی و پیشەیی</p></div>
-        <div className="pef-official-meta"><div><span>ژمارەی فەرمانبەر</span><b>{latinDigits(employeeNumber(selected)) || '—'}</b></div><div><span>بەرواری چاپ</span><b>{currentDate()}</b></div></div>
-      </header>
-      <div className="pef-employee-summary">
-        <div className="pef-photo">{employeePhoto ? <img src={employeePhoto} alt="وێنەی فەرمانبەر"/> : <span>وێنە</span>}</div>
-        <div className="pef-summary-table">
-          <div><label>ناوی تەواوی فەرمانبەر</label><b>{employeeName(selected) || '—'}</b></div><div><label>ناوی فەرمانگە</label><b>{displayDepartment}</b></div>
-          <div><label>کۆدی سەرەکی</label><b>{latinDigits(mainCode || '—')}</b></div><div><label>ناوی پارێزگا</label><b>{displayGovernorate}</b></div><div><label>ناوی قەزا</label><b>{displayDistrict}</b></div>
-        </div>
-      </div>
-      <section className="pef-form-section"><h2>یەکەم: زانیاریی کەسی</h2><div className="pef-form-grid three">
-        <div><label>ناوی یەکەم</label><b>{display('first_name')}</b></div><div><label>ناوی دووەم</label><b>{display('second_name')}</b></div><div><label>ناوی سێیەم</label><b>{display('third_name')}</b></div>
-        <div><label>ناوی چوارەم</label><b>{display('fourth_name')}</b></div><div><label>ڕەگەز</label><b>{display('gender')}</b></div><div><label>بەرواری لەدایکبوون</label><b>{latinDigits(display('date_of_birth'))}</b></div>
-        <div className="wide"><label>ناونیشانی فەرمانبەری</label><b>{display('employee_address')}</b></div><div className="wide"><label>شوێنی نیشتەجێبوون</label><b>{display('residence_address')}</b></div>
-      </div></section>
-      <section className="pef-form-section"><h2>دووەم: زانیاریی دامەزراندن و خوێندن</h2><div className="pef-form-grid three">
-        <div><label>بەرواری دامەزراندن</label><b>{latinDigits(display('employment_date'))}</b></div><div><label>جۆری میلاک</label><b>{display('milak_type')}</b></div><div><label>ناوی فەرمانگە</label><b>{displayDepartment}</b></div>
-        <div><label>بڕوانامە</label><b>{display('certificate')}</b></div><div><label>پسپۆڕی</label><b>{display('specialization')}</b></div><div><label>ساڵی بەدەستهێنان</label><b>{latinDigits(display('certificate_year'))}</b></div>
-        <div><label>پلە</label><b>{latinDigits(display('grade'))}</b></div><div><label>قۆناغ</label><b>{latinDigits(display('stage'))}</b></div><div><label>بڕی مووچە</label><b>{display('salary_amount') === '—' ? '—' : `${latinDigits(display('salary_amount'))} دینار`}</b></div>
-      </div></section>
-      <section className="pef-form-section pef-codes-section"><h2>سێیەم: کۆدە ناسێنەرەکان</h2><div className="pef-code-grid">
-        <div className="pef-code-panel"><label>کۆدی بایۆمێتری</label><svg ref={biometricRef} aria-label="بارکۆدی بایۆمێتری"/><b>{latinDigits(biometric) || '—'}</b></div>
-        <div className="pef-code-panel"><label>کۆدی UPN</label><svg ref={upnRef} aria-label="بارکۆدی UPN"/><b>{latinDigits(upn) || '—'}</b></div>
-        <div className="pef-qr-panel">{qrSvg && <div ref={qrSvgRef} className="pef-qr-vector" role="img" aria-label="کۆدی QR ی فەرمانبەر" dangerouslySetInnerHTML={{ __html: qrSvg }}/>}<span>کۆدی QR</span></div>
-      </div></section>
-      <section className="pef-notes-section"><label>تێبینی</label><p>{display('notes')}</p></section>
-      <footer className="pef-official-footer">
-        <div><span>واژووی سەرپەرشتیاری میلاكات</span><i></i></div><div><span>مۆر</span><i></i></div><div><span>ژمارەی تۆمار</span><b>{latinDigits(String(employees.findIndex(row => row.id === selected.id) + 1))} / {latinDigits(String(employees.length))}</b></div>
-      </footer>
-    </article>}
+    {selected && !designerOpen && <PermanentFormTemplateView employee={selected} department={displayDepartment} display={display} biometric={biometric} upn={upn} qrSvg={qrSvg} employeeIndex={employees.findIndex(row=>row.id===selected.id)+1} totalEmployees={employees.length} />}
     {!selected && !loading && !error && <p className="muted pef-empty-state">بۆ پیشاندانی فۆرم، ژمارەی فەرمانبەر یان ناوی چواری بنووسە و گەڕان بکە.</p>}
   </section>
 }
@@ -295,12 +263,12 @@ const DESIGN_FIELDS = [
 ] as const
 const DESIGN_FONTS=["Noto Naskh Arabic","Noto Sans Arabic","Amiri","Scheherazade New","Lateef","Rakkas","Cairo","Tajawal","Arial","Calibri","Tahoma","Times New Roman","Georgia","Verdana","Courier New","sans-serif"]
 const DESIGN_COLORS=["#000000","#434343","#666666","#999999","#b7b7b7","#d9d9d9","#efefef","#ffffff","#7f1d1d","#c00000","#e06666","#f4cccc","#783f04","#e69138","#f9cb9c","#fce5cd","#7f6000","#bf9000","#ffd966","#fff2cc","#38761d","#6aa84f","#b6d7a8","#d9ead3","#134f5c","#45818e","#a2c4c9","#d0e0e3","#1c4587","#3c78d8","#a4c2f4","#cfe2f3","#351c75","#674ea7","#b4a7d6","#d9d2e9","#741b47","#a64d79","#d5a6bd","#ead1dc"]
-function DesignerNumberInput({value,min,max,step=0.1,onChange}:{value:number;min?:number;max?:number;step?:number;onChange:(value:number)=>void}) {
+function DesignerNumberInput({value,step=0.1,onChange}:{value:number;min?:number;max?:number;step?:number;onChange:(value:number)=>void}) {
  const [draft,setDraft]=useState(String(value))
  const editing=useRef(false)
  useEffect(()=>{if(!editing.current)setDraft(String(value))},[value])
- function commit(){const parsed=Number(draft.replace(",", "."));if(draft.trim()===""||!Number.isFinite(parsed)){setDraft(String(value));return}const next=Math.max(min??-Infinity,Math.min(max??Infinity,parsed));setDraft(String(next));onChange(next)}
- return <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft} onChange={e=>{const next=e.target.value;if(!/^\d*(?:[.,]\d*)?$/.test(next))return;setDraft(next);if(next.trim()!==""&&!/[.,]$/.test(next)){const n=Number(next.replace(",","."));if(Number.isFinite(n))onChange(Math.max(min??-Infinity,Math.min(max??Infinity,n)))}}} onFocus={()=>{editing.current=true}} onBlur={()=>{editing.current=false;commit()}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur()}}} />
+ function commit(){const parsed=Number(draft.replace(",", "."));if(draft.trim()===""||!Number.isFinite(parsed)){setDraft(String(value));return}setDraft(String(parsed));onChange(parsed)}
+ return <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft} onChange={e=>{const next=e.target.value;setDraft(next);if(next.trim()!==""&&!/[.,]$/.test(next)){const n=Number(next.replace(",", "."));if(Number.isFinite(n))onChange(n)}}} onFocus={()=>{editing.current=true}} onBlur={()=>{editing.current=false;commit()}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur()}}} />
 }
 function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,employeeIndex,totalEmployees}:{employee:Row;department:string;display:(key:string)=>string;qrSvg:string;biometric:string;upn:string;employeeIndex:number;totalEmployees:number}) {
  const storageKey="milakat-permanent-form-layout-v2"
@@ -339,9 +307,9 @@ function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,
     {current.kind==="data"&&<label className="pfd-check"><input type="checkbox" checked={current.showLabel} onChange={e=>update(current.id,{showLabel:e.target.checked})}/> پیشاندانی سەردێڕ</label>}
     <label>شوێنی X (mm)</label><DesignerNumberInput value={current.x} step={0.1} onChange={x=>update(current.id,{x})}/><input type="range" step="0.1" min={Math.min(-100,current.x-100)} max={Math.max(310,current.x+100)} value={current.x} onChange={e=>update(current.id,{x:Number(e.target.value)})}/>
     <label>شوێنی Y (mm)</label><DesignerNumberInput value={current.y} step={0.1} onChange={y=>update(current.id,{y})}/><input type="range" step="0.1" min={Math.min(-100,current.y-100)} max={Math.max(397,current.y+100)} value={current.y} onChange={e=>update(current.id,{y:Number(e.target.value)})}/>
-    <label>پانی (mm)</label><DesignerNumberInput value={current.w} step={0.1} onChange={w=>update(current.id,{w})}/><input type="range" min="0.01" max={Math.max(210,current.w*2)} step="0.1" value={current.w} onChange={e=>update(current.id,{w:Number(e.target.value)})}/>
-    <label>بەرزی (mm)</label><DesignerNumberInput value={current.h} step={0.1} onChange={h=>update(current.id,{h})}/><input type="range" min="0.01" max={Math.max(297,current.h*2)} step="0.1" value={current.h} onChange={e=>update(current.id,{h:Number(e.target.value)})}/>
-    <label>قەبارەی فۆنت (px)</label><DesignerNumberInput value={current.size} step={0.5} onChange={size=>update(current.id,{size})}/><input type="range" min="0.1" max={Math.max(72,current.size*2)} step="0.5" value={current.size} onChange={e=>update(current.id,{size:Number(e.target.value)})}/>
+    <label>پانی (mm)</label><DesignerNumberInput value={current.w} step={0.1} onChange={w=>update(current.id,{w})}/><input type="range" min={Math.min(-100,current.w-100)} max={Math.max(310,current.w+100)} step="0.1" value={current.w} onChange={e=>update(current.id,{w:Number(e.target.value)})}/>
+    <label>بەرزی (mm)</label><DesignerNumberInput value={current.h} step={0.1} onChange={h=>update(current.id,{h})}/><input type="range" min={Math.min(-100,current.h-100)} max={Math.max(397,current.h+100)} step="0.1" value={current.h} onChange={e=>update(current.id,{h:Number(e.target.value)})}/>
+    <label>قەبارەی فۆنت (px)</label><DesignerNumberInput value={current.size} step={0.5} onChange={size=>update(current.id,{size})}/><input type="range" min={Math.min(-100,current.size-100)} max={Math.max(172,current.size+100)} step="0.5" value={current.size} onChange={e=>update(current.id,{size:Number(e.target.value)})}/>
     <label>جۆری فۆنت</label><select value={current.fontFamily} onChange={e=>update(current.id,{fontFamily:e.target.value})}>{DESIGN_FONTS.map(font=><option key={font} value={font}>{font}</option>)}</select>
     <div className="pfd-format-tools"><button className={current.bold?"active":""} onClick={()=>update(current.id,{bold:!current.bold})}><b>B</b> Bold</button><button className={current.italic?"active":""} onClick={()=>update(current.id,{italic:!current.italic})}><i>I</i> Italic</button><button className={current.underline?"active":""} onClick={()=>update(current.id,{underline:!current.underline})}><u>U</u> Underline</button></div>
     <label>ڕێکخستنی نووسین</label><select value={current.align} onChange={e=>update(current.id,{align:e.target.value as DesignerField["align"]})}><option value="right">ڕاست</option><option value="center">ناوەڕاست</option><option value="left">چەپ</option></select>
@@ -363,3 +331,56 @@ function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,
   </div></div>
  </div>
 }
+
+function PermanentFormTemplateView({employee,department,display,biometric,upn,qrSvg,employeeIndex,totalEmployees}:{employee:Row;department:string;display:(key:string)=>string;biometric:string;upn:string;qrSvg:string;employeeIndex:number;totalEmployees:number}) {
+ const storageKey="milakat-permanent-form-layout-v2"
+ const [fields,setFields]=useState<DesignerField[]|null>(null)
+ const barcodeRoot=useRef<HTMLDivElement|null>(null)
+ useEffect(()=>{
+  let mounted=true
+  let localFields:DesignerField[]|null=null
+  try{const raw=JSON.parse(localStorage.getItem(storageKey)||"null");const candidate=Array.isArray(raw)?raw:raw?.fields;if(Array.isArray(candidate))localFields=candidate as DesignerField[]}catch{}
+  if(localFields&&mounted)setFields(localFields)
+  ;(async()=>{
+   if(supabase){
+    const {data,error}=await supabase.from("permanent_employee_form_templates").select("fields").eq("id",storageKey).maybeSingle()
+    if(!mounted)return
+    if(!error&&Array.isArray(data?.fields)){setFields(data.fields as DesignerField[]);localStorage.setItem(storageKey,JSON.stringify({fields:data.fields}));return}
+   }
+   if(mounted&&!localFields){
+    setFields(DESIGN_FIELDS.map(([id,label,key],i)=>({id,kind:"data" as const,label,value:"",x:8+(i%2)*96,y:26+Math.floor(i/2)*19,w:90,h:16,size:10,visible:i<16,color:"#172b3d",background:"#ffffff",borderColor:"#9aa9b5",borderWidth:1,lineStyle:"solid" as const,bold:true,italic:false,underline:false,fontFamily:"Noto Naskh Arabic",shapeStyle:"rectangle" as const,align:"right" as const,showLabel:true})))
+   }
+  })()
+  return()=>{mounted=false}
+ },[])
+ useEffect(()=>{
+  if(!barcodeRoot.current)return
+  barcodeRoot.current.querySelectorAll<SVGSVGElement>(".pfd-barcode").forEach(svg=>{
+   const source=svg.dataset.barcodeSource||"biometric"
+   const value=source==="upn"?upn:biometric
+   svg.innerHTML=""
+   if(!value)return
+   try{JsBarcode(svg,value,{format:"CODE128",displayValue:false,margin:0,height:48,width:1.5,background:"#ffffff",lineColor:"#102536"})}catch{svg.innerHTML=""}
+  })
+ },[fields,biometric,upn])
+ const valueFor=(f:DesignerField)=>{
+  if(f.kind!=="data")return f.value
+  if(f.id==="full_name")return employeeName(employee)
+  if(f.id==="department")return department
+  if(f.id==="employee_no")return String(employee.employee_no||employee.form_data?.employee_no||"")
+  if(f.id==="main_code")return String(employee.main_code||employee.form_data?.main_code||"")
+  if(f.id==="biometric_code")return biometric
+  if(f.id==="upn")return upn
+  return display(f.id)
+ }
+ if(!fields)return <div className="pfd-readonly-loading">قاڵبی پاشەکەوتکراو بار دەکرێت...</div>
+ return <div className="pfd-workspace pfd-readonly-workspace" dir="rtl" ref={barcodeRoot}>
+  <div className="pfd-stage"><div className="pfd-sheet">
+   {fields.filter(f=>f.visible).map(f=><div key={f.id} data-kind={f.kind} className="pfd-field" style={{position:"absolute",left:f.x+"mm",top:f.y+"mm",width:f.w+"mm",height:f.h+"mm",fontSize:f.size+"px",fontFamily:f.fontFamily,color:f.color,background:f.kind==="line"?"transparent":f.background,borderColor:f.borderColor,borderWidth:f.kind==="line"?"0":f.borderWidth+"px",borderTop:f.kind==="line"?Math.max(f.borderWidth,f.lineStyle==="double"?3:f.borderWidth)+"px "+f.lineStyle+" "+f.borderColor:undefined,borderStyle:f.kind==="line"?f.lineStyle:"solid",textAlign:f.align,fontWeight:f.bold?800:400,fontStyle:f.italic?"italic":"normal",textDecoration:f.underline?"underline":"none",borderRadius:f.kind==="shape"?(f.shapeStyle==="ellipse"?"50%":f.shapeStyle==="rounded"?"12px":"0"):"0"}}>
+    {f.kind==="qr"?<>{qrSvg&&<span className="pfd-qr-content" dangerouslySetInnerHTML={{__html:qrSvg}}/>}<strong>{f.label}</strong></>:f.kind==="barcode"?<><svg className="pfd-barcode" data-barcode-source={f.value==="upn"?"upn":"biometric"} aria-label={f.label}/><strong>{f.label}</strong></>:f.kind==="line"||f.kind==="shape"?null:<>{f.showLabel&&f.kind==="data"&&<strong>{f.label}</strong>}<span>{f.kind==="text"?f.value:valueFor(f)||"—"}</span></>}
+   </div>)}
+   <footer className="pfd-auto-footer"><span>{new Intl.DateTimeFormat("ckb-IQ",{day:"numeric",month:"long",year:"numeric"}).format(new Date()).replace(/[٠-٩۰-۹]/g,d=>String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(d)%10))}</span><span>فەرمانبەری ژمارە: {employeeIndex} لە کۆی {totalEmployees}</span></footer>
+  </div></div>
+ </div>
+}
+
