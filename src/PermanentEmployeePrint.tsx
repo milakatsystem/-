@@ -186,7 +186,9 @@ export default function PermanentEmployeePrint() {
 
     await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()))
     const qrImage = printRootRef.current?.querySelector('.pfd-qr-content img') as HTMLImageElement | null
-    if (!qrImage || !qrImage.complete || qrImage.naturalWidth < 300) {
+    const qrSvgElement = printRootRef.current?.querySelector('.pfd-qr-content svg') as SVGSVGElement | null
+    const qrIsReady = qrImage ? qrImage.complete && qrImage.naturalWidth >= 300 : !!qrSvgElement && !!qrSvgElement.querySelector('path,rect')
+    if (!qrIsReady) {
       setError('کۆدی QR لە فۆرمدا ئامادە نییە؛ تکایە فەرمانبەرەکە دووبارە هەڵبژێرە.')
       return
     }
@@ -379,7 +381,7 @@ function PermanentFormTemplateView({employee,department,display,biometric,upn,qr
  return <div className="pfd-workspace pfd-readonly-workspace" dir="rtl" ref={barcodeRoot}>
   <div className="pfd-stage"><div className="pfd-sheet">
    {fields.filter(f=>f.visible).map(f=><div key={f.id} data-kind={f.kind} className="pfd-field" style={{position:"absolute",left:f.x+"mm",top:f.y+"mm",width:f.w+"mm",height:f.h+"mm",fontSize:f.size+"px",fontFamily:f.fontFamily,color:f.color,background:f.kind==="line"?"transparent":f.background,borderColor:f.borderColor,borderWidth:f.kind==="line"?"0":f.borderWidth+"px",borderTop:f.kind==="line"?Math.max(f.borderWidth,f.lineStyle==="double"?3:f.borderWidth)+"px "+f.lineStyle+" "+f.borderColor:undefined,borderStyle:f.kind==="line"?f.lineStyle:"solid",textAlign:f.align,fontWeight:f.bold?800:400,fontStyle:f.italic?"italic":"normal",textDecoration:f.underline?"underline":"none",borderRadius:f.kind==="shape"?(f.shapeStyle==="ellipse"?"50%":f.shapeStyle==="rounded"?"12px":"0"):"0"}}>
-    {f.kind==="qr"?<>{qrSvg&&<span className="pfd-qr-content" dangerouslySetInnerHTML={{__html:qrSvg}}/>}<strong>{f.label}</strong></>:f.kind==="barcode"?<><svg className="pfd-barcode" data-barcode-source={f.value==="upn"?"upn":"biometric"} aria-label={f.label}/><strong>{f.label}</strong></>:f.kind==="line"||f.kind==="shape"?null:<>{f.showLabel&&f.kind==="data"&&<strong>{f.label}</strong>}<span>{f.kind==="text"?f.value:valueFor(f)||"—"}</span></>}
+    {f.kind==="qr"?<>{qrSvg&&<span className="pfd-qr-content"><img src={qrSvg} alt="کۆدی QR ـ زانیاری فەرمانبەر"/></span>}<strong>{f.label}</strong></>:f.kind==="barcode"?<><svg className="pfd-barcode" data-barcode-source={f.value==="upn"?"upn":"biometric"} aria-label={f.label}/><strong>{f.label}</strong></>:f.kind==="line"||f.kind==="shape"?null:<>{f.showLabel&&f.kind==="data"&&<strong>{f.label}</strong>}<span>{f.kind==="text"?f.value:valueFor(f)||"—"}</span></>}
    </div>)}
    <footer className="pfd-auto-footer"><span>{new Intl.DateTimeFormat("ckb-IQ",{day:"numeric",month:"long",year:"numeric"}).format(new Date()).replace(/[٠-٩۰-۹]/g,d=>String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(d)%10))}</span><span>فەرمانبەری ژمارە: {employeeIndex} لە کۆی {totalEmployees}</span></footer>
   </div></div>
