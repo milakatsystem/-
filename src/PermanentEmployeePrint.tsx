@@ -35,6 +35,7 @@ export default function PermanentEmployeePrint() {
   const [selectedId, setSelectedId] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [designerOpen, setDesignerOpen] = useState(false)
   const [qrReady, setQrReady] = useState(false)
   const [qrSvg, setQrSvg] = useState('')
   const searchRef = useRef<HTMLInputElement | null>(null)
@@ -231,7 +232,7 @@ export default function PermanentEmployeePrint() {
         <div className="searchbox"><Search size={18}/><input ref={searchRef} value={latinDigits(search)} onChange={event => { setSearch(latinDigits(event.target.value)); setSearched(false); setSelectedId(''); setError('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); runSearch() } }} placeholder="ژمارەی فەرمانبەر یان ناوی چواری بنووسە..." autoComplete="off"/></div>
         <button type="button" className="primary compact" onClick={runSearch}><Search size={16}/> گەڕان</button>
         <button type="button" className="secondary compact" onClick={clearSearch}><Eraser size={16}/> پاککردنەوە</button>
-        <button type="button" className="primary compact pef-print-button" onClick={() => void printSelectedForm()} disabled={!selected || !qrReady}><Printer size={16}/> چاپکردن</button>
+        <button type="button" className="secondary compact" onClick={() => setDesignerOpen(v => !v)} disabled={!selected}>{designerOpen ? "گەڕانەوە بۆ فۆرمی ئامادە" : "دیزاینکردنی فۆرم"}</button><button type="button" className="primary compact pef-print-button" onClick={() => void printSelectedForm()} disabled={!selected || !qrReady}><Printer size={16}/> چاپکردن</button>
       </div>
       {loading && <p className="muted">چاوەڕێ بکە...</p>}
       {searched && searchMatches.length > 1 && !selected && <div className="pef-results">{searchMatches.slice(0, 80).map(row => <button type="button" key={row.id} onClick={() => chooseEmployee(row.id)}>{arabicDigits(employeeNumber(row))} | {employeeName(row)}</button>)}</div>}
@@ -239,7 +240,8 @@ export default function PermanentEmployeePrint() {
       {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(employeeNumber(selected))} | {employeeName(selected)}</strong>{(!qrReady) && <span> — ئامادەکردنی فۆرمی چاپ...</span>}</p>}
     </div>
 
-    {selected && <article className="pef-modern-sheet" aria-label="فۆرمی زانیاریی فەرمانبەری هەمیشەیی">
+    {selected && designerOpen && <PermanentFormDesigner employee={selected} department={displayDepartment} display={display} qrSvg={qrSvg} biometric={biometric} upn={upn} />}
+    {selected && !designerOpen && <article className="pef-modern-sheet" aria-label="فۆرمی زانیاریی فەرمانبەری هەمیشەیی">
       <header className="pef-official-header">
         <div className="pef-official-heading"><strong>حکومەتی هەرێمی کوردستان</strong><strong>بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی</strong><span>بەشی کارگێڕی و میلاكات</span></div>
         <div className="pef-official-title"><h1>فۆرمی زانیاریی فەرمانبەری هەمیشەیی</h1><p>تۆماری زانیاریی کەسی و پیشەیی</p></div>
@@ -274,4 +276,40 @@ export default function PermanentEmployeePrint() {
     </article>}
     {!selected && !loading && !error && <p className="muted pef-empty-state">بۆ پیشاندانی فۆرم، ژمارەی فەرمانبەر یان ناوی چواری بنووسە و گەڕان بکە.</p>}
   </section>
+}
+
+
+type DesignerField = { id: string; label: string; value: string; x: number; y: number; w: number; h: number; size: number; visible: boolean }
+const DESIGN_FIELDS = [
+  ["full_name","ناوی تەواوی فەرمانبەر","full_name"],["main_code","کۆدی سەرەکی","main_code"],["governorate","پارێزگا","governorate"],["district","قەزا","district"],["department","ناوی فەرمانگە","department"],
+  ["employee_no","ژمارەی فەرمانبەر","employee_no"],["first_name","ناوی یەکەم","first_name"],["second_name","ناوی دووەم","second_name"],["third_name","ناوی سێیەم","third_name"],["fourth_name","ناوی چوارەم","fourth_name"],
+  ["gender","ڕەگەز","gender"],["date_of_birth","بەرواری لەدایکبوون","date_of_birth"],["employee_address","ناونیشانی فەرمانبەری","employee_address"],["residence_address","شوێنی نیشتەجێبوون","residence_address"],
+  ["employment_date","بەرواری دامەزراندن","employment_date"],["milak_type","جۆری میلاک","milak_type"],["certificate","بڕوانامە","certificate"],["specialization","پسپۆڕی","specialization"],["certificate_year","ساڵی بڕوانامە","certificate_year"],
+  ["grade","پلە","grade"],["stage","قۆناغ","stage"],["salary_amount","بڕی مووچە","salary_amount"],["biometric_code","کۆدی بایۆمێتری","biometric_code"],["upn","کۆدی UPN","upn"],["notes","تێبینی","notes"]
+] as const
+function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn}:{employee:Row;department:string;display:(key:string)=>string;qrSvg:string;biometric:string;upn:string}) {
+  const storageKey = "milakat-permanent-form-layout-v1"
+  const makeDefaults = ():DesignerField[] => DESIGN_FIELDS.map(([id,label,key],i)=>({id,label,value:id==="full_name"?employeeName(employee):id==="department"?department:id==="main_code"?String(employee.main_code||"—"):id==="employee_no"?String(employee.employee_no||"—"):id==="biometric_code"?biometric||"—":id==="upn"?upn||"—":display(key),x:8+(i%2)*96,y:24+Math.floor(i/2)*18,w:90,h:15,size:10,visible:i<18}))
+  const [fields,setFields] = useState<DesignerField[]>(()=>{try{const raw=localStorage.getItem(storageKey);return raw?JSON.parse(raw):makeDefaults()}catch{return makeDefaults()}})
+  const [active,setActive] = useState("full_name")
+  const [drag,setDrag] = useState<{id:string;dx:number;dy:number}|null>(null)
+  const current = fields.find(f=>f.id===active)
+  useEffect(()=>{setFields(old=>old.map(f=>({...f,value:f.id==="full_name"?employeeName(employee):f.id==="department"?department:f.id==="biometric_code"?biometric:f.id==="upn"?upn:f.id==="employee_no"?String(employee.employee_no||"—"):f.id==="main_code"?String(employee.main_code||"—"):display(f.id)})))},[employee.id,department,biometric,upn])
+  function update(id:string,patch:Partial<DesignerField>){setFields(old=>old.map(f=>f.id===id?{...f,...patch}:f))}
+  function addField(id:string){update(id,{visible:true});setActive(id)}
+  function save(){localStorage.setItem(storageKey,JSON.stringify(fields));}
+  function startDrag(e:React.PointerEvent<HTMLDivElement>,f:DesignerField){if((e.target as HTMLElement).dataset.resize)return;setActive(f.id);setDrag({id:f.id,dx:e.clientX-f.x*3.78,dy:e.clientY-f.y*3.78});(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)}
+  function moveDrag(e:React.PointerEvent<HTMLDivElement>){if(!drag)return;const rect=e.currentTarget.getBoundingClientRect();const f=fields.find(x=>x.id===drag.id);if(!f)return;const x=Math.max(0,Math.min(210-f.w,(e.clientX-rect.left)/3.78-drag.dx/3.78));const y=Math.max(0,Math.min(297-f.h,(e.clientY-rect.top)/3.78-drag.dy/3.78));update(drag.id,{x,y})}
+  return <div className="pfd-workspace" dir="rtl">
+    <aside className="pfd-tools"><h3>ئامرازەکانی دیزاین</h3><p>خانەیەک هەڵبژێرە و بە ماوس بیگوازەوە.</p><div className="pfd-palette">{fields.map(f=><button key={f.id} className={f.visible?"on":""} onClick={()=>{update(f.id,{visible:!f.visible});setActive(f.id)}}>{f.visible?"✓ ":"＋ "}{f.label}</button>)}</div>
+      {current&&<div className="pfd-properties"><h4>{current.label}</h4><label>قەبارەی فۆنت: {current.size}px</label><input type="range" min="7" max="22" value={current.size} onChange={e=>update(current.id,{size:Number(e.target.value)})}/><label>پانی خانە: {current.w}mm</label><input type="range" min="25" max="190" value={current.w} onChange={e=>update(current.id,{w:Number(e.target.value)})}/><label>بەرزی خانە: {current.h}mm</label><input type="range" min="8" max="40" value={current.h} onChange={e=>update(current.id,{h:Number(e.target.value)})}/></div>}
+      <div className="pfd-actions"><button onClick={save}>پاشەکەوتکردنی دیزاین</button><button onClick={()=>window.print()}>چاپکردن / PDF</button><button onClick={()=>{localStorage.removeItem(storageKey);setFields(makeDefaults())}}>گەڕاندنەوەی ڕێکخستنی سەرەتایی</button></div>
+    </aside>
+    <div className="pfd-stage"><div className="pfd-sheet" onPointerMove={moveDrag} onPointerUp={()=>setDrag(null)} onPointerCancel={()=>setDrag(null)}>
+      <header className="pfd-heading"><b>حکومەتی هەرێمی کوردستان</b><b>بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی</b><h2>فۆرمی زانیاریی فەرمانبەری هەمیشەیی</h2></header>
+      {fields.filter(f=>f.visible).map(f=><div key={f.id} onPointerDown={e=>startDrag(e,f)} className={"pfd-field "+(active===f.id?"selected":"")} style={{left:f.x+"mm",top:f.y+"mm",width:f.w+"mm",height:f.h+"mm",fontSize:f.size+"px"}}><strong>{f.label}</strong><span>{f.value||"—"}</span><i data-resize="true" onPointerDown={e=>{e.stopPropagation();setActive(f.id)}} title="گۆڕینی قەبارە"/></div>)}
+      {qrSvg&&<div className="pfd-qr" dangerouslySetInnerHTML={{__html:qrSvg}}/>}
+      <footer className="pfd-sign">واژووی سەرپەرشتیاری میلاكات: ____________________　　مۆر: __________</footer>
+    </div></div>
+  </div>
 }
