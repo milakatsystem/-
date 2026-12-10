@@ -225,3 +225,5 @@ with zipfile.ZipFile(OUT/'PermanentEmployee_OfficeFiles.zip','w',zipfile.ZIP_DEF
     for f in ASSETS.rglob('*'):
         if f.is_file(): z.write(f,f.relative_to(OUT).as_posix())
 print('CREATED',xlsx_out.stat().st_size,docx_out.stat().st_size,'ROWS',len(data_rows))
+
+# Re-trigger workflow after workflow file addition.
