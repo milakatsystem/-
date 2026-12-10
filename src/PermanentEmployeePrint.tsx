@@ -215,7 +215,7 @@ export default function PermanentEmployeePrint() {
   return <section className="panel data-module permanent-employee-print-page" dir="rtl">
     <div className="permanent-employee-print-controls">
       <div className="panel-head">
-        <div><h2>چاپی فۆرمی فەرمانبەری هەمیشەیی</h2><p className="muted">فەرمانبەر هەڵبژێرە؛ فۆرمی تایبەت بە زانیارییەکانی چاپ بکە.</p></div>
+        <div><h2>چاپی فۆرمی فەرمانبەری هەمیشەیی</h2><p className="muted">فەرمانبەر هەڵبژێرە و فۆرمی زانیارییەکانی چاپ بکە.</p></div>
         <button type="button" className="secondary refresh-btn" onClick={() => void loadEmployees()}><RefreshCw size={15}/> نوێکردنەوە</button>
       </div>
       <div className="pef-search-row">
@@ -230,80 +230,37 @@ export default function PermanentEmployeePrint() {
       {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(employeeNumber(selected))} | {employeeName(selected)}</strong>{(!qrReady) && <span> — ئامادەکردنی فۆرمی چاپ...</span>}</p>}
     </div>
 
-    {selected && <article className="pef-modern-sheet" aria-label="فۆرمی چاپی فەرمانبەری هەمیشەیی">
-      <header className="pef-document-head">
-        <div className="pef-document-mark">م</div>
-        <div className="pef-document-institution">
-          <span>بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی</span>
-          <strong>فۆرمی زانیاریی فەرمانبەری هەمیشەیی</strong>
-          <small>بەشی کارگێڕی و میلاكات</small>
-        </div>
-        <div className="pef-document-number"><small>ژمارەی فەرمانبەر</small><b>{latinDigits(employeeNumber(selected)) || '—'}</b></div>
+    {selected && <article className="pef-modern-sheet" aria-label="فۆرمی زانیاریی فەرمانبەری هەمیشەیی">
+      <header className="pef-official-header">
+        <div className="pef-official-heading"><strong>حکومەتی هەرێمی کوردستان</strong><strong>بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی</strong><span>بەشی کارگێڕی و میلاكات</span></div>
+        <div className="pef-official-title"><h1>فۆرمی زانیاریی فەرمانبەری هەمیشەیی</h1><p>تۆماری زانیاریی کەسی و پیشەیی</p></div>
+        <div className="pef-official-meta"><div><span>ژمارەی فەرمانبەر</span><b>{latinDigits(employeeNumber(selected)) || '—'}</b></div><div><span>بەرواری چاپ</span><b>{kurdishDate()}</b></div></div>
       </header>
-
-      <section className="pef-identity-band">
-        <div className="pef-photo">
-          {employeePhoto ? <img src={employeePhoto} alt="وێنەی فەرمانبەر"/> : <span>وێنەی فەرمانبەر</span>}
+      <div className="pef-employee-summary">
+        <div className="pef-photo">{employeePhoto ? <img src={employeePhoto} alt="وێنەی فەرمانبەر"/> : <span>وێنە</span>}</div>
+        <div className="pef-summary-table">
+          <div><label>ناوی تەواوی فەرمانبەر</label><b>{employeeName(selected) || '—'}</b></div><div><label>ناوی فەرمانگە</label><b>{displayDepartment}</b></div>
+          <div><label>کۆدی سەرەکی</label><b>{latinDigits(mainCode || '—')}</b></div><div><label>ناوی قەزا</label><b>{displayDistrict}</b></div>
         </div>
-        <div className="pef-identity-main">
-          <small>ناوی تەواوی فەرمانبەر</small>
-          <strong>{employeeName(selected) || '—'}</strong>
-          <div><span>کۆدی سەرەکی: <b>{latinDigits(mainCode || '—')}</b></span><span>فەرمانگە: <b>{displayDepartment}</b></span></div>
-        </div>
-        <div className="pef-identity-stamp"><span>جۆری میلاک</span><b>{display('milak_type')}</b></div>
-      </section>
-
-      <div className="pef-document-body">
-        <section className="pef-info-section">
-          <h3><i>01</i> زانیاریی کەسی</h3>
-          <div className="pef-info-grid pef-info-3">
-            <div className="pef-info-field"><label>ناوی یەکەم</label><b>{display('first_name')}</b></div>
-            <div className="pef-info-field"><label>ناوی دووەم</label><b>{display('second_name')}</b></div>
-            <div className="pef-info-field"><label>ناوی سێیەم</label><b>{display('third_name')}</b></div>
-            <div className="pef-info-field"><label>ناوی چوارەم</label><b>{display('fourth_name')}</b></div>
-            <div className="pef-info-field"><label>ڕەگەز</label><b>{display('gender')}</b></div>
-            <div className="pef-info-field"><label>بەرواری لەدایکبوون</label><b>{latinDigits(display('date_of_birth'))}</b></div>
-            <div className="pef-info-field pef-info-wide"><label>ناونیشانی فەرمانبەرێتی</label><b>{display('employee_address')}</b></div>
-            <div className="pef-info-field pef-info-wide"><label>شوێنی نیشتەجێبوون</label><b>{display('residence_address')}</b></div>
-          </div>
-        </section>
-
-        <section className="pef-info-section">
-          <h3><i>02</i> زانیاریی دامەزراندن و خوێندن</h3>
-          <div className="pef-info-grid pef-info-3">
-            <div className="pef-info-field"><label>ناوی قەزا</label><b>{displayDistrict}</b></div>
-            <div className="pef-info-field"><label>بەرواری دامەزراندن</label><b>{latinDigits(display('employment_date'))}</b></div>
-            <div className="pef-info-field"><label>جۆری میلاک</label><b>{display('milak_type')}</b></div>
-            <div className="pef-info-field"><label>بڕوانامە</label><b>{display('certificate')}</b></div>
-            <div className="pef-info-field"><label>پسپۆڕی</label><b>{display('specialization')}</b></div>
-            <div className="pef-info-field"><label>ساڵی بەدەستهێنان</label><b>{latinDigits(display('certificate_year'))}</b></div>
-            <div className="pef-info-field"><label>پلە</label><b>{latinDigits(display('grade'))}</b></div>
-            <div className="pef-info-field"><label>قۆناغ</label><b>{latinDigits(display('stage'))}</b></div>
-            <div className="pef-info-field"><label>ناوی فەرمانگە</label><b>{displayDepartment}</b></div>
-          </div>
-        </section>
-
-        <section className="pef-info-section pef-codes-section">
-          <h3><i>03</i> ناسنامە و کۆدەکان</h3>
-          <div className="pef-code-grid">
-            <div className="pef-code-panel"><label>کۆدی بایۆمێتری</label><svg ref={biometricRef} aria-label="بارکۆدی بایۆمێتری"/><b>{latinDigits(biometric) || '—'}</b></div>
-            <div className="pef-code-panel"><label>کۆدی UPN</label><svg ref={upnRef} aria-label="بارکۆدی UPN"/><b>{latinDigits(upn) || '—'}</b></div>
-            <div className="pef-qr-panel">
-              {qrSvg && <div ref={qrSvgRef} className="pef-qr-vector" role="img" aria-label="کۆدی QR ی فەرمانبەر" dangerouslySetInnerHTML={{ __html: qrSvg }}/>}
-              <span>کۆدی QR ی زانیاریی فەرمانبەر</span>
-            </div>
-          </div>
-        </section>
-
-        <section className="pef-notes-section">
-          <label>تێبینی</label><p>{display('notes')}</p>
-        </section>
       </div>
-
-      <footer className="pef-document-footer">
-        <div><small>بەرواری چاپ</small><b>{kurdishDate()}</b></div>
-        <div className="pef-signature"><small>واژووی سەرپەرشتیاری میلاكات</small><span></span></div>
-        <div><small>ژمارەی تۆمار</small><b>{latinDigits(String(employees.findIndex(row => row.id === selected.id) + 1))} / {latinDigits(String(employees.length))}</b></div>
+      <section className="pef-form-section"><h2>یەکەم: زانیاریی کەسی</h2><div className="pef-form-grid three">
+        <div><label>ناوی یەکەم</label><b>{display('first_name')}</b></div><div><label>ناوی دووەم</label><b>{display('second_name')}</b></div><div><label>ناوی سێیەم</label><b>{display('third_name')}</b></div>
+        <div><label>ناوی چوارەم</label><b>{display('fourth_name')}</b></div><div><label>ڕەگەز</label><b>{display('gender')}</b></div><div><label>بەرواری لەدایکبوون</label><b>{latinDigits(display('date_of_birth'))}</b></div>
+        <div className="wide"><label>ناونیشانی فەرمانبەرێتی</label><b>{display('employee_address')}</b></div><div className="wide"><label>شوێنی نیشتەجێبوون</label><b>{display('residence_address')}</b></div>
+      </div></section>
+      <section className="pef-form-section"><h2>دووەم: زانیاریی دامەزراندن و خوێندن</h2><div className="pef-form-grid three">
+        <div><label>بەرواری دامەزراندن</label><b>{latinDigits(display('employment_date'))}</b></div><div><label>جۆری میلاک</label><b>{display('milak_type')}</b></div><div><label>ناوی فەرمانگە</label><b>{displayDepartment}</b></div>
+        <div><label>بڕوانامە</label><b>{display('certificate')}</b></div><div><label>پسپۆڕی</label><b>{display('specialization')}</b></div><div><label>ساڵی بەدەستهێنان</label><b>{latinDigits(display('certificate_year'))}</b></div>
+        <div><label>پلە</label><b>{latinDigits(display('grade'))}</b></div><div><label>قۆناغ</label><b>{latinDigits(display('stage'))}</b></div>
+      </div></section>
+      <section className="pef-form-section pef-codes-section"><h2>سێیەم: کۆدە ناسێنەرەکان</h2><div className="pef-code-grid">
+        <div className="pef-code-panel"><label>کۆدی بایۆمێتری</label><svg ref={biometricRef} aria-label="بارکۆدی بایۆمێتری"/><b>{latinDigits(biometric) || '—'}</b></div>
+        <div className="pef-code-panel"><label>کۆدی UPN</label><svg ref={upnRef} aria-label="بارکۆدی UPN"/><b>{latinDigits(upn) || '—'}</b></div>
+        <div className="pef-qr-panel">{qrSvg && <div ref={qrSvgRef} className="pef-qr-vector" role="img" aria-label="کۆدی QR ی فەرمانبەر" dangerouslySetInnerHTML={{ __html: qrSvg }}/>}<span>کۆدی QR</span></div>
+      </div></section>
+      <section className="pef-notes-section"><label>تێبینی</label><p>{display('notes')}</p></section>
+      <footer className="pef-official-footer">
+        <div><span>واژووی سەرپەرشتیاری میلاكات</span><i></i></div><div><span>مۆر</span><i></i></div><div><span>ژمارەی تۆمار</span><b>{latinDigits(String(employees.findIndex(row => row.id === selected.id) + 1))} / {latinDigits(String(employees.length))}</b></div>
       </footer>
     </article>}
     {!selected && !loading && !error && <p className="muted pef-empty-state">بۆ پیشاندانی فۆرم، ژمارەی فەرمانبەر یان ناوی چواری بنووسە و گەڕان بکە.</p>}
