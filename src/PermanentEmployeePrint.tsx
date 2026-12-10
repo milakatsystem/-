@@ -23,10 +23,9 @@ const normalizeDateValue = (value: any) => {
   return String(year).padStart(4, '0') + '/' + String(month).padStart(2, '0') + '/' + String(day).padStart(2, '0')
 }
 const dateToUi = (value: any) => latinDigits(normalizeDateValue(String(value ?? '').slice(0, 10).replace(/-/g, '/')))
-const kurdishMonths = ['کانوونی دووەم','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەممووز','ئاب','ئەیلوول','تشرینی یەکەم','تشرینی دووەم','کانوونی یەکەم']
-const kurdishDate = (date = new Date()) => latinDigits(`${date.getDate()}ی ${kurdishMonths[date.getMonth()]} ${date.getFullYear()}`)
+const currentDate = (date = new Date()) => `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}`
 const employeeName = (r: Row) => ['first_name', 'second_name', 'third_name', 'fourth_name'].map(key => r[key] || r.form_data?.[key] || '').filter(Boolean).join(' ') || r.full_name || r.form_data?.full_name || ''
-const fieldValue = (r: Row | null, key: string) => r ? (r[key] || r.form_data?.[key] || '') : ''
+const fieldValue = (r: Row | null, key: string) => r ? (r[key] || r.form_data?.[key] || (key === 'residence_address' ? r.residence_place || r.form_data?.residence_place : '') || '') : ''
 
 export default function PermanentEmployeePrint() {
   const [employees, setEmployees] = useState<Row[]>([])
@@ -234,7 +233,7 @@ export default function PermanentEmployeePrint() {
       <header className="pef-official-header">
         <div className="pef-official-heading"><strong>حکومەتی هەرێمی کوردستان</strong><strong>بەڕێوەبەرایەتی ئاوی دەوروبەری سلێمانی</strong><span>بەشی کارگێڕی و میلاكات</span></div>
         <div className="pef-official-title"><h1>فۆرمی زانیاریی فەرمانبەری هەمیشەیی</h1><p>تۆماری زانیاریی کەسی و پیشەیی</p></div>
-        <div className="pef-official-meta"><div><span>ژمارەی فەرمانبەر</span><b>{latinDigits(employeeNumber(selected)) || '—'}</b></div><div><span>بەرواری چاپ</span><b>{kurdishDate()}</b></div></div>
+        <div className="pef-official-meta"><div><span>ژمارەی فەرمانبەر</span><b>{latinDigits(employeeNumber(selected)) || '—'}</b></div><div><span>بەرواری چاپ</span><b>{currentDate()}</b></div></div>
       </header>
       <div className="pef-employee-summary">
         <div className="pef-photo">{employeePhoto ? <img src={employeePhoto} alt="وێنەی فەرمانبەر"/> : <span>وێنە</span>}</div>
@@ -246,12 +245,12 @@ export default function PermanentEmployeePrint() {
       <section className="pef-form-section"><h2>یەکەم: زانیاریی کەسی</h2><div className="pef-form-grid three">
         <div><label>ناوی یەکەم</label><b>{display('first_name')}</b></div><div><label>ناوی دووەم</label><b>{display('second_name')}</b></div><div><label>ناوی سێیەم</label><b>{display('third_name')}</b></div>
         <div><label>ناوی چوارەم</label><b>{display('fourth_name')}</b></div><div><label>ڕەگەز</label><b>{display('gender')}</b></div><div><label>بەرواری لەدایکبوون</label><b>{latinDigits(display('date_of_birth'))}</b></div>
-        <div className="wide"><label>ناونیشانی فەرمانبەرێتی</label><b>{display('employee_address')}</b></div><div className="wide"><label>شوێنی نیشتەجێبوون</label><b>{display('residence_address')}</b></div>
+        <div className="wide"><label>ناونیشانی فەرمانبەری</label><b>{display('employee_address')}</b></div><div className="wide"><label>شوێنی نیشتەجێبوون</label><b>{display('residence_address')}</b></div>
       </div></section>
       <section className="pef-form-section"><h2>دووەم: زانیاریی دامەزراندن و خوێندن</h2><div className="pef-form-grid three">
         <div><label>بەرواری دامەزراندن</label><b>{latinDigits(display('employment_date'))}</b></div><div><label>جۆری میلاک</label><b>{display('milak_type')}</b></div><div><label>ناوی فەرمانگە</label><b>{displayDepartment}</b></div>
         <div><label>بڕوانامە</label><b>{display('certificate')}</b></div><div><label>پسپۆڕی</label><b>{display('specialization')}</b></div><div><label>ساڵی بەدەستهێنان</label><b>{latinDigits(display('certificate_year'))}</b></div>
-        <div><label>پلە</label><b>{latinDigits(display('grade'))}</b></div><div><label>قۆناغ</label><b>{latinDigits(display('stage'))}</b></div>
+        <div><label>پلە</label><b>{latinDigits(display('grade'))}</b></div><div><label>قۆناغ</label><b>{latinDigits(display('stage'))}</b></div><div><label>بڕی مووچە</label><b>{display('salary_amount') === '—' ? '—' : `${latinDigits(display('salary_amount'))} دینار`}</b></div>
       </div></section>
       <section className="pef-form-section pef-codes-section"><h2>سێیەم: کۆدە ناسێنەرەکان</h2><div className="pef-code-grid">
         <div className="pef-code-panel"><label>کۆدی بایۆمێتری</label><svg ref={biometricRef} aria-label="بارکۆدی بایۆمێتری"/><b>{latinDigits(biometric) || '—'}</b></div>
