@@ -1676,3 +1676,25 @@ footer{color:#91a8ba}
  .pef-modern-sheet{border:0!important;border-top:4px solid #17384d!important;border-radius:0!important;box-shadow:none!important}
  .pef-modern-footer{display:grid!important;grid-template-columns:1fr 1fr 1.3fr!important}
 }
+
+
+/* Final print pass: restrained institutional layout and vector QR */
+.pef-modern-sheet{background:#fff!important;color:#182b3a!important;border:1px solid #c8d4de!important;border-top:5px solid #17384d!important;border-radius:2px!important;box-shadow:0 10px 30px rgba(20,43,61,.10)!important}
+.pef-modern-header{padding:2mm 0 4mm!important;border-bottom:2px solid #b58b50!important}
+.pef-modern-header h1{display:flex!important;flex-direction:column!important;gap:1mm!important}
+.pef-modern-content{gap:3mm!important}
+.pef-modern-grid{gap:2.5mm!important}
+.pef-modern-field{gap:1mm!important}
+.pef-modern-field>span{border-right:2px solid #b58b50!important;background:#eef3f6!important;color:#40596b!important}
+.pef-modern-field>b{border:1px solid #cbd6df!important;background:#fff!important;color:#172b3a!important}
+.pef-modern-identifiers{gap:3mm!important}
+.pef-modern-barcode-card,.pef-modern-qr-card{border:1px solid #c5d2dc!important;border-top:2px solid #b58b50!important;border-radius:2px!important;background:#fff!important}
+.pef-modern-qr-card{min-width:43mm!important;min-height:43mm!important}
+.pef-qr-vector{display:flex!important;width:35mm!important;height:35mm!important;align-items:center!important;justify-content:center!important;background:#fff!important}
+.pef-qr-vector svg{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;shape-rendering:crispEdges!important}
+@media print{
+ .pef-modern-sheet{border:0!important;border-top:4px solid #17384d!important;border-radius:0!important;box-shadow:none!important}
+ .pef-modern-qr-card,.pef-qr-vector,.pef-qr-vector svg{display:flex!important;visibility:visible!important;opacity:1!important}
+ .pef-qr-vector{width:35mm!important;height:35mm!important;min-width:35mm!important;min-height:35mm!important}
+ .pef-qr-vector svg{display:block!important;width:35mm!important;height:35mm!important}
+}
