@@ -128,7 +128,7 @@ export default function PermanentEmployeePrint() {
     ['جۆری میلاک', fieldValue(selected, 'milak_type')],
     ['ناوی فەرمانگە', departmentName]
   ] : []
-  const qrPayload = JSON.stringify(Object.fromEntries(qrValues))
+  const qrPayload = JSON.stringify({version:1,employee:{employeeNo:employeeNumber(selected),fullName:employeeName(selected),employeeAddress:fieldValue(selected,'employee_address'),gender:fieldValue(selected,'gender'),dateOfBirth:dateToUi(fieldValue(selected,'date_of_birth')),employmentDate:dateToUi(fieldValue(selected,'employment_date')),upn:fieldValue(selected,'upn'),biometricCode:fieldValue(selected,'biometric_code'),milakType:fieldValue(selected,'milak_type'),department:departmentName}})
   const biometric = String(fieldValue(selected, 'biometric_code') ?? '')
   const upn = String(fieldValue(selected, 'upn') ?? '')
   const displayDepartment = departmentName || '—'
@@ -158,12 +158,7 @@ export default function PermanentEmployeePrint() {
       catch { if (upnRef.current) upnRef.current.innerHTML = '' }
     } else if (upnRef.current) upnRef.current.innerHTML = ''
     if (qrPayload && qrValues.length > 0) {
-      QRCode.toString(qrPayload, { type: 'svg',
-        width: 420,
-        margin: 2,
-        errorCorrectionLevel: 'H',
-        color: { dark: '#102536', light: '#ffffff' }
-      })
+      QRCode.toDataURL(qrPayload, { width: 1000, margin: 4, errorCorrectionLevel: 'M', color: { dark: '#102536', light: '#ffffff' } })
         .then(dataUrl => {
           if (!active) return
           setQrSvg(dataUrl)
@@ -190,8 +185,8 @@ export default function PermanentEmployeePrint() {
     }
 
     await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()))
-    const qrSvgElement = printRootRef.current?.querySelector('.pfd-qr-content svg') as SVGSVGElement | null
-    if (!qrSvgElement || !qrSvgElement.querySelector('path, rect')) {
+    const qrImage = printRootRef.current?.querySelector('.pfd-qr-content img') as HTMLImageElement | null
+    if (!qrImage || !qrImage.complete || qrImage.naturalWidth < 300) {
       setError('کۆدی QR لە فۆرمدا ئامادە نییە؛ تکایە فەرمانبەرەکە دووبارە هەڵبژێرە.')
       return
     }
@@ -270,16 +265,23 @@ function DesignerNumberInput({value,step=0.1,onChange}:{value:number;min?:number
  function commit(){const parsed=Number(draft.replace(",", "."));if(draft.trim()===""||!Number.isFinite(parsed)){setDraft(String(value));return}setDraft(String(parsed));onChange(parsed)}
  return <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft} onChange={e=>{const next=e.target.value;setDraft(next);if(next.trim()!==""&&!/[.,]$/.test(next)){const n=Number(next.replace(",", "."));if(Number.isFinite(n))onChange(n)}}} onFocus={()=>{editing.current=true}} onBlur={()=>{editing.current=false;commit()}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur()}}} />
 }
+function makeCodeFields():DesignerField[]{return [
+ {id:'employee_qr',kind:'qr',label:'کۆدی QR ـ زانیاری فەرمانبەر',value:'employee',x:164,y:250,w:36,h:36,size:10,visible:true,color:'#172b3d',background:'#ffffff',borderColor:'#234b6b',borderWidth:0,lineStyle:'solid',bold:true,italic:false,underline:false,fontFamily:'Noto Naskh Arabic',shapeStyle:'rectangle',align:'center',showLabel:false},
+ {id:'biometric_barcode',kind:'barcode',label:'کۆدی بایۆمێتری',value:'biometric',x:12,y:258,w:70,h:20,size:10,visible:true,color:'#172b3d',background:'#ffffff',borderColor:'#234b6b',borderWidth:0,lineStyle:'solid',bold:true,italic:false,underline:false,fontFamily:'Noto Naskh Arabic',shapeStyle:'rectangle',align:'center',showLabel:false},
+ {id:'upn_barcode',kind:'barcode',label:'کۆدی UPN',value:'upn',x:88,y:258,w:70,h:20,size:10,visible:true,color:'#172b3d',background:'#ffffff',borderColor:'#234b6b',borderWidth:0,lineStyle:'solid',bold:true,italic:false,underline:false,fontFamily:'Noto Naskh Arabic',shapeStyle:'rectangle',align:'center',showLabel:false}
+]}
+function ensureCodeFields(input:DesignerField[]):DesignerField[]{const result=[...input];for(const required of makeCodeFields()){if(!result.some(f=>f.kind===required.kind&&(required.kind!=='barcode'||f.value===required.value))){result.push(required)}}return result}
+function KurdishPrintDate(){const now=new Date();const months=['كانونی دووەم','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەممووز','ئاب','ئەیلوول','تشرینی یەکەم','تشرینی دووەم','كانونی یەكەم'];return `${now.getDate()} / ${months[now.getMonth()]} / ${now.getFullYear()}`}
 function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,employeeIndex,totalEmployees}:{employee:Row;department:string;display:(key:string)=>string;qrSvg:string;biometric:string;upn:string;employeeIndex:number;totalEmployees:number}) {
  const storageKey="milakat-permanent-form-layout-v2"
- const defaults=():DesignerField[]=>DESIGN_FIELDS.map(([id,label,key],i)=>({id,kind:"data",label,value:id==="full_name"?employeeName(employee):id==="department"?department:id==="main_code"?String(employee.main_code||"—"):id==="employee_no"?String(employee.employee_no||"—"):id==="biometric_code"?biometric||"—":id==="upn"?upn||"—":display(key),x:8+(i%2)*96,y:26+Math.floor(i/2)*19,w:90,h:16,size:10,visible:i<16,color:"#172b3d",background:"#ffffff",borderColor:"#9aa9b5",borderWidth:1,lineStyle:"solid",bold:true,italic:false,underline:false,fontFamily:"Noto Naskh Arabic",shapeStyle:"rectangle",align:"right",showLabel:true}))
- const [fields,setFields]=useState<DesignerField[]>(()=>{try{const p=JSON.parse(localStorage.getItem(storageKey)||"{}");return Array.isArray(p)?p:(p.fields||defaults())}catch{return defaults()}})
+ const defaults=():DesignerField[]=>ensureCodeFields(DESIGN_FIELDS.map(([id,label,key],i)=>({id,kind:"data",label,value:id==="full_name"?employeeName(employee):id==="department"?department:id==="main_code"?String(employee.main_code||"—"):id==="employee_no"?String(employee.employee_no||"—"):id==="biometric_code"?biometric||"—":id==="upn"?upn||"—":display(key),x:8+(i%2)*96,y:26+Math.floor(i/2)*19,w:90,h:16,size:10,visible:i<16,color:"#172b3d",background:"#ffffff",borderColor:"#9aa9b5",borderWidth:1,lineStyle:"solid",bold:true,italic:false,underline:false,fontFamily:"Noto Naskh Arabic",shapeStyle:"rectangle",align:"right",showLabel:true})))
+ const [fields,setFields]=useState<DesignerField[]>(()=>{try{const p=JSON.parse(localStorage.getItem(storageKey)||"{}");return ensureCodeFields(Array.isArray(p)?p:(p.fields||defaults()))}catch{return defaults()}})
  const [active,setActive]=useState("")
  const [templateStatus,setTemplateStatus]=useState("قاڵبی هاوبەش بار دەکرێت...")
  const [drag,setDrag]=useState<{id:string;ox:number;oy:number;resize:string;startX:number;startY:number;x:number;y:number;w:number;h:number}|null>(null)
  const current=fields.find(f=>f.id===active)
- useEffect(()=>{document.querySelectorAll<SVGSVGElement>(".pfd-barcode").forEach(svg=>{const value=svg.dataset.barcodeValue||"";svg.innerHTML="";if(!value)return;try{JsBarcode(svg,value,{format:"CODE128",displayValue:false,margin:0,height:48,width:1.5,background:"#ffffff",lineColor:"#102536"})}catch{svg.innerHTML=""}})},[fields,biometric,upn])
- useEffect(()=>{let mounted=true;(async()=>{if(!supabase){if(mounted)setTemplateStatus("پەیوەندی بە داتابەیس نییە؛ قاڵبی ناوخۆیی بەکاردێت.");return}const {data,error}=await supabase.from("permanent_employee_form_templates").select("fields").eq("id",storageKey).maybeSingle();if(!mounted)return;if(error){setTemplateStatus("بارکردنی قاڵبی هاوبەش سەرکەوتوو نەبوو؛ قاڵبی ناوخۆیی بەکاردێت.");return}if(data?.fields&&Array.isArray(data.fields)){setFields(data.fields as DesignerField[]);localStorage.setItem(storageKey,JSON.stringify({fields:data.fields}));setTemplateStatus("قاڵبی هاوبەش بارکرا.")}else{setTemplateStatus("هیچ قاڵبێکی هاوبەش نییە؛ قاڵبی سەرەتایی ئامادەیە.")}})();return()=>{mounted=false}},[])
+ useEffect(()=>{document.querySelectorAll<SVGSVGElement>(".pfd-barcode").forEach(svg=>{const value=svg.dataset.barcodeValue||"";svg.innerHTML="";if(!value.trim())return;try{JsBarcode(svg,value,{format:"CODE128",displayValue:true,fontSize:11,textMargin:2,margin:3,height:48,width:1.8,background:"#ffffff",lineColor:"#102536"})}catch{svg.innerHTML=""}})},[fields,biometric,upn])
+ useEffect(()=>{let mounted=true;(async()=>{if(!supabase){if(mounted)setTemplateStatus("پەیوەندی بە داتابەیس نییە؛ قاڵبی ناوخۆیی بەکاردێت.");return}const {data,error}=await supabase.from("permanent_employee_form_templates").select("fields").eq("id",storageKey).maybeSingle();if(!mounted)return;if(error){setTemplateStatus("بارکردنی قاڵبی هاوبەش سەرکەوتوو نەبوو؛ قاڵبی ناوخۆیی بەکاردێت.");return}if(data?.fields&&Array.isArray(data.fields)){const normalized=ensureCodeFields(data.fields as DesignerField[]);setFields(normalized);localStorage.setItem(storageKey,JSON.stringify({fields:normalized}));setTemplateStatus("قاڵبی هاوبەش بارکرا.")}else{setTemplateStatus("هیچ قاڵبێکی هاوبەش نییە؛ قاڵبی سەرەتایی ئامادەیە.")}})();return()=>{mounted=false}},[])
  useEffect(()=>{setFields(old=>old.map(f=>f.kind==="data"?({...f,value:f.id==="full_name"?employeeName(employee):f.id==="department"?department:f.id==="biometric_code"?biometric:f.id==="upn"?upn:f.id==="employee_no"?String(employee.employee_no||"—"):f.id==="main_code"?String(employee.main_code||"—"):display(f.id)}):f))},[employee.id,department,biometric,upn])
  function update(id:string,patch:Partial<DesignerField>){setFields(old=>old.map(f=>f.id===id?{...f,...patch}:f))}
  function addElement(kind:DesignerKind){const id=kind+"_"+Date.now();const base:DesignerField={id,kind,label:kind==="text"?"دەقی نوێ":kind==="line"?"هێڵ":kind==="shape"?"شێوە":kind==="qr"?"کۆدی QR":kind==="barcode"?"بارکۆد":"",value:kind==="text"?"دەقی خۆت لێرە بنووسە":kind==="barcode"?"biometric":"",x:kind==="qr"||kind==="barcode"?165:35,y:kind==="qr"||kind==="barcode"?258:kind==="line"?230:210,w:kind==="qr"?25:kind==="barcode"?70:kind==="line"?130:kind==="shape"?45:100,h:kind==="qr"?25:kind==="barcode"?18:kind==="line"?1:kind==="shape"?28:18,size:12,visible:true,color:"#172b3d",background:"#ffffff",borderColor:"#234b6b",borderWidth:1,lineStyle:"solid",bold:false,italic:false,underline:false,fontFamily:"Noto Naskh Arabic",shapeStyle:"rectangle",align:"center",showLabel:false};setFields(old=>[...old,base]);setActive(id)}
@@ -287,8 +289,8 @@ function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,
  function save(){void persistTemplate(fields)}
  function reset(){const next=defaults();setFields(next);setActive("");void persistTemplate(next)}
  function pointerDown(e:ReactPointerEvent<HTMLDivElement>,f:DesignerField){const field=e.currentTarget;const sheet=field.parentElement;if(!sheet)return;e.stopPropagation();sheet.focus();const target=field.getBoundingClientRect();const handle=(e.target as HTMLElement).closest<HTMLElement>("[data-resize]");setActive(f.id);setDrag({id:f.id,ox:e.clientX-target.left,oy:e.clientY-target.top,resize:handle?.dataset.resize||"",startX:e.clientX,startY:e.clientY,x:f.x,y:f.y,w:f.w,h:f.h});try{sheet.setPointerCapture(e.pointerId)}catch{}}
- function pointerMove(e:ReactPointerEvent<HTMLDivElement>){if(!drag)return;const dx=(e.clientX-drag.startX)/3.7795,dy=(e.clientY-drag.startY)/3.7795;if(drag.resize){let left=drag.x,top=drag.y,right=drag.x+drag.w,bottom=drag.y+drag.h;const d=drag.resize;if(d.includes("e"))right=Math.max(left+2,Math.min(210,drag.x+drag.w+dx));if(d.includes("w"))left=Math.max(0,Math.min(right-2,drag.x+dx));if(d.includes("s"))bottom=Math.max(top+1,Math.min(297,drag.y+drag.h+dy));if(d.includes("n"))top=Math.max(0,Math.min(bottom-1,drag.y+dy));update(drag.id,{x:left,y:top,w:right-left,h:bottom-top})}else update(drag.id,{x:Math.max(0,Math.min(210-drag.w,drag.x+dx)),y:Math.max(0,Math.min(297-drag.h,drag.y+dy))})}
- function keyMove(e:React.KeyboardEvent<HTMLDivElement>){if(!current||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();const step=e.shiftKey?5:1;update(current.id,{x:Math.max(0,Math.min(210-current.w,current.x+(e.key==="ArrowRight"?step:e.key==="ArrowLeft"?-step:0))),y:Math.max(0,Math.min(297-current.h,current.y+(e.key==="ArrowDown"?step:e.key==="ArrowUp"?-step:0)))})}
+ function pointerMove(e:ReactPointerEvent<HTMLDivElement>){if(!drag)return;const dx=(e.clientX-drag.startX)/3.7795,dy=(e.clientY-drag.startY)/3.7795;if(drag.resize){let left=drag.x,top=drag.y,right=drag.x+drag.w,bottom=drag.y+drag.h;const d=drag.resize;if(d.includes("e"))right=drag.x+drag.w+dx;if(d.includes("w"))left=drag.x+dx;if(d.includes("s"))bottom=drag.y+drag.h+dy;if(d.includes("n"))top=drag.y+dy;update(drag.id,{x:left,y:top,w:right-left,h:bottom-top})}else update(drag.id,{x:drag.x+dx,y:drag.y+dy})}
+ function keyMove(e:React.KeyboardEvent<HTMLDivElement>){if(!current||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();const step=e.shiftKey?5:1;update(current.id,{x:current.x+(e.key==="ArrowRight"?step:e.key==="ArrowLeft"?-step:0),y:current.y+(e.key==="ArrowDown"?step:e.key==="ArrowUp"?-step:0)})}
  function removeCurrent(){if(!current)return;if(current.kind==="data")update(current.id,{visible:false});else setFields(old=>old.filter(f=>f.id!==current.id));setActive("")}
  function selectField(id:string){setActive(id);const el=document.querySelector<HTMLElement>(".pfd-field.selected");if(el){const handles=el.querySelectorAll<HTMLElement>(".pfd-handle");handles.forEach(h=>h.style.display="block")}}
  function copyColor(v:string){void navigator.clipboard?.writeText(v)}
@@ -324,10 +326,10 @@ function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,
   <div className="pfd-stage"><div className="pfd-sheet" tabIndex={0} onKeyDown={keyMove} onPointerMove={pointerMove} onPointerUp={()=>setDrag(null)} onPointerCancel={()=>setDrag(null)}>
    
    {fields.filter(f=>f.visible).map(f=><div key={f.id} data-kind={f.kind} onClick={()=>setActive(f.id)} onPointerDown={e=>pointerDown(e,f)} className={"pfd-field "+(active===f.id?"selected":"")} style={{left:f.x+"mm",top:f.y+"mm",width:f.w+"mm",height:f.h+"mm",fontSize:f.size+"px",fontFamily:f.fontFamily,color:f.color,background:f.kind==="line"?"transparent":f.background,borderColor:f.borderColor,borderWidth:f.kind==="line"?"0":f.borderWidth+"px",borderTop:f.kind==="line"?Math.max(f.borderWidth,f.lineStyle==="double"?3:f.borderWidth)+"px "+f.lineStyle+" "+f.borderColor:undefined,borderStyle:f.kind==="line"?f.lineStyle:"solid",textAlign:f.align,fontWeight:f.bold?800:400,fontStyle:f.italic?"italic":"normal",textDecoration:f.underline?"underline":"none",borderRadius:f.kind==="shape"?(f.shapeStyle==="ellipse"?"50%":f.shapeStyle==="rounded"?"12px":"0"):"0"}}>
-    {f.kind==="qr"?<>{qrSvg&&<span className="pfd-qr-content" dangerouslySetInnerHTML={{__html:qrSvg}}/>}<strong>{f.label}</strong></>:f.kind==="barcode"?<><svg className="pfd-barcode" data-barcode-value={f.value==="upn"?upn:biometric} aria-label={f.label}/><strong>{f.label}</strong></>:f.kind==="line"?null:f.kind==="shape"?null:<>{f.showLabel&&f.kind==="data"&&<strong>{f.label}</strong>}<span>{f.kind==="text"?f.value:f.value||"—"}</span></>}
+    {f.kind==="qr"?<>{qrSvg&&<span className="pfd-qr-content"><img src={qrSvg} alt="کۆدی QR ـ زانیاری فەرمانبەر"/></span>}<strong>{f.label}</strong></>:f.kind==="barcode"?<><svg className="pfd-barcode" data-barcode-value={f.value==="upn"?upn:biometric} aria-label={f.label}/><strong>{f.label}</strong></>:f.kind==="line"?null:f.kind==="shape"?null:<>{f.showLabel&&f.kind==="data"&&<strong>{f.label}</strong>}<span>{f.kind==="text"?f.value:f.value||"—"}</span></>}
     {(["nw","n","ne","e","se","s","sw","w"] as const).map(direction=><i key={direction} data-resize={direction} className={"pfd-handle pfd-handle-"+direction} title="گۆڕینی قەبارە"/>)}
    </div>)}
-   <footer className="pfd-auto-footer"><span>{new Intl.DateTimeFormat("ckb-IQ",{day:"numeric",month:"long",year:"numeric"}).format(new Date()).replace(/[٠-٩۰-۹]/g,d=>String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(d)%10))}</span><span>فەرمانبەری ژمارە: {employeeIndex} لە کۆی {totalEmployees}</span></footer>
+   <footer className="pfd-auto-footer"><span><KurdishPrintDate/></span><span>فەرمانبەری ژمارە: {employeeIndex} لە کۆی {totalEmployees}</span></footer>
   </div></div>
  </div>
 }
@@ -340,15 +342,15 @@ function PermanentFormTemplateView({employee,department,display,biometric,upn,qr
   let mounted=true
   let localFields:DesignerField[]|null=null
   try{const raw=JSON.parse(localStorage.getItem(storageKey)||"null");const candidate=Array.isArray(raw)?raw:raw?.fields;if(Array.isArray(candidate))localFields=candidate as DesignerField[]}catch{}
-  if(localFields&&mounted)setFields(localFields)
+  if(localFields&&mounted)setFields(ensureCodeFields(localFields))
   ;(async()=>{
    if(supabase){
     const {data,error}=await supabase.from("permanent_employee_form_templates").select("fields").eq("id",storageKey).maybeSingle()
     if(!mounted)return
-    if(!error&&Array.isArray(data?.fields)){setFields(data.fields as DesignerField[]);localStorage.setItem(storageKey,JSON.stringify({fields:data.fields}));return}
+    if(!error&&Array.isArray(data?.fields)){const normalized=ensureCodeFields(data.fields as DesignerField[]);setFields(normalized);localStorage.setItem(storageKey,JSON.stringify({fields:normalized}));return}
    }
    if(mounted&&!localFields){
-    setFields(DESIGN_FIELDS.map(([id,label,key],i)=>({id,kind:"data" as const,label,value:"",x:8+(i%2)*96,y:26+Math.floor(i/2)*19,w:90,h:16,size:10,visible:i<16,color:"#172b3d",background:"#ffffff",borderColor:"#9aa9b5",borderWidth:1,lineStyle:"solid" as const,bold:true,italic:false,underline:false,fontFamily:"Noto Naskh Arabic",shapeStyle:"rectangle" as const,align:"right" as const,showLabel:true})))
+    setFields(ensureCodeFields(DESIGN_FIELDS.map(([id,label,key],i)=>({id,kind:"data" as const,label,value:"",x:8+(i%2)*96,y:26+Math.floor(i/2)*19,w:90,h:16,size:10,visible:i<16,color:"#172b3d",background:"#ffffff",borderColor:"#9aa9b5",borderWidth:1,lineStyle:"solid" as const,bold:true,italic:false,underline:false,fontFamily:"Noto Naskh Arabic",shapeStyle:"rectangle" as const,align:"right" as const,showLabel:true}))))
    }
   })()
   return()=>{mounted=false}
@@ -359,8 +361,8 @@ function PermanentFormTemplateView({employee,department,display,biometric,upn,qr
    const source=svg.dataset.barcodeSource||"biometric"
    const value=source==="upn"?upn:biometric
    svg.innerHTML=""
-   if(!value)return
-   try{JsBarcode(svg,value,{format:"CODE128",displayValue:false,margin:0,height:48,width:1.5,background:"#ffffff",lineColor:"#102536"})}catch{svg.innerHTML=""}
+   if(!value.trim())return
+   try{JsBarcode(svg,value,{format:"CODE128",displayValue:true,fontSize:11,textMargin:2,margin:3,height:48,width:1.8,background:"#ffffff",lineColor:"#102536"})}catch{svg.innerHTML=""}
   })
  },[fields,biometric,upn])
  const valueFor=(f:DesignerField)=>{
