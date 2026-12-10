@@ -2197,3 +2197,48 @@ footer{color:#91a8ba}
  .permanent-employee-print-page .pfd-sheet{overflow:hidden!important;margin:0!important}
  .permanent-employee-print-page .pfd-field .pfd-handle{display:none!important}
 }
+
+/* Precision and A4 designer corrections */
+.permanent-employee-print-page .pfd-stage{
+  width:100%;
+  min-width:0;
+  max-height:calc(100vh - 32px)!important;
+  overflow:auto!important;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+}
+.permanent-employee-print-page .pfd-sheet{
+  width:210mm!important;
+  min-width:210mm!important;
+  height:297mm!important;
+  min-height:297mm!important;
+  box-sizing:border-box!important;
+  flex:none!important;
+}
+.permanent-employee-print-page .pfd-field[data-kind="line"]{
+  border-left:0!important;
+  border-right:0!important;
+  border-bottom:0!important;
+  border-top-style:var(--pfd-line-style,solid);
+}
+.permanent-employee-print-page .pfd-field .pfd-handle-n,
+.permanent-employee-print-page .pfd-field .pfd-handle-s{cursor:ns-resize!important}
+.permanent-employee-print-page .pfd-field .pfd-handle-nw,
+.permanent-employee-print-page .pfd-field .pfd-handle-se{cursor:nwse-resize!important}
+.permanent-employee-print-page .pfd-field .pfd-handle-ne,
+.permanent-employee-print-page .pfd-field .pfd-handle-sw{cursor:nesw-resize!important}
+.permanent-employee-print-page .pfd-field .pfd-handle-e,
+.permanent-employee-print-page .pfd-field .pfd-handle-w{cursor:ew-resize!important}
+.permanent-employee-print-page .pfd-field[data-kind="line"] .pfd-handle-n,
+.permanent-employee-print-page .pfd-field[data-kind="line"] .pfd-handle-s{display:block!important}
+.permanent-employee-print-page .pfd-field[data-kind="line"] .pfd-handle-n{top:-5px!important}
+.permanent-employee-print-page .pfd-field[data-kind="line"] .pfd-handle-s{bottom:-5px!important}
+.permanent-employee-print-page .pfd-field[data-kind="line"] .pfd-handle-e,
+.permanent-employee-print-page .pfd-field[data-kind="line"] .pfd-handle-w{top:calc(50% - 5px)!important}
+.permanent-employee-print-page .pfd-qr-content,
+.permanent-employee-print-page .pfd-qr-content svg{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}
+.permanent-employee-print-page .pfd-template-status{margin:4px 0 0;color:#234b6b;font-size:12px;line-height:1.7}
+@media print{
+ .permanent-employee-print-page .pfd-stage{width:auto!important;max-height:none!important;overflow:visible!important}
+ .permanent-employee-print-page .pfd-sheet{width:210mm!important;height:297mm!important;min-width:210mm!important;min-height:297mm!important}
+}
