@@ -48,8 +48,10 @@ export default function ExcelRefreshAccess() {
     } catch (e: any) { setError(e?.message || 'هەڵوەشاندنەوەی کلیلی Excel سەرکەوتوو نەبوو.') }
     finally { setBusy(false) }
   }
-  const powerQuery = (kind: 'permanent' | 'contract' | 'daily_wage') =>
-    'let\n    Source = Json.Document(Web.Contents("' + API_URL + '", [Headers=[Authorization="Bearer " & Excel.CurrentWorkbook(){[Name="MilakatExcelToken"]}[Content]{0}[Column1], Accept="application/json"]])),\n    Data = Source[' + kind + '],\n    Result = Table.FromRecords(Data)\nin\n    Result'
+  const powerQuery = (kind: 'permanent' | 'contract' | 'daily_wage') => {
+    const safeToken = token.replace(/"/g, '""')
+    return 'let\\n    Token = "' + safeToken + '",\\n    Source = Json.Document(Web.Contents("' + API_URL + '", [Headers=[Authorization="Bearer " & Token, Accept="application/json"]])),\\n    Data = Source[' + kind + '],\\n    Result = Table.FromRecords(Data)\\nin\\n    Result'
+  }
   return <section className="panel" dir="rtl">
     <div className="panel-head"><div><h2>پەیوەندی Excel و نوێکردنەوەی خۆکار</h2><p className="muted">دەرکردنی سێ جۆری فەرمانبەر بۆ Excel Power Query بە پاراستنی داتای هەر هەژمارێک.</p></div></div>
     <p className="notice">کلیلی تایبەتی Excel دروست بکە. ئەم کلیله تەنها بۆ خوێندنەوەی داتای هەژمارەکەتە؛ وشەی نهێنی و کلیلی سەرەکی Supabase لە Excel دانانرێت.</p>
@@ -64,11 +66,12 @@ export default function ExcelRefreshAccess() {
       <button type="button" className="secondary" onClick={() => void navigator.clipboard.writeText(token)}>کۆپیکردنی کلیلی Excel</button>
     </div>}
     <p><b>ناونیشانی API</b></p><code dir="ltr">{API_URL}</code>
-    <p>لە Excel یەک جار کلیله‌کە وەک Named Range بە ناوی <b dir="ltr">MilakatExcelToken</b> دابنێ، پاشان بۆ هەر جۆرێک Query ـێکی جیاواز دروست بکە.</p>
-    {(['permanent','contract','daily_wage'] as const).map(kind => <details key={kind} style={{marginTop:10}}>
+    <p>کلیلی Excel لە ناو کۆدی Power Query ـدا دادەنرێت؛ پێویست ناکات Named Range دروست بکەیت. دوای دروستکردنی کلیلی نوێ، کۆدی هەر جۆرێک کۆپی بکە.</p>
+    {token && (['permanent','contract','daily_wage'] as const).map(kind => <details key={kind} style={{marginTop:10}}>
       <summary>{kind === 'permanent' ? 'فەرمانبەرانی هەمیشەیی' : kind === 'contract' ? 'فەرمانبەرانی گرێبەست' : 'فەرمانبەرانی کرێی ڕۆژانە'} — کۆدی Power Query</summary>
       <pre dir="ltr" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{powerQuery(kind)}</pre>
+      <button type="button" className="secondary" onClick={() => void navigator.clipboard.writeText(powerQuery(kind))}>کۆپیکردنی کۆدی ئەم جۆرە</button>
     </details>)}
-    <p className="muted">لە Excel: Data → Get Data → From Other Sources → Blank Query → Advanced Editor؛ کۆدی جۆری فەرمانبەر دابنێ. بۆ نوێکردنەوە Data → Refresh All. Word Mail Merge هەندێک جار پێویستی بە نوێکردنەوەی recipient list یان داخستن و کردنەوەی Word هەیە.</p>
+    <p className="muted">لە Excel: Data → Get Data → From Other Sources → Blank Query → Advanced Editor؛ کۆدی جۆری فەرمانبەری کۆپیکراو دابنێ. بۆ نوێکردنەوە Data → Refresh All. Word Mail Merge هەندێک جار پێویستی بە نوێکردنەوەی recipient list یان داخستن و کردنەوەی Word هەیە.</p>
   </section>
 }
