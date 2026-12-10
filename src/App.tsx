@@ -42,7 +42,7 @@ const sections = [
   { id: 'storage-monitor', title: 'چاودێری قەبارەی داتا و شوێنی پاشەکەوتکردن', icon: Database, group: 'زانیاری و خزمەتگوزارییەکان' },
 ]
 const digits = toLatinDigits
-const arabicDigits = (s: string) => String(s).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
+const arabicDigits = (s: string) => String(s)
 
 type User = { id?: string; email?: string; user_metadata?: { username?: string; display_name?: string } }
 export default function App() {
