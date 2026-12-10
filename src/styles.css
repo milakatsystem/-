@@ -2237,6 +2237,10 @@ footer{color:#91a8ba}
 .permanent-employee-print-page .pfd-field[data-kind="line"] .pfd-handle-w{top:calc(50% - 5px)!important}
 .permanent-employee-print-page .pfd-qr-content,
 .permanent-employee-print-page .pfd-qr-content svg{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important}
+.permanent-employee-print-page .pfd-qr-content img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;aspect-ratio:1/1!important;margin:0 auto!important}
+.permanent-employee-print-page .pfd-field[data-kind="qr"]{box-sizing:border-box!important;overflow:hidden!important;padding:1mm!important}
+.permanent-employee-print-page .pfd-field[data-kind="qr"] .pfd-qr-content{flex:1 1 auto!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}
+.permanent-employee-print-page .pfd-field[data-kind="qr"] .pfd-qr-content img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
 .permanent-employee-print-page .pfd-template-status{margin:4px 0 0;color:#234b6b;font-size:12px;line-height:1.7}
 @media print{
  .permanent-employee-print-page .pfd-stage{width:auto!important;max-height:none!important;overflow:visible!important}
