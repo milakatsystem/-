@@ -73,11 +73,19 @@ export default function PermanentEmployeePrint() {
 
     // Department names and grade/stage are supplementary. A missing optional table
     // must never prevent the employee's core information form from being printed.
-    const [departmentResult, detailResult] = await Promise.all([
-      supabase.from('departments').select('id,main_code,governorate,district,department_name'),
-      supabase.from('permanent_employee_details').select('employee_id,grade,stage')
-    ])
-    const gradeByEmployee = new Map((detailResult.data || []).map((row: any) => [row.employee_id, row]))
+    const departmentResult = await supabase.from('departments').select('id,main_code,governorate,district,department_name')
+    // Fetch supplementary grade/stage records in bounded employee-ID batches.
+    // This avoids Supabase's default row cap silently omitting details for larger workforces.
+    const detailResults = await Promise.all(
+      Array.from({ length: Math.ceil(employeeRows.length / 500) }, (_, index) =>
+        supabase.from('permanent_employee_details')
+          .select('employee_id,grade,stage')
+          .in('employee_id', employeeRows.slice(index * 500, (index + 1) * 500).map(row => row.id))
+      )
+    )
+    const detailError = detailResults.find(result => result.error)?.error
+    const gradeRows = detailResults.flatMap(result => result.data || [])
+    const gradeByEmployee = new Map(gradeRows.map((row: any) => [row.employee_id, row]))
     const activeEmployees = employeeRows
       .filter((row: Row) => row.status !== 'inactive' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-'))
       .map((row: Row) => ({ ...row, ...(gradeByEmployee.get(row.id) || {}) }))
@@ -85,7 +93,7 @@ export default function PermanentEmployeePrint() {
     setDepartments(departmentResult.data || [])
     if (departmentResult.error) {
       setError('زانیاریی فەرمانگەکان بارنەکرا؛ بەڵام زانیاریی سەرەکیی فەرمانبەرەکان ئامادەیە.')
-    } else if (detailResult.error) {
+    } else if (detailError) {
       setError('زانیاریی پلە و قۆناغ بارنەکرا؛ بەڵام دەتوانیت فۆرمی فەرمانبەر چاپ بکەیت.')
     }
     setLoading(false)
@@ -121,6 +129,7 @@ export default function PermanentEmployeePrint() {
   const biometric = String(fieldValue(selected, 'biometric_code') ?? '')
   const upn = String(fieldValue(selected, 'upn') ?? '')
   const displayDepartment = departmentName || '—'
+  const displayGovernorate = department?.governorate || selected?.governorate || selected?.form_data?.governorate || '—'
   const displayDistrict = department?.district || selected?.district || selected?.form_data?.district || '—'
   const employeePhoto = selected ? (selected.photo_url || selected.employee_photo_url || selected.photo || selected.avatar_url || selected.profile_image || selected.form_data?.photo_url || selected.form_data?.employee_photo_url || selected.form_data?.photo || selected.form_data?.avatar_url || selected.form_data?.profile_image || '') : ''
   const mainCode = department?.main_code || selected?.main_code || selected?.form_data?.main_code || ''
@@ -239,7 +248,7 @@ export default function PermanentEmployeePrint() {
         <div className="pef-photo">{employeePhoto ? <img src={employeePhoto} alt="وێنەی فەرمانبەر"/> : <span>وێنە</span>}</div>
         <div className="pef-summary-table">
           <div><label>ناوی تەواوی فەرمانبەر</label><b>{employeeName(selected) || '—'}</b></div><div><label>ناوی فەرمانگە</label><b>{displayDepartment}</b></div>
-          <div><label>کۆدی سەرەکی</label><b>{latinDigits(mainCode || '—')}</b></div><div><label>ناوی قەزا</label><b>{displayDistrict}</b></div>
+          <div><label>کۆدی سەرەکی</label><b>{latinDigits(mainCode || '—')}</b></div><div><label>ناوی پارێزگا</label><b>{displayGovernorate}</b></div><div><label>ناوی قەزا</label><b>{displayDistrict}</b></div>
         </div>
       </div>
       <section className="pef-form-section"><h2>یەکەم: زانیاریی کەسی</h2><div className="pef-form-grid three">
