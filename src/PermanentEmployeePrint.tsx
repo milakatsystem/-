@@ -300,7 +300,7 @@ function DesignerNumberInput({value,min,max,step=0.1,onChange}:{value:number;min
  const editing=useRef(false)
  useEffect(()=>{if(!editing.current)setDraft(String(value))},[value])
  function commit(){const parsed=Number(draft.replace(",", "."));if(draft.trim()===""||!Number.isFinite(parsed)){setDraft(String(value));return}const next=Math.min(max,Math.max(min,parsed));setDraft(String(next));onChange(next)}
- return <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft} onChange={e=>{const next=e.target.value;if(!/^\\d*(?:[.,]\\d*)?$/.test(next))return;setDraft(next);if(next.trim()!==""&&!/[.,]$/.test(next)){const n=Number(next.replace(",","."));if(Number.isFinite(n))onChange(Math.min(max,Math.max(min,n)))}}} onFocus={()=>{editing.current=true}} onBlur={()=>{editing.current=false;commit()}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur()}}} />
+ return <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft} onChange={e=>{const next=e.target.value;if(!/^\d*(?:[.,]\d*)?$/.test(next))return;setDraft(next);if(next.trim()!==""&&!/[.,]$/.test(next)){const n=Number(next.replace(",","."));if(Number.isFinite(n))onChange(Math.min(max,Math.max(min,n)))}}} onFocus={()=>{editing.current=true}} onBlur={()=>{editing.current=false;commit()}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur()}}} />
 }
 function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,employeeIndex,totalEmployees}:{employee:Row;department:string;display:(key:string)=>string;qrSvg:string;biometric:string;upn:string;employeeIndex:number;totalEmployees:number}) {
  const storageKey="milakat-permanent-form-layout-v2"
