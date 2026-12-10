@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Activity, Database, HardDrive, RefreshCw, Files, Layers3, X, AlertTriangle } from 'lucide-react'
 import { supabase } from './lib/supabase'
+import { toArabicDigits } from './lib/digits'
 
 type Metrics = { database_bytes:number; table_count:number; estimated_rows:number; file_count:number; file_bytes:number }
 const DATABASE_QUOTA_BYTES=500*1024*1024
@@ -38,7 +39,7 @@ export default function StorageMonitorPage() {
     setBusy(true);setError('')
     const {data,error:rpcError}=await supabase.rpc('milakat_storage_monitor_stats')
     if(rpcError||!data){setError('نەتوانرا زانیارییەکانی داتابەیس و فایلەکان وەربگیرێت.');setMetrics(null)}
-    else {setMetrics(data as unknown as Metrics);setUpdatedAt(new Date().toLocaleString('en-GB'))}
+    else {setMetrics(data as unknown as Metrics);setUpdatedAt(toArabicDigits(new Date().toLocaleString('en-GB')))}
     setBusy(false)
   },[])
   useEffect(()=>{void load()},[load])
