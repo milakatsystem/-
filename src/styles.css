@@ -2415,8 +2415,77 @@ footer{color:#91a8ba}
   }
 }
 
-/* Keep footer settings and template actions together at the bottom of the designer tools. */
+/* Keep footer settings directly after every designer control; never overlay or cover tools. */
 @media screen{
+  .permanent-employee-print-page .pfd-tools{
+    position:relative!important;
+    top:auto!important;
+    box-sizing:border-box!important;
+    height:calc(100vh - 24px)!important;
+    max-height:calc(100vh - 24px)!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    overscroll-behavior:contain!important;
+    padding-bottom:12px!important;
+  }
+  .permanent-employee-print-page .pfd-save-dock{
+    position:static!important;
+    inset:auto!important;
+    z-index:auto!important;
+    display:grid!important;
+    gap:8px!important;
+    width:auto!important;
+    margin:14px 0 0!important;
+    padding:10px!important;
+    background:#fff!important;
+    border:1px solid #9aabba!important;
+    border-radius:5px!important;
+    box-shadow:none!important;
+  }
+  .permanent-employee-print-page .pfd-footer-options{
+    position:static!important;
+    inset:auto!important;
+    display:grid!important;
+    gap:8px!important;
+    width:auto!important;
+    max-width:none!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:8px 4px!important;
+    background:#fff!important;
+    border:0!important;
+    border-bottom:1px solid #d5dde5!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+  }
+  .permanent-employee-print-page .pfd-footer-options .pfd-check{
+    display:flex!important;
+    align-items:center!important;
+    gap:9px!important;
+    min-height:32px!important;
+    cursor:pointer!important;
+  }
+  .permanent-employee-print-page .pfd-footer-options .pfd-check input{
+    width:18px!important;
+    height:18px!important;
+    flex:0 0 18px!important;
+    margin:0!important;
+  }
+  .permanent-employee-print-page .pfd-save-dock .pfd-actions{margin:0!important}
+}
+@media(max-width:1050px){
+  .permanent-employee-print-page .pfd-tools{
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  .permanent-employee-print-page .pfd-save-dock{
+    position:static!important;
+  }
+}
+@media print{
+  .permanent-employee-print-page .pfd-save-dock{display:none!important}
+}@media screen{
   .permanent-employee-print-page .pfd-tools{
     position:relative!important;
     top:auto!important;
