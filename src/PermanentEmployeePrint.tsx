@@ -268,12 +268,11 @@ const DESIGN_FONTS=["Noto Naskh Arabic","Noto Sans Arabic","Amiri","Scheherazade
 const DESIGN_COLORS=["#000000","#434343","#666666","#999999","#b7b7b7","#d9d9d9","#efefef","#ffffff","#7f1d1d","#c00000","#e06666","#f4cccc","#783f04","#e69138","#f9cb9c","#fce5cd","#7f6000","#bf9000","#ffd966","#fff2cc","#38761d","#6aa84f","#b6d7a8","#d9ead3","#134f5c","#45818e","#a2c4c9","#d0e0e3","#1c4587","#3c78d8","#a4c2f4","#cfe2f3","#351c75","#674ea7","#b4a7d6","#d9d2e9","#741b47","#a64d79","#d5a6bd","#ead1dc"]
 function DesignerNumberInput({value,onChange}:{value:number;min?:number;max?:number;step?:number;onChange:(value:number)=>void}) {
  const [draft,setDraft]=useState(String(value))
- const draftRef=useRef(String(value))
  const editing=useRef(false)
- useEffect(()=>{if(!editing.current){const next=String(value);draftRef.current=next;setDraft(next)}},[value])
- function commit(rawValue:string){const raw=rawValue.trim();if(raw==="")return;const parsed=Number(raw.replace(",", "."));if(!Number.isFinite(parsed))return;const normalized=String(parsed);draftRef.current=normalized;setDraft(normalized);onChange(parsed)}
+ useEffect(()=>{if(!editing.current)setDraft(String(value))},[value])
+ function commit(rawValue:string){const raw=latinDigits(rawValue).trim().replace(/٫/g,".").replace(/٬/g,"").replace(",", ".");if(raw==="")return false;const parsed=Number(raw);if(!Number.isFinite(parsed))return false;setDraft(String(parsed));onChange(parsed);return true}
  return <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft}
-  onChange={e=>{draftRef.current=e.target.value;setDraft(e.target.value)}}
+  onChange={e=>setDraft(e.target.value)}
   onFocus={()=>{editing.current=true}}
   onBlur={e=>{if(editing.current){commit(e.currentTarget.value);editing.current=false}}}
   onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();commit(e.currentTarget.value);editing.current=false;e.currentTarget.blur()}}} />
