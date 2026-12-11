@@ -274,9 +274,10 @@ function DesignerNumberInput({value,onChange}:{value:number;min?:number;max?:num
  const [draft,setDraft]=useState(String(value))
  const editing=useRef(false)
  useEffect(()=>{if(!editing.current)setDraft(String(value))},[value])
- function commit(rawValue:string){const raw=latinDigits(rawValue).trim().replace(/٫/g,".").replace(/٬/g,"").replace(",", ".");if(raw==="")return false;const parsed=Number(raw);if(!Number.isFinite(parsed))return false;setDraft(String(parsed));onChange(parsed);return true}
+ function parseValue(rawValue:string){const raw=latinDigits(rawValue).trim().replace(/٫/g,".").replace(/٬/g,"").replace(",", ".");if(raw==="")return null;const parsed=Number(raw);return Number.isFinite(parsed)?parsed:null}
+ function commit(rawValue:string){const parsed=parseValue(rawValue);if(parsed===null)return false;setDraft(String(parsed));onChange(parsed);return true}
  return <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft}
-  onChange={e=>setDraft(e.target.value)}
+  onChange={e=>{const next=e.target.value;setDraft(next);const parsed=parseValue(next);if(parsed!==null)onChange(parsed)}}
   onFocus={()=>{editing.current=true}}
   onBlur={e=>{if(editing.current){commit(e.currentTarget.value);editing.current=false}}}
   onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();commit(e.currentTarget.value);editing.current=false;e.currentTarget.blur()}}} />
