@@ -287,7 +287,32 @@ function makeFooterFields():DesignerField[]{return [
  {id:"footer_date",kind:"data",label:"بەرواری خوارەوە",value:"",x:12,y:286,w:75,h:7,size:9,visible:true,color:"#172b3d",background:"transparent",borderColor:"#ffffff",borderWidth:0,lineStyle:"solid",bold:false,italic:false,underline:false,fontFamily:"Noto Naskh Arabic",shapeStyle:"rectangle",align:"right",showLabel:false},
  {id:"footer_employee_number",kind:"data",label:"ژمارەی فەرمانبەر",value:"",x:125,y:286,w:73,h:7,size:9,visible:true,color:"#172b3d",background:"transparent",borderColor:"#ffffff",borderWidth:0,lineStyle:"solid",bold:false,italic:false,underline:false,fontFamily:"Noto Naskh Arabic",shapeStyle:"rectangle",align:"left",showLabel:false}
  ]}
-function ensureCodeFields(input:DesignerField[]):DesignerField[]{const result=[...input];for(const required of [...makeCodeFields(),...makeFooterFields()]){if(!result.some(f=>f.id===required.id)){result.push(required)}}return result}
+function ensureCodeFields(input:DesignerField[]):DesignerField[]{
+ const result:DesignerField[]=[]
+ const seenCodes=new Set<string>()
+ for(const field of input){
+  if(field.kind==="qr"){
+   if(seenCodes.has("qr"))continue
+   seenCodes.add("qr")
+  }else if(field.kind==="barcode"){
+   const source=field.value==="upn"?"upn":"biometric"
+   if(seenCodes.has("barcode:"+source))continue
+   seenCodes.add("barcode:"+source)
+  }
+  if(!result.some(existing=>existing.id===field.id))result.push(field)
+ }
+ for(const required of makeCodeFields()){
+  const role=required.kind==="qr"?"qr":required.kind==="barcode"?"barcode:"+(required.value==="upn"?"upn":"biometric"):""
+  if(!seenCodes.has(role)){
+   result.push(required)
+   seenCodes.add(role)
+  }
+ }
+ for(const required of makeFooterFields()){
+  if(!result.some(field=>field.id===required.id))result.push(required)
+ }
+ return result
+}
 function KurdishPrintDate(){const now=new Date();const months=['كانونی دووەم','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەممووز','ئاب','ئەیلوول','تشرینی یەکەم','تشرینی دووەم','كانونی یەكەم'];return `${now.getDate()} / ${months[now.getMonth()]} / ${now.getFullYear()}`}
 function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,employeeIndex,totalEmployees}:{employee:Row;department:string;display:(key:string)=>string;qrSvg:string;biometric:string;upn:string;employeeIndex:number;totalEmployees:number}) {
  const storageKey="milakat-permanent-form-layout-v2"
