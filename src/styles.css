@@ -2418,8 +2418,9 @@ footer{color:#91a8ba}
 /* Pin the footer date/number settings to the bottom of the tools panel while it scrolls, on desktop and narrow screens. */
 @media screen{
   .permanent-employee-print-page .pfd-tools{
-    position:relative!important;
-    top:auto!important;
+    position:sticky!important;
+    top:12px!important;
+    align-self:start!important;
     box-sizing:border-box!important;
     height:calc(100vh - 24px)!important;
     max-height:calc(100vh - 24px)!important;
