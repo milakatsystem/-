@@ -2692,3 +2692,38 @@ footer{color:#91a8ba}
 @media print{
   .permanent-employee-print-page .pfd-save-dock{display:none!important}
 }
+
+
+/* Plain A4 form fields: no visual effects in designer or final preview. */
+.permanent-employee-print-page .pfd-workspace .pfd-field,
+.permanent-employee-print-page .pfd-workspace .pfd-field:hover,
+.permanent-employee-print-page .pfd-workspace .pfd-field:focus,
+.permanent-employee-print-page .pfd-workspace .pfd-field:active,
+.permanent-employee-print-page .pfd-workspace .pfd-field.selected {
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+  text-shadow: none !important;
+  outline: none !important;
+}
+.permanent-employee-print-page .pfd-workspace .pfd-field strong,
+.permanent-employee-print-page .pfd-workspace .pfd-field span,
+.permanent-employee-print-page .pfd-workspace .pfd-field strong:hover,
+.permanent-employee-print-page .pfd-workspace .pfd-field span:hover {
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+  text-shadow: none !important;
+}
+.permanent-employee-print-page .pfd-workspace .pfd-field .pfd-handle {
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+  border-radius: 0 !important;
+}
