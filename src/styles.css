@@ -2334,3 +2334,23 @@ footer{color:#91a8ba}
  .permanent-employee-print-page .pfd-tools{position:relative!important;top:auto!important;max-height:none!important;overflow:visible!important}
  .permanent-employee-print-page .pfd-footer-options{position:relative!important;bottom:auto!important}
 }
+
+
+/* داڕشتنی پاشبنەمای تۆخی پەڕەی A4 ـ فۆرمی فەرمانبەری هەمیشەیی */
+.permanent-employee-print-page .pfd-sheet{
+  background:#263746!important;
+  color:#f8fafc!important;
+  -webkit-print-color-adjust:exact!important;
+  print-color-adjust:exact!important;
+}
+.permanent-employee-print-page .pfd-sheet .pfd-field{
+  -webkit-print-color-adjust:exact!important;
+  print-color-adjust:exact!important;
+}
+@media print{
+  body:has(.permanent-employee-print-page .pfd-workspace) .permanent-employee-print-page .pfd-sheet{
+    background:#263746!important;
+    -webkit-print-color-adjust:exact!important;
+    print-color-adjust:exact!important;
+  }
+}
