@@ -2467,3 +2467,70 @@ footer{color:#91a8ba}
   .permanent-employee-print-page .pfd-stage{direction:ltr!important;scrollbar-gutter:stable both-edges!important}
 }
 @media print{.permanent-employee-print-page .pfd-top-scroll{display:none!important}}
+
+
+/* Keep the A4 canvas in the workspace's second grid column, beside the Word-like tools. */
+@media screen{
+  .permanent-employee-print-page .pfd-workspace{
+    display:grid!important;
+    grid-template-columns:minmax(300px,350px) minmax(0,1fr)!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    align-items:start!important;
+  }
+  .permanent-employee-print-page .pfd-tools{
+    grid-column:1!important;
+    grid-row:1!important;
+    min-width:0!important;
+  }
+  .permanent-employee-print-page .pfd-canvas{
+    grid-column:2!important;
+    grid-row:1!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-self:start!important;
+    min-width:0!important;
+    width:100%!important;
+    height:calc(100vh - 70px)!important;
+    max-height:calc(100vh - 70px)!important;
+    overflow:hidden!important;
+  }
+  .permanent-employee-print-page .pfd-canvas .pfd-top-scroll,
+  .permanent-employee-print-page .pfd-canvas .pfd-stage{
+    flex:0 0 auto!important;
+    min-width:0!important;
+  }
+  .permanent-employee-print-page .pfd-canvas .pfd-stage{
+    width:100%!important;
+    height:calc(100% - 23px)!important;
+    max-height:none!important;
+    overflow:scroll!important;
+  }
+}
+@media(max-width:1050px){
+  .permanent-employee-print-page .pfd-workspace{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+  }
+  .permanent-employee-print-page .pfd-tools{
+    grid-column:1!important;
+    grid-row:1!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  .permanent-employee-print-page .pfd-canvas{
+    grid-column:1!important;
+    grid-row:2!important;
+    height:75vh!important;
+    max-height:75vh!important;
+  }
+}
+@media print{
+  .permanent-employee-print-page .pfd-canvas{
+    display:block!important;
+    width:210mm!important;
+    height:297mm!important;
+    max-height:297mm!important;
+    overflow:hidden!important;
+  }
+}
