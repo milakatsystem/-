@@ -2375,17 +2375,42 @@ footer{color:#91a8ba}
 .pfd-line-fill-tools button:disabled{opacity:.5;cursor:not-allowed}
 
 
-/* A4 form fields use a plain, uniform four-edge rectangle without decorative effects. */
+/* Keep field edges consistent while allowing the selected border and shape styles. */
 .permanent-employee-print-page .pfd-field{
-  border-style:solid!important;
-  border-radius:0!important;
   box-shadow:none!important;
   filter:none!important;
   outline-offset:0!important;
 }
-.permanent-employee-print-page .pfd-field:not([data-kind="line"]){
-  border-top-style:solid!important;
-  border-right-style:solid!important;
-  border-bottom-style:solid!important;
-  border-left-style:solid!important;
+
+
+/* Designer: show usable horizontal and vertical scrollbars around the full A4 canvas. */
+.permanent-employee-print-page .pfd-stage{
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:calc(100vh - 40px)!important;
+  max-height:calc(100vh - 40px)!important;
+  overflow:scroll!important;
+  overflow-x:scroll!important;
+  overflow-y:scroll!important;
+  overscroll-behavior:contain!important;
+  scrollbar-gutter:stable both-edges;
+  -webkit-overflow-scrolling:touch;
+}
+.permanent-employee-print-page .pfd-sheet{
+  margin-left:24px!important;
+  margin-right:24px!important;
+}
+@media(max-width:1050px){
+  .permanent-employee-print-page .pfd-stage{
+    height:75vh!important;
+    max-height:75vh!important;
+  }
+}
+@media print{
+  .permanent-employee-print-page .pfd-stage{
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
 }
