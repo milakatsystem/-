@@ -2075,9 +2075,11 @@ footer{color:#91a8ba}
 .pfd-properties input:not([type=range]):not([type=checkbox]),.pfd-properties textarea,.pfd-properties select{box-sizing:border-box;width:100%;min-height:34px;padding:6px 8px;border:1px solid #b7c3cd;border-radius:3px;background:#fff;color:#182e40;font:inherit;font-size:12px}
 .pfd-properties textarea{min-height:68px;resize:vertical}
 .pfd-properties input[type=range]{width:100%;accent-color:#245d83}
-.pfd-format-tools{display:flex;gap:5px}
-.pfd-format-tools button{flex:1;min-height:32px;border:1px solid #bdc8d1;border-radius:3px;background:#f5f7f9;color:#243b4e}
-.pfd-format-tools button.active{background:#dceaf4;border-color:#245d83;color:#153c5a}
+.pfd-format-tools{display:flex;align-items:center;gap:5px;padding:5px;border:1px solid #bdc8d1;border-radius:5px;background:#edf2f6;width:max-content;max-width:100%}
+.pfd-format-tools button{display:flex;align-items:center;justify-content:center;width:38px;height:36px;min-height:36px;padding:0;border:1px solid transparent;border-radius:4px;background:transparent;color:#243b4e;cursor:pointer}
+.pfd-format-tools button:hover{background:#e1e9ef}
+.pfd-format-tools button.active{background:#d3e5f3;border-color:#245d83;color:#153c5a;box-shadow:inset 0 0 0 1px #245d83}
+.pfd-format-tools svg{width:19px;height:19px;stroke-width:2.2}
 .pfd-color-group{display:grid;gap:6px;padding:8px 0;border-top:1px solid #e0e5e9}
 .pfd-color-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
 .pfd-color-grid button{height:21px;min-width:0;border:1px solid #aeb8c1;border-radius:2px;cursor:pointer}
