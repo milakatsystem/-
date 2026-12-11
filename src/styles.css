@@ -2336,21 +2336,13 @@ footer{color:#91a8ba}
 }
 
 
-/* داڕشتنی پاشبنەمای تۆخی پەڕەی A4 ـ فۆرمی فەرمانبەری هەمیشەیی */
-.permanent-employee-print-page .pfd-sheet{
-  background:#263746!important;
-  color:#f8fafc!important;
-  -webkit-print-color-adjust:exact!important;
-  print-color-adjust:exact!important;
-}
-.permanent-employee-print-page .pfd-sheet .pfd-field{
-  -webkit-print-color-adjust:exact!important;
-  print-color-adjust:exact!important;
-}
-@media print{
-  body:has(.permanent-employee-print-page .pfd-workspace) .permanent-employee-print-page .pfd-sheet{
+/* تۆخکردنی پاشبنەمای چوارچێوەی دەرەوەی پێشبینینی فۆرمی A4؛ خودی پەڕەی چاپ سپی دەمێنێتەوە. */
+@media screen{
+  .permanent-employee-print-page .pfd-workspace > .pfd-stage{
     background:#263746!important;
-    -webkit-print-color-adjust:exact!important;
-    print-color-adjust:exact!important;
+  }
+  .permanent-employee-print-page .pfd-stage > .pfd-sheet{
+    background:#fff!important;
+    color:#172b3d!important;
   }
 }
