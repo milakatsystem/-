@@ -2338,13 +2338,24 @@ footer{color:#91a8ba}
 
 /* پاشبنەمای خودی چوارچێوەی فۆرمی چاپ لە پێشبینینی شاشەدا تۆخ بێت؛ چاپی کاغەزی سپی بمێنێتەوە. */
 @media screen{
+  /* تۆخکردنی چوارچێوەی سەردێڕ و کۆنترۆڵەکانی بەشی چاپ؛ کاغەزی A4 سپی دەمێنێتەوە. */
+  .permanent-employee-print-page .permanent-employee-print-controls{
+    background:#263746!important;
+    border:1px solid #40576b!important;
+    color:#f8fafc!important;
+  }
+  .permanent-employee-print-page .permanent-employee-print-controls .panel-head h2,
+  .permanent-employee-print-page .permanent-employee-print-controls .panel-head p,
+  .permanent-employee-print-page .permanent-employee-print-controls .pef-selected-employee{
+    color:#f8fafc!important;
+  }
   .permanent-employee-print-page .pfd-workspace > .pfd-stage,
   .permanent-employee-print-page .pfd-readonly-workspace .pfd-stage{
     background:#dce3e9!important;
   }
   .permanent-employee-print-page .pfd-workspace .pfd-sheet,
   .permanent-employee-print-page .pfd-readonly-workspace .pfd-sheet{
-    background:#263746!important;
-    color:#f8fafc!important;
+    background:#fff!important;
+    color:#172b3d!important;
   }
 }
