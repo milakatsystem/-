@@ -322,6 +322,10 @@ function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,
  const [clipboard,setClipboard]=useState<DesignerField[]>([])
  const [selectionBox,setSelectionBox]=useState<{left:number;top:number;width:number;height:number}|null>(null)
  const selectionRef=useRef<{pointerId:number;startX:number;startY:number;sheet:HTMLDivElement;rect:DOMRect}|null>(null)
+ const stageScrollRef=useRef<HTMLDivElement|null>(null)
+ const topScrollRef=useRef<HTMLDivElement|null>(null)
+ function syncTopScroll(){if(stageScrollRef.current&&topScrollRef.current)topScrollRef.current.scrollLeft=stageScrollRef.current.scrollLeft}
+ function syncStageScroll(){if(stageScrollRef.current&&topScrollRef.current)stageScrollRef.current.scrollLeft=topScrollRef.current.scrollLeft}
  const [templateStatus,setTemplateStatus]=useState("قاڵبی هاوبەش بار دەکرێت...")
  const [footerOptions,setFooterOptions]=useState({showDate:true,showEmployeeNumber:true})
  const dragRef=useRef<{id:string;resize:string;pointerId:number;startX:number;startY:number;x:number;y:number;w:number;h:number;members:{id:string;x:number;y:number}[]}|null>(null)
@@ -380,7 +384,8 @@ function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,
    <div className="pfd-properties pfd-footer-options"><h4>ڕێکخستنی ژمارە و بەرواری خوارەوە</h4><label className="pfd-check"><input type="checkbox" checked={footerOptions.showDate} onChange={e=>setFooterOptions(old=>({...old,showDate:e.target.checked}))}/> نیشاندانی بەروار</label><label className="pfd-check"><input type="checkbox" checked={footerOptions.showEmployeeNumber} onChange={e=>setFooterOptions(old=>({...old,showEmployeeNumber:e.target.checked}))}/> نیشاندانی ژمارەی فەرمانبەر</label></div>
    <div className="pfd-actions"><button onClick={save}>پاشەکەوتکردنی قاڵبی گشتی</button><button onClick={()=>window.print()}>چاپکردن / PDF</button><button onClick={reset}>گەڕاندنەوەی قاڵبی سەرەتایی</button><p className="pfd-template-status" role="status">{templateStatus}</p></div>
   </aside>
-  <div className="pfd-stage"><div className="pfd-sheet" tabIndex={0} onPointerDown={clearSelection} onKeyDown={keyMove} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd}>
+  <div className="pfd-top-scroll" ref={topScrollRef} onScroll={syncStageScroll} aria-label="سکرۆڵی ئاسۆیی سەرەوە"><div className="pfd-top-scroll-inner"/></div>
+  <div className="pfd-stage" ref={stageScrollRef} onScroll={syncTopScroll}><div className="pfd-sheet" tabIndex={0} onPointerDown={clearSelection} onKeyDown={keyMove} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd}>
    {selectionBox&&<div className="pfd-selection-box" style={{left:selectionBox.left+"mm",top:selectionBox.top+"mm",width:selectionBox.width+"mm",height:selectionBox.height+"mm"}}/>}
    
    {fields.filter(f=>f.visible).map(f=><div key={f.id} data-kind={f.kind} onPointerDown={e=>{if(!(e.target as HTMLElement).closest("[data-resize]"))pointerDown(e,f)}} data-field-id={f.id} className={"pfd-field "+(selectedIds.includes(f.id)?"selected":"")+(f.groupId?" grouped":"")} style={{left:f.x+"mm",top:f.y+"mm",width:f.w+"mm",height:f.h+"mm",fontSize:f.size+"px",fontFamily:f.fontFamily,color:f.color,background:f.kind==="line"||f.noFill?"transparent":f.background,borderColor:f.borderColor,borderWidth:f.kind==="line"||f.noLine?"0":f.borderWidth+"px",borderTop:f.kind==="line"&&!f.noLine?Math.max(f.borderWidth,f.lineStyle==="double"?3:f.borderWidth)+"px "+f.lineStyle+" "+f.borderColor:undefined,borderStyle:f.lineStyle,boxShadow:"none",textAlign:f.align,fontWeight:f.bold?800:400,fontStyle:f.italic?"italic":"normal",textDecoration:f.underline?"underline":"none",borderRadius:f.kind==="shape"?(f.shapeStyle==="ellipse"?"50%":f.shapeStyle==="rounded"?"12px":"0"):"0"}}>
