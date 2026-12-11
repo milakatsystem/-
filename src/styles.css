@@ -2444,3 +2444,26 @@ footer{color:#91a8ba}
 @media print{
   .permanent-employee-print-page .pfd-footer-options{position:static!important;box-shadow:none!important}
 }
+
+
+/* Top horizontal scrollbar synchronized with the A4 canvas; vertical gutter remains on both sides. */
+@media screen{
+  .permanent-employee-print-page .pfd-top-scroll{
+    display:block!important;
+    direction:ltr!important;
+    width:100%!important;
+    max-width:100%!important;
+    height:18px!important;
+    margin:0 0 5px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    scrollbar-gutter:stable!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  .permanent-employee-print-page .pfd-top-scroll-inner{
+    width:calc(210mm + 48px);
+    height:1px;
+  }
+  .permanent-employee-print-page .pfd-stage{direction:ltr!important;scrollbar-gutter:stable both-edges!important}
+}
+@media print{.permanent-employee-print-page .pfd-top-scroll{display:none!important}}
