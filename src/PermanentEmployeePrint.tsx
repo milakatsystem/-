@@ -385,8 +385,10 @@ function PermanentFormDesigner({snapshotRef,employee,department,display,qrSvg,bi
     {colorPicker("ڕەنگی نووسین","color")}
     <button className="pfd-remove" onClick={removeCurrent}>{current.kind==="data"?"شاردنەوەی خانە":"سڕینەوەی بەش"}</button>
    </div>}
-   <div className="pfd-properties pfd-footer-options"><h4>ڕێکخستنی ژمارە و بەرواری خوارەوە</h4><label className="pfd-check"><input type="checkbox" checked={footerOptions.showDate} onChange={e=>setFooterOptions(old=>({...old,showDate:e.target.checked}))}/> نیشاندانی بەروار</label><label className="pfd-check"><input type="checkbox" checked={footerOptions.showEmployeeNumber} onChange={e=>setFooterOptions(old=>({...old,showEmployeeNumber:e.target.checked}))}/> نیشاندانی ژمارەی فەرمانبەر</label></div>
-   <div className="pfd-actions"><button onClick={save}>پاشەکەوتکردنی قاڵبی گشتی</button><button onClick={()=>window.print()}>چاپکردن / PDF</button><button onClick={reset}>گەڕاندنەوەی قاڵبی سەرەتایی</button><p className="pfd-template-status" role="status">{templateStatus}</p></div>
+   <div className="pfd-save-dock">
+    <div className="pfd-properties pfd-footer-options"><h4>ڕێکخستنی ژمارە و بەرواری خوارەوە</h4><label className="pfd-check"><input type="checkbox" checked={footerOptions.showDate} onChange={e=>setFooterOptions(old=>({...old,showDate:e.target.checked}))}/> نیشاندانی بەروار</label><label className="pfd-check"><input type="checkbox" checked={footerOptions.showEmployeeNumber} onChange={e=>setFooterOptions(old=>({...old,showEmployeeNumber:e.target.checked}))}/> نیشاندانی ژمارەی فەرمانبەر</label></div>
+    <div className="pfd-actions"><button onClick={save}>پاشەکەوتکردنی قاڵبی گشتی</button><button onClick={()=>window.print()}>چاپکردن / PDF</button><button onClick={reset}>گەڕاندنەوەی قاڵبی سەرەتایی</button><p className="pfd-template-status" role="status">{templateStatus}</p></div>
+   </div>
   </aside>
   <div className="pfd-canvas">
   <div className="pfd-top-scroll" ref={topScrollRef} onScroll={syncStageScroll} aria-label="سکرۆڵی ئاسۆیی سەرەوە"><div className="pfd-top-scroll-inner"/></div>
