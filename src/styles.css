@@ -2471,3 +2471,8 @@ footer{color:#91a8ba}
 /* Keep the A4 canvas (top scrollbar + page viewport) together in the second workspace column. */
 .permanent-employee-print-page .pfd-canvas{grid-column:2;grid-row:1;min-width:0;width:100%;}
 @media(max-width:1050px){.permanent-employee-print-page .pfd-canvas{grid-column:1;grid-row:2;}}
+
+
+/* Keep the permanent-employee print action smaller without changing search or sibling controls. */
+.permanent-employee-print-page .pef-search-row .pef-print-button{min-height:32px!important;height:32px!important;padding:0 10px!important;font-size:12px!important;line-height:1.2!important;gap:5px!important}
+.permanent-employee-print-page .pef-search-row .pef-print-button svg{width:14px!important;height:14px!important}
