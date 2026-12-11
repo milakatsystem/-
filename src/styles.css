@@ -2415,7 +2415,7 @@ footer{color:#91a8ba}
   }
 }
 
-/* Keep the footer date/number settings fixed to the viewport, independent of page and tools scrolling. */
+/* Keep footer settings and template actions together at the bottom of the designer tools. */
 @media screen{
   .permanent-employee-print-page .pfd-tools{
     position:relative!important;
@@ -2426,34 +2426,64 @@ footer{color:#91a8ba}
     overflow-y:auto!important;
     overflow-x:hidden!important;
     overscroll-behavior:contain!important;
-    padding-bottom:180px!important;
+    padding-bottom:12px!important;
   }
-  .permanent-employee-print-page .pfd-footer-options{
-    position:fixed!important;
-    right:max(20px,calc((100vw - 1500px)/2 + 32px))!important;
-    bottom:12px!important;
-    z-index:1000!important;
-    display:block!important;
-    width:330px!important;
-    max-width:calc(100vw - 24px)!important;
-    box-sizing:border-box!important;
+  .permanent-employee-print-page .pfd-save-dock{
+    position:sticky!important;
+    bottom:0!important;
+    z-index:100!important;
+    display:grid!important;
+    gap:8px!important;
+    margin:14px -2px -2px!important;
+    padding:10px!important;
     background:#fff!important;
-    padding:12px!important;
-    margin:0!important;
     border:1px solid #9aabba!important;
     border-radius:5px!important;
-    box-shadow:0 2px 14px #1b344530!important;
+    box-shadow:0 -5px 14px #1b344530!important;
   }
+  .permanent-employee-print-page .pfd-footer-options{
+    position:static!important;
+    display:grid!important;
+    gap:8px!important;
+    width:auto!important;
+    max-width:none!important;
+    box-sizing:border-box!important;
+    margin:0!important;
+    padding:8px 4px!important;
+    background:#fff!important;
+    border:0!important;
+    border-bottom:1px solid #d5dde5!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+  }
+  .permanent-employee-print-page .pfd-footer-options .pfd-check{
+    display:flex!important;
+    align-items:center!important;
+    gap:9px!important;
+    min-height:32px!important;
+    cursor:pointer!important;
+  }
+  .permanent-employee-print-page .pfd-footer-options .pfd-check input{
+    width:18px!important;
+    height:18px!important;
+    flex:0 0 18px!important;
+    margin:0!important;
+  }
+  .permanent-employee-print-page .pfd-save-dock .pfd-actions{margin:0!important}
 }
 @media(max-width:1050px){
-  .permanent-employee-print-page .pfd-footer-options{
-    right:12px!important;
-    bottom:12px!important;
-    width:min(330px,calc(100vw - 24px))!important;
+  .permanent-employee-print-page .pfd-tools{
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  .permanent-employee-print-page .pfd-save-dock{
+    position:sticky!important;
+    bottom:0!important;
   }
 }
 @media print{
-  .permanent-employee-print-page .pfd-footer-options{position:static!important;right:auto!important;bottom:auto!important;width:auto!important;max-width:none!important;box-shadow:none!important}
+  .permanent-employee-print-page .pfd-save-dock{display:none!important}
 }
 
 /* Top horizontal scrollbar synchronized with the A4 canvas; vertical gutter remains on both sides. */
