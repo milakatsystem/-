@@ -2414,3 +2414,33 @@ footer{color:#91a8ba}
     overflow:visible!important;
   }
 }
+
+/* Pin the footer date/number settings to the bottom of the tools panel while it scrolls, on desktop and narrow screens. */
+@media screen{
+  .permanent-employee-print-page .pfd-tools{
+    position:relative!important;
+    top:auto!important;
+    box-sizing:border-box!important;
+    height:calc(100vh - 24px)!important;
+    max-height:calc(100vh - 24px)!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    overscroll-behavior:contain!important;
+    scroll-padding-bottom:120px!important;
+  }
+  .permanent-employee-print-page .pfd-footer-options{
+    position:sticky!important;
+    bottom:0!important;
+    z-index:50!important;
+    display:block!important;
+    background:#fff!important;
+    padding:12px!important;
+    margin:14px -2px 8px!important;
+    border:1px solid #9aabba!important;
+    border-radius:5px!important;
+    box-shadow:0 -5px 14px #1b34451c!important;
+  }
+}
+@media print{
+  .permanent-employee-print-page .pfd-footer-options{position:static!important;box-shadow:none!important}
+}
