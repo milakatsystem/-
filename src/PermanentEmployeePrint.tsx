@@ -37,7 +37,8 @@ export default function PermanentEmployeePrint() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [designerOpen, setDesignerOpen] = useState(false)
-  const designerSnapshotRef = useRef<(() => void) | null>(null)
+  const [currentTemplate, setCurrentTemplate] = useState<{fields:DesignerField[];footerOptions:{showDate:boolean;showEmployeeNumber:boolean}} | null>(null)
+  const designerSnapshotRef = useRef<(() => {fields:DesignerField[];footerOptions:{showDate:boolean;showEmployeeNumber:boolean}}) | null>(null)
   const [qrReady, setQrReady] = useState(false)
   const [qrSvg, setQrSvg] = useState('')
   const searchRef = useRef<HTMLInputElement | null>(null)
@@ -237,7 +238,7 @@ export default function PermanentEmployeePrint() {
         <div className="searchbox"><Search size={18}/><input ref={searchRef} value={latinDigits(search)} onChange={event => { setSearch(latinDigits(event.target.value)); setSearched(false); setSelectedId(''); setError('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); runSearch() } }} placeholder="ژمارەی فەرمانبەر یان ناوی چواری بنووسە..." autoComplete="off"/></div>
         <button type="button" className="primary compact" onClick={runSearch}><Search size={16}/> گەڕان</button>
         <button type="button" className="secondary compact" onClick={clearSearch}><Eraser size={16}/> پاککردنەوە</button>
-        <button type="button" className="secondary compact" onClick={() => { if (designerOpen) { designerSnapshotRef.current?.(); setDesignerOpen(false) } else setDesignerOpen(true) }} disabled={!selected}>{designerOpen ? "گەڕانەوە بۆ فۆرمی ئامادە" : "دیزاینکردنی فۆرم"}</button><button type="button" className="primary compact pef-print-button" onClick={() => void printSelectedForm()} disabled={!selected || !qrReady}><Printer size={16}/> چاپکردن</button>
+        <button type="button" className="secondary compact" onClick={() => { if (designerOpen) { const latest=designerSnapshotRef.current?.(); if(latest)setCurrentTemplate(latest); setDesignerOpen(false) } else setDesignerOpen(true) }} disabled={!selected}>{designerOpen ? "گەڕانەوە بۆ فۆرمی ئامادە" : "دیزاینکردنی فۆرم"}</button><button type="button" className="primary compact pef-print-button" onClick={() => void printSelectedForm()} disabled={!selected || !qrReady}><Printer size={16}/> چاپکردن</button>
       </div>
       {loading && <p className="muted">چاوەڕێ بکە...</p>}
       {searched && searchMatches.length > 1 && !selected && <div className="pef-results">{searchMatches.slice(0, 80).map(row => <button type="button" key={row.id} onClick={() => chooseEmployee(row.id)}>{arabicDigits(employeeNumber(row))} | {employeeName(row)}</button>)}</div>}
@@ -246,7 +247,7 @@ export default function PermanentEmployeePrint() {
     </div>
 
     {selected && designerOpen && <PermanentFormDesigner snapshotRef={designerSnapshotRef} employee={selected} department={displayDepartment} display={display} qrSvg={qrSvg} biometric={biometric} upn={upn} employeeIndex={employees.findIndex(row=>row.id===selected.id)+1} totalEmployees={employees.length} />}
-    {selected && !designerOpen && <PermanentFormTemplateView employee={selected} department={displayDepartment} display={display} biometric={biometric} upn={upn} qrSvg={qrSvg} employeeIndex={employees.findIndex(row=>row.id===selected.id)+1} totalEmployees={employees.length} />}
+    {selected && !designerOpen && <PermanentFormTemplateView initialTemplate={currentTemplate} employee={selected} department={displayDepartment} display={display} biometric={biometric} upn={upn} qrSvg={qrSvg} employeeIndex={employees.findIndex(row=>row.id===selected.id)+1} totalEmployees={employees.length} />}
     {!selected && !loading && !error && <p className="muted pef-empty-state">بۆ پیشاندانی فۆرم، ژمارەی فەرمانبەر یان ناوی چواری بنووسە و گەڕان بکە.</p>}
   </section>
 }
@@ -314,7 +315,7 @@ function ensureCodeFields(input:DesignerField[]):DesignerField[]{
  return result
 }
 function KurdishPrintDate(){const now=new Date();const months=['كانونی دووەم','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەممووز','ئاب','ئەیلوول','تشرینی یەکەم','تشرینی دووەم','كانونی یەكەم'];return `${now.getDate()} / ${months[now.getMonth()]} / ${now.getFullYear()}`}
-function PermanentFormDesigner({snapshotRef,employee,department,display,qrSvg,biometric,upn,employeeIndex,totalEmployees}:{snapshotRef:React.MutableRefObject<(() => void) | null>;employee:Row;department:string;display:(key:string)=>string;qrSvg:string;biometric:string;upn:string;employeeIndex:number;totalEmployees:number}) {
+function PermanentFormDesigner({snapshotRef,employee,department,display,qrSvg,biometric,upn,employeeIndex,totalEmployees}:{snapshotRef:React.MutableRefObject<(() => {fields:DesignerField[];footerOptions:{showDate:boolean;showEmployeeNumber:boolean}}) | null>;employee:Row;department:string;display:(key:string)=>string;qrSvg:string;biometric:string;upn:string;employeeIndex:number;totalEmployees:number}) {
  const storageKey="milakat-permanent-form-layout-v2"
  const defaults=():DesignerField[]=>ensureCodeFields(DESIGN_FIELDS.map(([id,label,key],i)=>({id,kind:"data",label,value:id==="full_name"?employeeName(employee):id==="department"?department:id==="main_code"?String(employee.main_code||"—"):id==="employee_no"?String(employee.employee_no||"—"):id==="biometric_code"?biometric||"—":id==="upn"?upn||"—":display(key),x:8+(i%2)*96,y:26+Math.floor(i/2)*19,w:90,h:16,size:10,visible:i<16,color:"#172b3d",background:"#ffffff",borderColor:"#9aa9b5",borderWidth:1,lineStyle:"solid",bold:true,italic:false,underline:false,fontFamily:"Noto Naskh Arabic",shapeStyle:"rectangle",align:"right",showLabel:true})))
  const [fields,setFields]=useState<DesignerField[]>(()=>{try{const p=JSON.parse(localStorage.getItem(storageKey)||"{}");return ensureCodeFields(Array.isArray(p)?p:(p.fields||defaults()))}catch{return defaults()}})
@@ -330,7 +331,7 @@ function PermanentFormDesigner({snapshotRef,employee,department,display,qrSvg,bi
  const [templateStatus,setTemplateStatus]=useState("قاڵبی هاوبەش بار دەکرێت...")
  const [footerOptions,setFooterOptions]=useState({showDate:true,showEmployeeNumber:true})
  const dragRef=useRef<{id:string;resize:string;pointerId:number;startX:number;startY:number;x:number;y:number;w:number;h:number;members:{id:string;x:number;y:number}[]}|null>(null)
- snapshotRef.current=()=>{try{localStorage.setItem(storageKey,JSON.stringify({fields,footerOptions}))}catch(error){console.error("Permanent form return snapshot failed:",error)}}
+ snapshotRef.current=()=>({fields:fields.map(field=>({...field})),footerOptions:{...footerOptions}})
  const current=fields.find(f=>f.id===active)
  useEffect(()=>{document.querySelectorAll<SVGSVGElement>(".pfd-barcode").forEach(svg=>{const value=svg.dataset.barcodeValue||"";svg.innerHTML="";if(!value.trim())return;try{JsBarcode(svg,value,{format:"CODE128",displayValue:true,fontSize:11,textMargin:2,margin:3,height:48,width:1.8,background:"#ffffff",lineColor:"#102536"})}catch{svg.innerHTML=""}})},[fields,biometric,upn])
  useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify({fields,footerOptions}))}catch(error){console.error("Permanent form local save failed:",error)}},[fields,footerOptions])
@@ -401,14 +402,15 @@ function PermanentFormDesigner({snapshotRef,employee,department,display,qrSvg,bi
  </div>
 }
 
-function PermanentFormTemplateView({employee,department,display,biometric,upn,qrSvg,employeeIndex,totalEmployees}:{employee:Row;department:string;display:(key:string)=>string;biometric:string;upn:string;qrSvg:string;employeeIndex:number;totalEmployees:number}) {
+function PermanentFormTemplateView({initialTemplate,employee,department,display,biometric,upn,qrSvg,employeeIndex,totalEmployees}:{initialTemplate:{fields:DesignerField[];footerOptions:{showDate:boolean;showEmployeeNumber:boolean}}|null;employee:Row;department:string;display:(key:string)=>string;biometric:string;upn:string;qrSvg:string;employeeIndex:number;totalEmployees:number}) {
  const storageKey="milakat-permanent-form-layout-v2"
  const [fields,setFields]=useState<DesignerField[]|null>(null)
   const [footerOptions,setFooterOptions]=useState({showDate:true,showEmployeeNumber:true})
  const barcodeRoot=useRef<HTMLDivElement|null>(null)
  useEffect(()=>{
   let mounted=true
-  let localFields:DesignerField[]|null=null
+  if(initialTemplate){setFields(ensureCodeFields(initialTemplate.fields));setFooterOptions({...{showDate:true,showEmployeeNumber:true},...initialTemplate.footerOptions});return()=>{mounted=false}}
+   let localFields:DesignerField[]|null=null
   let localOptions:any=null
   try{const raw=JSON.parse(localStorage.getItem(storageKey)||"null");const candidate=Array.isArray(raw)?raw:raw?.fields;if(Array.isArray(candidate))localFields=candidate as DesignerField[];if(raw?.footerOptions)localOptions=raw.footerOptions}catch{}
   if(localFields){
