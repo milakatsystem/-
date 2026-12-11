@@ -2494,3 +2494,27 @@ footer{color:#91a8ba}
   height:15px!important;
   flex:0 0 15px!important;
 }
+
+
+/* Permanent employee print form: keep the displayed A4 fields plain and free of visual effects. */
+.permanent-employee-print-page .pfd-readonly-workspace .pfd-field,
+.permanent-employee-print-page .pfd-readonly-workspace .pfd-field:hover,
+.permanent-employee-print-page .pfd-readonly-workspace .pfd-field:focus,
+.permanent-employee-print-page .pfd-readonly-workspace .pfd-field:active{
+  border-radius:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  transform:none!important;
+  transition:none!important;
+  animation:none!important;
+  text-shadow:none!important;
+  outline:none!important;
+  cursor:default!important;
+}
+.permanent-employee-print-page .pfd-readonly-workspace .pfd-field strong,
+.permanent-employee-print-page .pfd-readonly-workspace .pfd-field span{
+  text-shadow:none!important;
+  filter:none!important;
+  transition:none!important;
+  animation:none!important;
+}
