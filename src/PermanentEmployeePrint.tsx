@@ -247,7 +247,7 @@ export default function PermanentEmployeePrint() {
     </div>
 
     {selected && designerOpen && <PermanentFormDesigner snapshotRef={designerSnapshotRef} employee={selected} department={displayDepartment} display={display} qrSvg={qrSvg} biometric={biometric} upn={upn} employeeIndex={employees.findIndex(row=>row.id===selected.id)+1} totalEmployees={employees.length} />}
-    {selected && !designerOpen && <PermanentFormTemplateView initialTemplate={currentTemplate} employee={selected} department={displayDepartment} display={display} biometric={biometric} upn={upn} qrSvg={qrSvg} employeeIndex={employees.findIndex(row=>row.id===selected.id)+1} totalEmployees={employees.length} />}
+    {selected && !designerOpen && <PermanentFormTemplateView key={currentTemplate ? JSON.stringify(currentTemplate) : "default-template"} initialTemplate={currentTemplate} employee={selected} department={displayDepartment} display={display} biometric={biometric} upn={upn} qrSvg={qrSvg} employeeIndex={employees.findIndex(row=>row.id===selected.id)+1} totalEmployees={employees.length} />}
     {!selected && !loading && !error && <p className="muted pef-empty-state">بۆ پیشاندانی فۆرم، ژمارەی فەرمانبەر یان ناوی چواری بنووسە و گەڕان بکە.</p>}
   </section>
 }
@@ -404,7 +404,7 @@ function PermanentFormDesigner({snapshotRef,employee,department,display,qrSvg,bi
 
 function PermanentFormTemplateView({initialTemplate,employee,department,display,biometric,upn,qrSvg,employeeIndex,totalEmployees}:{initialTemplate:{fields:DesignerField[];footerOptions:{showDate:boolean;showEmployeeNumber:boolean}}|null;employee:Row;department:string;display:(key:string)=>string;biometric:string;upn:string;qrSvg:string;employeeIndex:number;totalEmployees:number}) {
  const storageKey="milakat-permanent-form-layout-v2"
- const [fields,setFields]=useState<DesignerField[]|null>(null)
+ const [fields,setFields]=useState<DesignerField[]|null>(()=>initialTemplate?ensureCodeFields(initialTemplate.fields):null)
   const [footerOptions,setFooterOptions]=useState({showDate:true,showEmployeeNumber:true})
  const barcodeRoot=useRef<HTMLDivElement|null>(null)
  useEffect(()=>{
@@ -462,7 +462,7 @@ function PermanentFormTemplateView({initialTemplate,employee,department,display,
  if(!fields)return <div className="pfd-readonly-loading">قاڵبی پاشەکەوتکراو بار دەکرێت...</div>
  return <div className="pfd-workspace pfd-readonly-workspace" dir="rtl" ref={barcodeRoot}>
   <div className="pfd-stage"><div className="pfd-sheet">
-   {fields.filter(f=>f.visible).map(f=><div key={f.id} data-kind={f.kind} className="pfd-field" style={{position:"absolute",left:f.x+"mm",top:f.y+"mm",width:f.w+"mm",height:f.h+"mm",fontSize:f.size+"px",fontFamily:f.fontFamily,color:f.color,background:f.kind==="line"||f.noFill?"transparent":f.background,borderColor:f.borderColor,borderWidth:f.kind==="line"||f.noLine?"0":f.borderWidth+"px",borderTop:f.kind==="line"&&!f.noLine?Math.max(f.borderWidth,f.lineStyle==="double"?3:f.borderWidth)+"px "+f.lineStyle+" "+f.borderColor:undefined,borderStyle:f.kind==="line"?f.lineStyle:"solid",textAlign:f.align,fontWeight:f.bold?800:400,fontStyle:f.italic?"italic":"normal",textDecoration:f.underline?"underline":"none",borderRadius:f.kind==="shape"?(f.shapeStyle==="ellipse"?"50%":f.shapeStyle==="rounded"?"12px":"0"):"0"}}>
+   {fields.filter(f=>f.visible).map(f=><div key={f.id} data-kind={f.kind} className="pfd-field" style={{position:"absolute",left:f.x+"mm",top:f.y+"mm",width:f.w+"mm",height:f.h+"mm",fontSize:f.size+"px",fontFamily:f.fontFamily,color:f.color,background:f.kind==="line"||f.noFill?"transparent":f.background,borderColor:f.borderColor,borderWidth:f.kind==="line"||f.noLine?"0":f.borderWidth+"px",borderTop:f.kind==="line"&&!f.noLine?Math.max(f.borderWidth,f.lineStyle==="double"?3:f.borderWidth)+"px "+f.lineStyle+" "+f.borderColor:undefined,borderStyle:f.lineStyle,textAlign:f.align,fontWeight:f.bold?800:400,fontStyle:f.italic?"italic":"normal",textDecoration:f.underline?"underline":"none",borderRadius:f.kind==="shape"?(f.shapeStyle==="ellipse"?"50%":f.shapeStyle==="rounded"?"12px":"0"):"0"}}>
     {f.kind==="qr"?<>{qrSvg&&<span className="pfd-qr-content"><img src={qrSvg} alt="کۆدی QR ـ زانیاری فەرمانبەر"/></span>}<strong>{f.label}</strong></>:f.kind==="barcode"?<><svg className="pfd-barcode" data-barcode-source={f.value==="upn"?"upn":"biometric"} aria-label={f.label}/><strong>{f.label}</strong></>:f.kind==="line"||f.kind==="shape"?null:<>{f.showLabel&&f.kind==="data"&&<strong>{f.label}</strong>}<span>{f.kind==="text"?f.value:valueFor(f)||"—"}</span></>}
    </div>)}
 
