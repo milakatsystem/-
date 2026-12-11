@@ -128,7 +128,13 @@ export default function PermanentEmployeePrint() {
     ['جۆری میلاک', fieldValue(selected, 'milak_type')],
     ['ناوی فەرمانگە', departmentName]
   ] : []
-  const qrPayload = selected ? JSON.stringify({n:employeeName(selected),c:employeeNumber(selected),u:fieldValue(selected,"upn"),b:fieldValue(selected,"biometric_code"),d:departmentName,a:fieldValue(selected,"employee_address"),g:fieldValue(selected,"gender")}) : ''
+  const qrPayload = selected ? [
+    ['ژمارەی فەرمانبەر', employeeNumber(selected)],
+    ...qrValues,
+    ['کۆدی بایۆمێتری', fieldValue(selected, 'biometric_code')]
+  ].filter(([, value]) => String(value ?? '').trim() !== '')
+    .map(([label, value]) => `${label}: ${String(value).trim()}`)
+    .join('\\n') : ''
   const biometric = String(fieldValue(selected, 'biometric_code') ?? '')
   const upn = String(fieldValue(selected, 'upn') ?? '')
   const displayDepartment = departmentName || '—'
@@ -260,12 +266,14 @@ const DESIGN_FIELDS = [
 ] as const
 const DESIGN_FONTS=["Noto Naskh Arabic","Noto Sans Arabic","Amiri","Scheherazade New","Lateef","Rakkas","Cairo","Tajawal","Arial","Calibri","Tahoma","Times New Roman","Georgia","Verdana","Courier New","sans-serif"]
 const DESIGN_COLORS=["#000000","#434343","#666666","#999999","#b7b7b7","#d9d9d9","#efefef","#ffffff","#7f1d1d","#c00000","#e06666","#f4cccc","#783f04","#e69138","#f9cb9c","#fce5cd","#7f6000","#bf9000","#ffd966","#fff2cc","#38761d","#6aa84f","#b6d7a8","#d9ead3","#134f5c","#45818e","#a2c4c9","#d0e0e3","#1c4587","#3c78d8","#a4c2f4","#cfe2f3","#351c75","#674ea7","#b4a7d6","#d9d2e9","#741b47","#a64d79","#d5a6bd","#ead1dc"]
-function DesignerNumberInput({value,step=0.1,onChange}:{value:number;min?:number;max?:number;step?:number;onChange:(value:number)=>void}) {
+function DesignerNumberInput({value,onChange}:{value:number;min?:number;max?:number;step?:number;onChange:(value:number)=>void}) {
  const [draft,setDraft]=useState(String(value))
+ const draftRef=useRef(String(value))
  const editing=useRef(false)
- useEffect(()=>{if(!editing.current)setDraft(String(value))},[value])
- function commit(){const parsed=Number(draft.replace(",", "."));if(draft.trim()===""||!Number.isFinite(parsed)){setDraft(String(value));return}setDraft(String(parsed));onChange(parsed)}
- return <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft} onChange={e=>setDraft(e.target.value)} onFocus={()=>{editing.current=true}} onBlur={()=>{editing.current=false;commit()}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur()}}} />
+ useEffect(()=>{if(!editing.current){const next=String(value);draftRef.current=next;setDraft(next)}},[value])
+ function changeDraft(next:string){draftRef.current=next;setDraft(next)}
+ function commit(){const raw=draftRef.current.trim();const parsed=Number(raw.replace(",", "."));if(raw===""||!Number.isFinite(parsed)){const fallback=String(value);draftRef.current=fallback;setDraft(fallback);return}const normalized=String(parsed);draftRef.current=normalized;setDraft(normalized);onChange(parsed)}
+ return <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft} onChange={e=>changeDraft(e.target.value)} onFocus={()=>{editing.current=true}} onBlur={()=>{if(editing.current){editing.current=false;commit()}}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();commit();editing.current=false;e.currentTarget.blur()}}} />
 }
 function makeCodeFields():DesignerField[]{return [
  {id:'employee_qr',kind:'qr',label:'کۆدی QR ـ زانیاری فەرمانبەر',value:'employee',x:164,y:250,w:36,h:36,size:10,visible:true,color:'#172b3d',background:'#ffffff',borderColor:'#234b6b',borderWidth:0,lineStyle:'solid',bold:true,italic:false,underline:false,fontFamily:'Noto Naskh Arabic',shapeStyle:'rectangle',align:'center',showLabel:false},
@@ -311,11 +319,11 @@ function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,
     <label>ناوی خانە / سەردێڕ</label><input value={current.label} onChange={e=>update(current.id,{label:e.target.value})}/>
     {(current.kind==="text")&&<><label>دەقی ناو خانە</label><textarea value={current.value} onChange={e=>update(current.id,{value:e.target.value})}/></>}{current.kind==="barcode"&&<><label>سەرچاوەی بارکۆد</label><select value={current.value||"biometric"} onChange={e=>update(current.id,{value:e.target.value})}><option value="biometric">کۆدی بایۆمێتری</option><option value="upn">کۆدی UPN</option></select></>}
     {current.kind==="data"&&<label className="pfd-check"><input type="checkbox" checked={current.showLabel} onChange={e=>update(current.id,{showLabel:e.target.checked})}/> پیشاندانی سەردێڕ</label>}
-    <label>شوێنی X (mm)</label><DesignerNumberInput value={current.x} step={0.1} onChange={x=>update(current.id,{x})}/><input type="range" step="0.1" min={Math.min(-100,current.x-100)} max={Math.max(310,current.x+100)} value={current.x} onChange={e=>update(current.id,{x:Number(e.target.value)})}/>
-    <label>شوێنی Y (mm)</label><DesignerNumberInput value={current.y} step={0.1} onChange={y=>update(current.id,{y})}/><input type="range" step="0.1" min={Math.min(-100,current.y-100)} max={Math.max(397,current.y+100)} value={current.y} onChange={e=>update(current.id,{y:Number(e.target.value)})}/>
-    <label>پانی (mm)</label><DesignerNumberInput value={current.w} step={0.1} onChange={w=>update(current.id,{w})}/><input type="range" min={Math.min(-100,current.w-100)} max={Math.max(310,current.w+100)} step="0.1" value={current.w} onChange={e=>update(current.id,{w:Number(e.target.value)})}/>
-    <label>بەرزی (mm)</label><DesignerNumberInput value={current.h} step={0.1} onChange={h=>update(current.id,{h})}/><input type="range" min={Math.min(-100,current.h-100)} max={Math.max(397,current.h+100)} step="0.1" value={current.h} onChange={e=>update(current.id,{h:Number(e.target.value)})}/>
-    <label>قەبارەی فۆنت (px)</label><DesignerNumberInput value={current.size} step={0.5} onChange={size=>update(current.id,{size})}/><input type="range" min={Math.min(-100,current.size-100)} max={Math.max(172,current.size+100)} step="0.5" value={current.size} onChange={e=>update(current.id,{size:Number(e.target.value)})}/>
+    <label>شوێنی X (mm)</label><DesignerNumberInput value={current.x} step={0.1} onChange={x=>update(current.id,{x})}/>
+    <label>شوێنی Y (mm)</label><DesignerNumberInput value={current.y} step={0.1} onChange={y=>update(current.id,{y})}/>
+    <label>پانی (mm)</label><DesignerNumberInput value={current.w} step={0.1} onChange={w=>update(current.id,{w})}/>
+    <label>بەرزی (mm)</label><DesignerNumberInput value={current.h} step={0.1} onChange={h=>update(current.id,{h})}/>
+    <label>قەبارەی فۆنت (px)</label><DesignerNumberInput value={current.size} step={0.5} onChange={size=>update(current.id,{size})}/>
     <label>جۆری فۆنت</label><select value={current.fontFamily} onChange={e=>update(current.id,{fontFamily:e.target.value})}>{DESIGN_FONTS.map(font=><option key={font} value={font}>{font}</option>)}</select>
     <div className="pfd-format-tools"><button className={current.bold?"active":""} onClick={()=>update(current.id,{bold:!current.bold})}><b>B</b> قەڵەو</button><button className={current.italic?"active":""} onClick={()=>update(current.id,{italic:!current.italic})}><i>I</i> لار</button><button className={current.underline?"active":""} onClick={()=>update(current.id,{underline:!current.underline})}><u>U</u> ژێرهێڵ</button></div>
     <label>ڕێکخستنی نووسین</label><select value={current.align} onChange={e=>update(current.id,{align:e.target.value as DesignerField["align"]})}><option value="right">ڕاست</option><option value="center">ناوەڕاست</option><option value="left">چەپ</option></select>
