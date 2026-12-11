@@ -2336,13 +2336,13 @@ footer{color:#91a8ba}
 }
 
 
-/* تۆخکردنی پاشبنەمای چوارچێوەی دەرەوەی پێشبینینی فۆرمی A4؛ خودی پەڕەی چاپ سپی دەمێنێتەوە. */
+/* ڕەنگی تۆخی پاشبنەمای چوارچێوەی چاپی فۆرمی فەرمانبەری هەمیشەیی */
 @media screen{
   .permanent-employee-print-page .pfd-workspace > .pfd-stage{
-    background:#263746!important;
+    background:#dce3e9!important;
   }
   .permanent-employee-print-page .pfd-stage > .pfd-sheet{
-    background:#fff!important;
-    color:#172b3d!important;
+    background:#263746!important;
+    color:#f8fafc!important;
   }
 }
