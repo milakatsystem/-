@@ -2373,3 +2373,19 @@ footer{color:#91a8ba}
 .pfd-line-fill-tools button{min-width:76px;min-height:34px;padding:5px 10px;border:1px solid #b7c3cd;border-radius:4px;background:#fff;color:#243b4e;font:inherit;font-size:12px;cursor:pointer}
 .pfd-line-fill-tools button.active{background:#d3e5f3;border-color:#245d83;color:#153c5a;box-shadow:inset 0 0 0 1px #245d83}
 .pfd-line-fill-tools button:disabled{opacity:.5;cursor:not-allowed}
+
+
+/* A4 form fields use a plain, uniform four-edge rectangle without decorative effects. */
+.permanent-employee-print-page .pfd-field{
+  border-style:solid!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  outline-offset:0!important;
+}
+.permanent-employee-print-page .pfd-field:not([data-kind="line"]){
+  border-top-style:solid!important;
+  border-right-style:solid!important;
+  border-bottom-style:solid!important;
+  border-left-style:solid!important;
+}
