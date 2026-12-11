@@ -2415,37 +2415,46 @@ footer{color:#91a8ba}
   }
 }
 
-/* Pin the footer date/number settings to the bottom of the tools panel while it scrolls, on desktop and narrow screens. */
+/* Keep the footer date/number settings fixed to the viewport, independent of page and tools scrolling. */
 @media screen{
   .permanent-employee-print-page .pfd-tools{
-    position:sticky!important;
-    top:12px!important;
-    align-self:start!important;
+    position:relative!important;
+    top:auto!important;
     box-sizing:border-box!important;
     height:calc(100vh - 24px)!important;
     max-height:calc(100vh - 24px)!important;
     overflow-y:auto!important;
     overflow-x:hidden!important;
     overscroll-behavior:contain!important;
-    scroll-padding-bottom:120px!important;
+    padding-bottom:180px!important;
   }
   .permanent-employee-print-page .pfd-footer-options{
-    position:sticky!important;
-    bottom:0!important;
-    z-index:50!important;
+    position:fixed!important;
+    right:max(20px,calc((100vw - 1500px)/2 + 32px))!important;
+    bottom:12px!important;
+    z-index:1000!important;
     display:block!important;
+    width:330px!important;
+    max-width:calc(100vw - 24px)!important;
+    box-sizing:border-box!important;
     background:#fff!important;
     padding:12px!important;
-    margin:14px -2px 8px!important;
+    margin:0!important;
     border:1px solid #9aabba!important;
     border-radius:5px!important;
-    box-shadow:0 -5px 14px #1b34451c!important;
+    box-shadow:0 2px 14px #1b344530!important;
+  }
+}
+@media(max-width:1050px){
+  .permanent-employee-print-page .pfd-footer-options{
+    right:12px!important;
+    bottom:12px!important;
+    width:min(330px,calc(100vw - 24px))!important;
   }
 }
 @media print{
-  .permanent-employee-print-page .pfd-footer-options{position:static!important;box-shadow:none!important}
+  .permanent-employee-print-page .pfd-footer-options{position:static!important;right:auto!important;bottom:auto!important;width:auto!important;max-width:none!important;box-shadow:none!important}
 }
-
 
 /* Top horizontal scrollbar synchronized with the A4 canvas; vertical gutter remains on both sides. */
 @media screen{
