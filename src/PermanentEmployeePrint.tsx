@@ -409,6 +409,11 @@ function PermanentFormTemplateView({employee,department,display,biometric,upn,qr
   let localFields:DesignerField[]|null=null
   let localOptions:any=null
   try{const raw=JSON.parse(localStorage.getItem(storageKey)||"null");const candidate=Array.isArray(raw)?raw:raw?.fields;if(Array.isArray(candidate))localFields=candidate as DesignerField[];if(raw?.footerOptions)localOptions=raw.footerOptions}catch{}
+  if(localFields){
+   setFields(ensureCodeFields(localFields))
+   if(localOptions)setFooterOptions({...{showDate:true,showEmployeeNumber:true},...localOptions})
+   return()=>{mounted=false}
+  }
   ;(async()=>{
    if(supabase){
     const {data,error}=await supabase.from("permanent_employee_form_templates").select("fields,footer_options").eq("id",storageKey).maybeSingle()
