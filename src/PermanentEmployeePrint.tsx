@@ -400,7 +400,7 @@ function PermanentFormTemplateView({employee,department,display,biometric,upn,qr
    {fields.filter(f=>f.visible).map(f=><div key={f.id} data-kind={f.kind} className="pfd-field" style={{position:"absolute",left:f.x+"mm",top:f.y+"mm",width:f.w+"mm",height:f.h+"mm",fontSize:f.size+"px",fontFamily:f.fontFamily,color:f.color,background:f.kind==="line"?"transparent":f.background,borderColor:f.borderColor,borderWidth:f.kind==="line"?"0":f.borderWidth+"px",borderTop:f.kind==="line"?Math.max(f.borderWidth,f.lineStyle==="double"?3:f.borderWidth)+"px "+f.lineStyle+" "+f.borderColor:undefined,borderStyle:f.kind==="line"?f.lineStyle:"solid",textAlign:f.align,fontWeight:f.bold?800:400,fontStyle:f.italic?"italic":"normal",textDecoration:f.underline?"underline":"none",borderRadius:f.kind==="shape"?(f.shapeStyle==="ellipse"?"50%":f.shapeStyle==="rounded"?"12px":"0"):"0"}}>
     {f.kind==="qr"?<>{qrSvg&&<span className="pfd-qr-content"><img src={qrSvg} alt="کۆدی QR ـ زانیاری فەرمانبەر"/></span>}<strong>{f.label}</strong></>:f.kind==="barcode"?<><svg className="pfd-barcode" data-barcode-source={f.value==="upn"?"upn":"biometric"} aria-label={f.label}/><strong>{f.label}</strong></>:f.kind==="line"||f.kind==="shape"?null:<>{f.showLabel&&f.kind==="data"&&<strong>{f.label}</strong>}<span>{f.kind==="text"?f.value:valueFor(f)||"—"}</span></>}
    </div>)}
-   {(footerOptions.showDate||footerOptions.showEmployeeNumber)&&<footer className="pfd-auto-footer">{footerOptions.showDate&&<span><KurdishPrintDate/></span>}{footerOptions.showEmployeeNumber&&<span>فەرمانبەری ژمارە: {employeeIndex} لە کۆی {totalEmployees}</span>}</footer>}
+
   </div></div>
  </div>
 }
