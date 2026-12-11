@@ -2467,3 +2467,7 @@ footer{color:#91a8ba}
   .permanent-employee-print-page .pfd-stage{direction:ltr!important;scrollbar-gutter:stable both-edges!important}
 }
 @media print{.permanent-employee-print-page .pfd-top-scroll{display:none!important}}
+
+/* Keep the A4 canvas (top scrollbar + page viewport) together in the second workspace column. */
+.permanent-employee-print-page .pfd-canvas{grid-column:2;grid-row:1;min-width:0;width:100%;}
+@media(max-width:1050px){.permanent-employee-print-page .pfd-canvas{grid-column:1;grid-row:2;}}
