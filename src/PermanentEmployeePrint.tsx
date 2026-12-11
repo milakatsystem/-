@@ -134,7 +134,7 @@ export default function PermanentEmployeePrint() {
     ['کۆدی بایۆمێتری', fieldValue(selected, 'biometric_code')]
   ].filter(([, value]) => String(value ?? '').trim() !== '')
     .map(([label, value]) => `${label}: ${String(value).trim()}`)
-    .join('\\n') : ''
+    .join('\n') : ''
   const biometric = String(fieldValue(selected, 'biometric_code') ?? '')
   const upn = String(fieldValue(selected, 'upn') ?? '')
   const displayDepartment = departmentName || '—'
@@ -271,9 +271,8 @@ function DesignerNumberInput({value,onChange}:{value:number;min?:number;max?:num
  const draftRef=useRef(String(value))
  const editing=useRef(false)
  useEffect(()=>{if(!editing.current){const next=String(value);draftRef.current=next;setDraft(next)}},[value])
- function changeDraft(next:string){draftRef.current=next;setDraft(next)}
- function commit(){const raw=draftRef.current.trim();const parsed=Number(raw.replace(",", "."));if(raw===""||!Number.isFinite(parsed)){const fallback=String(value);draftRef.current=fallback;setDraft(fallback);return}const normalized=String(parsed);draftRef.current=normalized;setDraft(normalized);onChange(parsed)}
- return <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft} onChange={e=>changeDraft(e.target.value)} onFocus={()=>{editing.current=true}} onBlur={()=>{if(editing.current){editing.current=false;commit()}}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();commit();editing.current=false;e.currentTarget.blur()}}} />
+ function applyDraft(){const raw=draftRef.current.trim();const parsed=Number(raw.replace(",", "."));if(raw===""||!Number.isFinite(parsed)){const fallback=String(value);draftRef.current=fallback;setDraft(fallback);return}const normalized=String(parsed);draftRef.current=normalized;setDraft(normalized);onChange(parsed)}
+ return <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} value={draft} onChange={e=>{draftRef.current=e.target.value;setDraft(e.target.value)}} onFocus={()=>{editing.current=true}} onBlur={()=>{if(editing.current){applyDraft();editing.current=false}}} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();applyDraft();editing.current=false;e.currentTarget.blur()}}} />
 }
 function makeCodeFields():DesignerField[]{return [
  {id:'employee_qr',kind:'qr',label:'کۆدی QR ـ زانیاری فەرمانبەر',value:'employee',x:164,y:250,w:36,h:36,size:10,visible:true,color:'#172b3d',background:'#ffffff',borderColor:'#234b6b',borderWidth:0,lineStyle:'solid',bold:true,italic:false,underline:false,fontFamily:'Noto Naskh Arabic',shapeStyle:'rectangle',align:'center',showLabel:false},
