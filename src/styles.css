@@ -2359,3 +2359,5 @@ footer{color:#91a8ba}
     color:#172b3d!important;
   }
 }
+
+.pfd-selection-box{position:absolute;z-index:1000;pointer-events:none;border:1px dashed #1677d2;background:rgba(22,119,210,.14);box-sizing:border-box}
