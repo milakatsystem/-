@@ -2474,24 +2474,23 @@ footer{color:#91a8ba}
 
 
 /* Keep the permanent-employee print action smaller without changing search or sibling controls. */
-.permanent-employee-print-page .pef-search-row .pef-print-button{min-height:32px!important;height:32px!important;padding:0 10px!important;font-size:12px!important;line-height:1.2!important;gap:5px!important}
-.permanent-employee-print-page .pef-search-row .pef-print-button svg{width:14px!important;height:14px!important}
-
-
-/* بە بچووککردنەوەی تەنها دوگمەی چاپکردنی فەرمانبەری هەمیشەیی؛ خانەی گەڕان و دوگمەکانی تر ناگۆڕدرێن. */
-.permanent-employee-print-page .pef-search-row > button.pef-print-button{
-  min-height:26px!important;
-  height:26px!important;
-  max-height:26px!important;
-  min-width:0!important;
-  width:auto!important;
-  padding:0 7px!important;
-  font-size:10px!important;
-  line-height:1!important;
+.permanent-employee-print-page .pef-search-row .pef-print-button{
+  width:92px!important;
+  min-width:92px!important;
+  max-width:92px!important;
+  height:32px!important;
+  min-height:32px!important;
+  max-height:32px!important;
+  padding:0 4px!important;
+  font-size:16px!important;
+  font-weight:700!important;
+  line-height:1.1!important;
   gap:4px!important;
-  border-radius:6px!important;
+  white-space:nowrap!important;
+  justify-content:center!important;
 }
-.permanent-employee-print-page .pef-search-row > button.pef-print-button svg{
-  width:12px!important;
-  height:12px!important;
+.permanent-employee-print-page .pef-search-row .pef-print-button svg{
+  width:15px!important;
+  height:15px!important;
+  flex:0 0 15px!important;
 }
