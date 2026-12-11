@@ -348,7 +348,7 @@ function PermanentFormDesigner({employee,department,display,qrSvg,biometric,upn,
  return <div className="pfd-workspace" dir="rtl">
   <aside className="pfd-tools">
    <h3>ئامرازەکانی دیزاین (وەک Word)</h3><p>یەک جار قاڵبەکە دیزاین بکە؛ هەمان قاڵب بۆ هەموو فەرمانبەران بەکاردێت.</p>
-   <div className="pfd-tool-actions"><button type="button" disabled={selectedIds.length<2} onClick={groupSelection}>Group</button><button type="button" disabled={!fields.some(f=>selectedIds.includes(f.id)&&f.groupId)} onClick={ungroupSelection}>Ungroup</button><span className="muted">لە شوێنی بەتاڵی پەڕەی A4 ماوس بکێشە بۆ هەڵبژاردنی چەند خانە؛ بە کلیکێکیش یەک خانە هەڵدەبژێریت.</span>
+   <div className="pfd-tool-actions"><button type="button" disabled={selectedIds.length<2} onClick={groupSelection}>Group</button><button type="button" disabled={!fields.some(f=>selectedIds.includes(f.id)&&f.groupId)} onClick={ungroupSelection}>Ungroup</button><span className="muted"></span>
     <button onClick={()=>addElement("text")}>＋ خانەی دەق</button><button onClick={()=>addElement("shape")}>＋ شێوە</button><button onClick={()=>addElement("line")}>＋ هێڵ</button><button onClick={()=>addElement("qr")}>＋ کۆدی QR</button><button onClick={()=>addElement("barcode")}>＋ بارکۆد</button>
    </div>
    <div className="pfd-palette">{fields.filter(f=>f.kind==="data").map(f=><button type="button" key={f.id} className={f.visible?"on":""} onClick={()=>{if(!f.visible)update(f.id,{visible:true});setActive(f.id)}}>{f.visible?"✓ ":"＋ "}{f.label}</button>)}</div>
