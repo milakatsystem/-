@@ -2336,12 +2336,14 @@ footer{color:#91a8ba}
 }
 
 
-/* ڕەنگی تۆخی پاشبنەمای چوارچێوەی چاپی فۆرمی فەرمانبەری هەمیشەیی */
+/* پاشبنەمای خودی چوارچێوەی فۆرمی چاپ لە پێشبینینی شاشەدا تۆخ بێت؛ چاپی کاغەزی سپی بمێنێتەوە. */
 @media screen{
-  .permanent-employee-print-page .pfd-workspace > .pfd-stage{
+  .permanent-employee-print-page .pfd-workspace > .pfd-stage,
+  .permanent-employee-print-page .pfd-readonly-workspace .pfd-stage{
     background:#dce3e9!important;
   }
-  .permanent-employee-print-page .pfd-stage > .pfd-sheet{
+  .permanent-employee-print-page .pfd-workspace .pfd-sheet,
+  .permanent-employee-print-page .pfd-readonly-workspace .pfd-sheet{
     background:#263746!important;
     color:#f8fafc!important;
   }
