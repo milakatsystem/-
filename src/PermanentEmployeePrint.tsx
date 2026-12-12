@@ -67,6 +67,8 @@ export default function PermanentEmployeePrint() {
         .from('employees')
         .select('*')
         .eq('employment_type', 'permanent')
+        .eq('milak_type', 'هەمیشەیی')
+        .eq('status', 'active')
         .order('employee_no', { ascending: true })
         .range(offset, offset + pageSize - 1)
       if (employeeError) {
@@ -96,7 +98,7 @@ export default function PermanentEmployeePrint() {
     const gradeRows = detailResults.flatMap(result => result.data || [])
     const gradeByEmployee = new Map(gradeRows.map((row: any) => [row.employee_id, row]))
     const activeEmployees = employeeRows
-      .filter((row: Row) => row.status !== 'inactive' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-'))
+      .filter((row: Row) => row.status === 'active' && row.milak_type === 'هەمیشەیی' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-'))
       .map((row: Row) => ({ ...row, ...(gradeByEmployee.get(row.id) || {}) }))
     setEmployees(activeEmployees)
     setDepartments(departmentResult.data || [])
@@ -210,12 +212,11 @@ export default function PermanentEmployeePrint() {
   }
 
   function runSearch() {
+    const q = latinDigits(search.trim()).replace(/\\s+/g, '')
+    const matches = q && /^\\d+$/.test(q) ? employees.filter(row => latinDigits(String(row.employee_no ?? '')).replace(/\\s+/g, '').trim() === q) : []
     setSearched(true)
-    setSelectedId('')
-    const matches = searchMatches
-    if (matches.length === 1) setSelectedId(matches[0].id)
-    else if (matches.length === 0) setError('هیچ فەرمانبەرێک بەو ژمارە یان ناوە نەدۆزرایەوە.')
-    else setError('')
+    setSelectedId(matches.length === 1 ? matches[0].id : '')
+    setError(matches.length === 0 ? 'هیچ فەرمانبەرێکی هەمیشەیی بەو ژمارەیە نەدۆزرایەوە.' : '')
     searchRef.current?.focus()
   }
 
@@ -240,7 +241,7 @@ export default function PermanentEmployeePrint() {
         <button type="button" className="secondary refresh-btn" onClick={() => void loadEmployees()}><RefreshCw size={15}/> نوێکردنەوە</button>
       </div>
       <div className="pef-search-row">
-        <div className="searchbox"><Search size={18}/><input ref={searchRef} value={latinDigits(search)} onChange={event => { const value=latinDigits(event.target.value); setSearch(value); setError(''); const normalized=value.trim().replace(/\s+/g, ''); const exact=/^\d+$/.test(normalized)?employees.find(row=>latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim()===normalized):undefined; if(exact){setSelectedId(exact.id);setSearched(true)}else{setSelectedId('');setSearched(false)} }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); runSearch() } }} placeholder="ژمارەی فەرمانبەر یان ناوی چواری بنووسە..." autoComplete="off"/></div>
+        <div className="searchbox"><Search size={18}/><input ref={searchRef} value={latinDigits(search)} onChange={event => { const value=latinDigits(event.target.value); setSearch(value); setError(''); const normalized=value.trim().replace(/\s+/g, ''); const exact=/^\d+$/.test(normalized)?employees.find(row=>latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim()===normalized):undefined; if(exact){setSelectedId(exact.id);setSearched(true)}else{setSelectedId('');setSearched(false)} }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); runSearch() } }} placeholder="ژمارەی فەرمانبەر بنووسە..." autoComplete="off"/></div>
         <button type="button" className="primary compact" onClick={runSearch}><Search size={16}/> گەڕان</button>
         <button type="button" className="secondary compact" onClick={clearSearch}><Eraser size={16}/> پاککردنەوە</button>
         {!designerOpen && <button type="button" className="secondary compact" onClick={() => {templateInteractionRef.current=true;if(currentTemplateRef.current){acceptSavedTemplate(currentTemplateRef.current);try{localStorage.setItem("milakat-permanent-form-layout-v2",JSON.stringify(currentTemplateRef.current))}catch(error){console.error("Saved designer template cache restore failed:",error)}}setDesignerOpen(true)}}>دیزاینکردنی فۆرم</button>}<button type="button" className="primary compact pef-print-button" onClick={() => void printSelectedForm()} disabled={!selected || !qrReady}><Printer size={16}/> چاپکردن</button>
