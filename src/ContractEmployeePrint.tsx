@@ -85,8 +85,10 @@ export default function ContractEmployeePrint() {
     const departmentResult = await db.from('departments').select('id,main_code,governorate,district,department_name')
     // Fetch supplementary grade/stage records in bounded employee-ID batches.
     // This avoids Supabase's default row cap silently omitting details for larger workforces.
+    // Enforce the contract category again in memory: this module must never show
+    // permanent or daily-wage employees, even if a future query is changed.
     const activeEmployees = employeeRows
-      .filter((row: Row) => row.status !== 'inactive' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-'))
+      .filter((row: Row) => row.employment_type === 'contract' && row.status !== 'inactive' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-'))
       .map((row: Row) => ({ ...row }))
     setEmployees(activeEmployees)
     setDepartments(departmentResult.data || [])
@@ -102,14 +104,15 @@ export default function ContractEmployeePrint() {
   }, [])
 
   const searchMatches = useMemo(() => {
-    const q = latinDigits(search.trim()).replace(/\s+/g, '').toLocaleLowerCase()
+    const q = latinDigits(search.trim()).replace(/\\s+/g, '').toLocaleLowerCase()
     if (!q) return []
-    if (/^\d+$/.test(q)) return employees.filter(row => latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === q)
-    return employees.filter(row => employeeName(row).toLocaleLowerCase().includes(q))
+    const contractEmployees = employees.filter(row => row.employment_type === 'contract')
+    if (/^\\d+$/.test(q)) return contractEmployees.filter(row => latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\\s+/g, '').trim() === q)
+    return contractEmployees.filter(row => employeeName(row).toLocaleLowerCase().includes(q))
   }, [employees, search])
 
   const employeeNumber = (row: Row) => row.employee_no || row.form_data?.employee_no || ''
-  const selected = employees.find(row => row.id === selectedId) || null
+  const selected = employees.find(row => row.id === selectedId && row.employment_type === 'contract') || null
   const designerEmployee: Row = selected || { id: '__contract_form_template__', employee_no: '' }
   const department = selected ? departments.find(row => row.id === selected.department_id) : null
   const departmentName = selected ? (selected.department_name || department?.department_name || selected.form_data?.department_name || '') : ''
