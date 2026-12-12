@@ -68,6 +68,8 @@ export default function ContractEmployeePrint() {
         .from('employees')
         .select('*')
         .eq('employment_type', 'contract')
+        .eq('milak_type', 'گرێبەست')
+        .eq('status', 'active')
         .order('employee_no', { ascending: true })
         .range(offset, offset + pageSize - 1)
       if (employeeError) {
