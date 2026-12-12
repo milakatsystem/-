@@ -42,7 +42,7 @@ export default function PermanentEmployeePrint() {
   const templateInteractionRef = useRef(false)
   const currentTemplateRef = useRef<{fields:DesignerField[];footerOptions:{showDate:boolean;showEmployeeNumber:boolean}} | null>(currentTemplate)
   function acceptSavedTemplate(template:{fields:DesignerField[];footerOptions:{showDate:boolean;showEmployeeNumber:boolean}}){const copy={fields:ensureCodeFields(template.fields.map(field=>({...field}))),footerOptions:Object.assign({showDate:true,showEmployeeNumber:true},template.footerOptions),savedAt:(template as any).savedAt||new Date().toISOString()};currentTemplateRef.current=copy;try{localStorage.setItem("milakat-permanent-form-layout-v2",JSON.stringify(copy));localStorage.setItem("milakat-permanent-form-layout-v3-committed",JSON.stringify(copy))}catch(error){console.error("Permanent form template cache write failed:",error)}setCurrentTemplate(copy)}
-  useEffect(()=>{let active=true;(async()=>{try{let committed:any=null;try{committed=JSON.parse(localStorage.getItem("milakat-permanent-form-layout-v3-committed")||"null")}catch{}if(Array.isArray(committed?.fields)){if(active)acceptSavedTemplate(committed);return}if(!supabase)return;const {data,error}=await supabase.from("permanent_employee_form_templates").select("fields,footer_options,updated_at").eq("id","milakat-permanent-form-layout-v2").maybeSingle();if(!active||templateInteractionRef.current||error||!Array.isArray(data?.fields))return;let latestCommitted:any=null;let latestLegacy:any=null;try{latestCommitted=JSON.parse(localStorage.getItem("milakat-permanent-form-layout-v3-committed")||"null");latestLegacy=JSON.parse(localStorage.getItem("milakat-permanent-form-layout-v2")||"null")}catch{}if(Array.isArray(latestCommitted?.fields))return;if(Array.isArray(latestLegacy?.fields)){if(active)acceptSavedTemplate(latestLegacy);return}const dbTemplate={fields:ensureCodeFields(data.fields as DesignerField[]),footerOptions:Object.assign({showDate:true,showEmployeeNumber:true},data.footer_options||{})};if(active)acceptSavedTemplate(dbTemplate)}catch(error){console.error("Latest shared A4 template load failed:",error)}})();return()=>{active=false}},[])
+  useEffect(()=>{let active=true;(async()=>{try{if(supabase){const {data,error}=await supabase.from("permanent_employee_form_templates").select("fields,footer_options,updated_at").eq("id","milakat-permanent-form-layout-v2").maybeSingle();if(!active||templateInteractionRef.current)return;if(!error&&Array.isArray(data?.fields)){const dbTemplate={fields:ensureCodeFields(data.fields as DesignerField[]),footerOptions:Object.assign({showDate:true,showEmployeeNumber:true},data.footer_options||{}),savedAt:data.updated_at||new Date().toISOString()};acceptSavedTemplate(dbTemplate);return}}if(!active||templateInteractionRef.current)return;let committed:any=null;let legacy:any=null;try{committed=JSON.parse(localStorage.getItem("milakat-permanent-form-layout-v3-committed")||"null");legacy=JSON.parse(localStorage.getItem("milakat-permanent-form-layout-v2")||"null")}catch{}const fallback=Array.isArray(committed?.fields)?committed:Array.isArray(legacy?.fields)?legacy:null;if(fallback&&active)acceptSavedTemplate(fallback)}catch(error){console.error("Latest shared A4 template load failed:",error)}})();return()=>{active=false}},[])
   const [qrReady, setQrReady] = useState(false)
   const [qrSvg, setQrSvg] = useState('')
   const searchRef = useRef<HTMLInputElement | null>(null)
@@ -377,7 +377,7 @@ function PermanentFormDesigner({snapshotRef,initialTemplate,onTemplateSaved,onFi
   setIsSavingAll(true)
   markEdited()
   const latest=snapshotRef.current?.()
-  const template={fields:ensureCodeFields((latest?.fields||fields).map(field=>({...field}))),footerOptions:Object.assign({showDate:true,showEmployeeNumber:true},latest?.footerOptions||footerOptions),savedAt:new Date().toISOString()}
+  const template={fields:ensureCodeFields((latest?.fields||fields).map(field=>field.kind==="data"?({...field,value:""}):({...field}))),footerOptions:Object.assign({showDate:true,showEmployeeNumber:true},latest?.footerOptions||footerOptions),savedAt:new Date().toISOString()}
   lastSavedTemplateRef.current={fields:template.fields.map(field=>({...field})),footerOptions:{...template.footerOptions}}
   snapshotRef.current=()=>({fields:template.fields.map(field=>({...field})),footerOptions:{...template.footerOptions}})
   try{
@@ -459,11 +459,6 @@ function PermanentFormTemplateView({initialTemplate,employee,department,display,
    let localFields:DesignerField[]|null=null
   let localOptions:any=null
   try{const raw=JSON.parse(localStorage.getItem(storageKey)||"null");const candidate=Array.isArray(raw)?raw:raw?.fields;if(Array.isArray(candidate))localFields=candidate as DesignerField[];if(raw?.footerOptions)localOptions=raw.footerOptions}catch{}
-  if(localFields){
-   setFields(ensureCodeFields(localFields))
-   if(localOptions)setFooterOptions({...{showDate:true,showEmployeeNumber:true},...localOptions})
-   return()=>{mounted=false}
-  }
   ;(async()=>{
    if(supabase){
     const {data,error}=await supabase.from("permanent_employee_form_templates").select("fields,footer_options").eq("id",storageKey).maybeSingle()
@@ -473,7 +468,7 @@ function PermanentFormTemplateView({initialTemplate,employee,department,display,
      setFields(normalized)
      const options=(data as any).footer_options||{showDate:true,showEmployeeNumber:true}
      setFooterOptions({...{showDate:true,showEmployeeNumber:true},...options})
-     localStorage.setItem(storageKey,JSON.stringify({fields:normalized,footerOptions:options}))
+     try{localStorage.setItem(storageKey,JSON.stringify({fields:normalized,footerOptions:options}))}catch{}
      return
     }
    }
