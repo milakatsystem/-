@@ -25,7 +25,12 @@ const normalizeDateValue = (value: any) => {
 }
 const dateToUi = (value: any) => latinDigits(normalizeDateValue(String(value ?? '').slice(0, 10).replace(/-/g, '/')))
 const currentDate = (date = new Date()) => `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}`
-const isContractEmployee = (row: Row) => row.employment_type === 'contract' && String(row.milak_type || row.form_data?.milak_type || '').trim() === 'گرێبەست'
+const isContractEmployee = (row: Row) => row.employment_type === 'contract'
+const contractPrintDigit = (value: any) => String(value ?? '').normalize('NFKC').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
+const contractPrintInteger = (value: any): bigint | null => { const raw=contractPrintDigit(value).trim(); if(!/^\d+$/.test(raw)) return null; try{return BigInt(raw)}catch{return null} }
+const contractPrintCertificateGroups = [['دکتۆرا','دکتۆرای','دكتوراه'],['ماستەر','ماجستير'],['دبلۆمی باڵا','دبلوم عالي','دبلۆمی بەرز'],['بەکالۆریۆس','بكالوریوس','بكالوريوس'],['دبلۆم','دبلوم'],['ئامادەیی پیشەسازی','اعدادية صناعية','پیشەسازی'],['ئامادەیی بازرگانی','اعدادية تجارية','بازرگانی'],['ئامادەیی گشتی','اعدادية عامة','گشتی'],['ئامادەیی کشتوکاڵی','اعدادية زراعية','کشتوکاڵی'],['ئامادەیی خوێندنی ئیسلامی','اعدادية اسلامية','خوێندنی ئیسلامی'],['ناوەندی','متوسطة'],['سەرەتایی','ابتدائية'],['بێ بڕوانامە','بدون شهادة']]
+const contractPrintCertificateRank = (value: any) => { const raw=String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/[\u064B-\u065F\u0670]/g,'').replace(/[\sـ]+/g,' ').trim(); if(!raw)return 12; const index=contractPrintCertificateGroups.findIndex(group=>group.some(alias=>{const normalized=alias.normalize('NFKC').toLocaleLowerCase().replace(/[\u064B-\u065F\u0670]/g,'').replace(/[\sـ]+/g,' ').trim();return raw===normalized||raw.includes(normalized)})); return index<0?13:index }
+const compareContractPrintRows = (a: Row, b: Row, departmentCode: (row: Row)=>any) => { const code=(row:Row)=>{const direct=row.main_code??row.form_data?.main_code;return String(direct??'').trim()!==''?direct:departmentCode(row)}; const ac=contractPrintInteger(code(a)),bc=contractPrintInteger(code(b)); if(ac===null&&bc!==null)return 1;if(bc===null&&ac!==null)return -1;if(ac!==null&&bc!==null&&ac!==bc)return ac<bc?-1:1; const rank=contractPrintCertificateRank(a.certificate??a.form_data?.certificate)-contractPrintCertificateRank(b.certificate??b.form_data?.certificate);if(rank)return rank;const an=contractPrintInteger(a.employee_no??a.form_data?.employee_no),bn=contractPrintInteger(b.employee_no??b.form_data?.employee_no);if(an===null&&bn!==null)return 1;if(bn===null&&an!==null)return -1;if(an!==null&&bn!==null&&an!==bn)return an<bn?-1:1;return String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id||'').localeCompare(String(b.id||'')) }
 const employeeName = (r: Row) => ['first_name', 'second_name', 'third_name', 'fourth_name'].map(key => r[key] || r.form_data?.[key] || '').filter(Boolean).join(' ') || r.full_name || r.form_data?.full_name || ''
 const fieldValue = (r: Row | null, key: string) => r ? (r[key] || r.form_data?.[key] || (key === 'residence_address' ? r.residence_place || r.form_data?.residence_place : '') || '') : ''
 
@@ -68,8 +73,7 @@ export default function ContractEmployeePrint() {
         .from('employees')
         .select('*')
         .eq('employment_type', 'contract')
-        .eq('milak_type', 'گرێبەست')
-        .eq('status', 'active')
+        .neq('status', 'inactive')
         .order('employee_no', { ascending: true })
         .range(offset, offset + pageSize - 1)
       if (employeeError) {
@@ -93,8 +97,11 @@ export default function ContractEmployeePrint() {
     const activeEmployees = employeeRows
       .filter((row: Row) => isContractEmployee(row) && row.status !== 'inactive' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-'))
       .map((row: Row) => ({ ...row }))
+    const departmentRows = departmentResult.data || []
+    const departmentCodes = new Map(departmentRows.map((department: Row) => [String(department.id), department.main_code]))
+    activeEmployees.sort((a: Row, b: Row) => compareContractPrintRows(a, b, (row: Row) => departmentCodes.get(String(row.department_id ?? row.form_data?.department_id)) ?? ''))
     setEmployees(activeEmployees)
-    setDepartments(departmentResult.data || [])
+    setDepartments(departmentRows)
     if (departmentResult.error) {
       setError('زانیاریی فەرمانگەکان بارنەکرا؛ بەڵام زانیاریی سەرەکیی فەرمانبەرەکان ئامادەیە.')
     }
@@ -106,20 +113,16 @@ export default function ContractEmployeePrint() {
     window.requestAnimationFrame(() => searchRef.current?.focus())
   }, [])
 
+  const employeeRankById = useMemo(() => new Map(employees.map((row, index) => [String(row.id), index + 1])), [employees])
+  const employeeNumber = (row: Row) => employeeRankById.get(String(row.id)) ?? ''
   const searchMatches = useMemo(() => {
-    // Search by employee number only; reject names and all non-numeric input.
     const q = latinDigits(search.trim()).replace(/\s+/g, '')
     if (!q || !/^\d+$/.test(q)) return []
-    // Keep contract search isolated from permanent employee records.
-    return employees.filter(row =>
-      isContractEmployee(row) &&
-      latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === q
-    )
-  }, [employees, search])
+    return employees.filter(row => String(employeeRankById.get(String(row.id)) ?? '') === q)
+  }, [employees, employeeRankById, search])
 
-  const employeeNumber = (row: Row) => row.employee_no || row.form_data?.employee_no || ''
   const selected = employees.find(row => row.id === selectedId && isContractEmployee(row)) || null
-  const designerEmployee: Row = selected || { id: '__contract_form_template__', employee_no: '' }
+  const designerEmployee: Row = selected ? { ...selected, employee_no: employeeNumber(selected), form_data: { ...(selected.form_data || {}), employee_no: employeeNumber(selected) } } : { id: '__contract_form_template__', employee_no: '' }
   const department = selected ? departments.find(row => row.id === selected.department_id) : null
   const departmentName = selected ? (selected.department_name || department?.department_name || selected.form_data?.department_name || '') : ''
   const qrValues: [string, string][] = selected ? [
@@ -211,7 +214,7 @@ export default function ContractEmployeePrint() {
     // Use only the already-loaded contract-only collection. Do not issue a second
     // broad lookup whose result could race with the active employee selection.
     const matches = /^\d+$/.test(normalized)
-      ? employees.filter((row: Row) => isContractEmployee(row) && latinDigits(String(row.employee_no ?? '')).replace(/\s+/g, '').trim() === normalized)
+      ? employees.filter((row: Row) => String(employeeRankById.get(String(row.id)) ?? '') === normalized)
       : []
     setSearched(true)
     if (matches.length === 1) {
@@ -251,12 +254,12 @@ export default function ContractEmployeePrint() {
         {!designerOpen && <button type="button" className="secondary compact" onClick={() => {templateInteractionRef.current=true;if(currentTemplateRef.current){acceptSavedTemplate(currentTemplateRef.current);try{localStorage.setItem("milakat-contract-form-layout-v2",JSON.stringify(currentTemplateRef.current))}catch(error){console.error("Saved designer template cache restore failed:",error)}}setDesignerOpen(true)}}>دیزاینکردنی فۆرم</button>}<button type="button" className="primary compact pef-print-button" onClick={() => void printSelectedForm()} disabled={!selected || !qrReady}><Printer size={16}/> چاپکردن</button>
       </div>
       {loading && <p className="muted">چاوەڕێ بکە...</p>}
-      {searched && searchMatches.length > 1 && !selected && <div className="pef-results">{searchMatches.slice(0, 80).map(row => <button type="button" key={row.id} onClick={() => chooseEmployee(row.id)}>{arabicDigits(employeeNumber(row))} | {employeeName(row)}</button>)}</div>}
+      {searched && searchMatches.length > 1 && !selected && <div className="pef-results">{searchMatches.slice(0, 80).map(row => <button type="button" key={row.id} onClick={() => chooseEmployee(row.id)}>{arabicDigits(String(employeeNumber(row)))} | {employeeName(row)}</button>)}</div>}
       {error && <p className="error">{error}</p>}
-      {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(employeeNumber(selected))} | {employeeName(selected)}</strong>{(!qrReady) && <span> — ئامادەکردنی فۆرمی چاپ...</span>}</p>}
+      {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(String(employeeNumber(selected)))} | {employeeName(selected)}</strong>{(!qrReady) && <span> — ئامادەکردنی فۆرمی چاپ...</span>}</p>}
     </div>
 
-    {designerOpen ? <ContractFormDesigner snapshotRef={designerSnapshotRef} initialTemplate={currentTemplate} onTemplateSaved={acceptSavedTemplate} onFinishSave={()=>setDesignerOpen(false)} readOnly={false} employee={designerEmployee} department={selected ? displayDepartment : '—'} display={display} qrSvg={selected ? qrSvg : ''} biometric={selected ? biometric : ''} upn={selected ? upn : ''} employeeIndex={selected ? employees.findIndex(row=>row.id===selected.id)+1 : 0} totalEmployees={selected ? employees.length : 0} /> : <ContractFormTemplateView key={`${selected?.id||"base-template"}-${(currentTemplate as any)?.savedAt||"default"}`} initialTemplate={currentTemplate} employee={designerEmployee} department={selected ? displayDepartment : '—'} display={display} biometric={selected ? biometric : ''} upn={selected ? upn : ''} qrSvg={selected ? qrSvg : ''} employeeIndex={selected ? employees.findIndex(row=>row.id===selected.id)+1 : 0} totalEmployees={selected ? employees.length : 0} />}
+    {designerOpen ? <ContractFormDesigner snapshotRef={designerSnapshotRef} initialTemplate={currentTemplate} onTemplateSaved={acceptSavedTemplate} onFinishSave={()=>setDesignerOpen(false)} readOnly={false} employee={designerEmployee} department={selected ? displayDepartment : '—'} display={display} qrSvg={selected ? qrSvg : ''} biometric={selected ? biometric : ''} upn={selected ? upn : ''} employeeIndex={selected ? Number(employeeNumber(selected)) : 0} totalEmployees={selected ? employees.length : 0} /> : <ContractFormTemplateView key={`${selected?.id||"base-template"}-${(currentTemplate as any)?.savedAt||"default"}`} initialTemplate={currentTemplate} employee={designerEmployee} department={selected ? displayDepartment : '—'} display={display} biometric={selected ? biometric : ''} upn={selected ? upn : ''} qrSvg={selected ? qrSvg : ''} employeeIndex={selected ? employees.findIndex(row=>row.id===selected.id)+1 : 0} totalEmployees={selected ? employees.length : 0} />}
   </section>
 }
 
