@@ -445,7 +445,7 @@ function PermanentFormTemplateView({initialTemplate,employee,department,display,
    setFields(ensureCodeFields(DESIGN_FIELDS.map(([id,label,key],i)=>({id,kind:"data" as const,label,value:"",x:8+(i%2)*96,y:26+Math.floor(i/2)*19,w:90,h:16,size:10,visible:i<16,color:"#172b3d",background:"#ffffff",borderColor:"#9aa9b5",borderWidth:1,lineStyle:"solid" as const,bold:true,italic:false,underline:false,fontFamily:"Noto Naskh Arabic",shapeStyle:"rectangle" as const,align:"right" as const,showLabel:true}))))
   })()
   return()=>{mounted=false}
- },[])
+ },[initialTemplate])
  useEffect(()=>{
   if(!barcodeRoot.current)return
   barcodeRoot.current.querySelectorAll<SVGSVGElement>(".pfd-barcode").forEach(svg=>{
