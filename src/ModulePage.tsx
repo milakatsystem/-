@@ -185,7 +185,7 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
    standalone.full_name=standalone.full_name||'';
    standalone.updated_at=new Date().toISOString();
    const infoTable=isPermanentInfo?'permanent_employee_information':'contract_employee_information';
-   if(isPermanentInfo){const code=latinDigits(String(standalone.main_code??'').trim());if(!/^\d+$/.test(code)){setError('کۆدی سەرەکی دەبێت تەنها ژمارەی دروست بێت.');setSaving(false);return}standalone.main_code=code;const existing=editing?rows.find(r=>r.id===editing):null;if(existing){standalone.employee_no=existing.employee_no}else{const used=await supabase.from('permanent_employee_information').select('employee_no').not('employee_no','is',null).order('employee_no',{ascending:false}).limit(1).maybeSingle();if(used.error){setError('نەتوانرا ژمارەی گشتیی فەرمانبەرەکان بپشکنرێت.');setSaving(false);return}const last=Number(latinDigits(String(used.data?.employee_no??'')).trim());standalone.employee_no=String(Number.isSafeInteger(last)&&last>0?last+1:1)}}
+   if(isPermanentInfo){const code=latinDigits(String(standalone.main_code??'').normalize('NFKC').trim());if(!/^\d+$/.test(code)){setError('کۆدی سەرەکی دەبێت تەنها ژمارەی دروست بێت.');setSaving(false);return}standalone.main_code=code;const existing=editing?rows.find(r=>r.id===editing):null;if(existing)standalone.employee_no=existing.employee_no;else delete standalone.employee_no}
    result=editing
     ?await supabase.from(infoTable).update(standalone).eq('id',editing).select('id').single()
     :await supabase.from(infoTable).insert(standalone).select('id').single();
