@@ -205,14 +205,38 @@ export default function ContractEmployeePrint() {
     window.print()
   }
 
-  function runSearch() {
-    setSearched(true)
+  async function runSearch() {
+    const db = supabase
+    const normalized = latinDigits(search.trim()).replace(/\\s+/g, '').toLocaleLowerCase()
+    if (!db) { setError('پەیوەندی بە داتابەیس ئامادە نییە.'); return }
+    if (!normalized) { setSearched(false); setSelectedId(''); setError(''); return }
+    setLoading(true)
+    setError('')
     setSelectedId('')
-    const matches = searchMatches
-    if (matches.length === 1) setSelectedId(matches[0].id)
-    else if (matches.length === 0) setError('هیچ فەرمانبەرێک بەو ژمارە یان ناوە نەدۆزرایەوە.')
-    else setError('')
-    searchRef.current?.focus()
+    try {
+      // Search the contract category directly on the database at click time.
+      const { data, error: searchError } = await db.from('employees').select('*')
+        .eq('employment_type', 'contract').neq('status', 'inactive')
+        .order('employee_no', { ascending: true })
+      if (searchError) throw searchError
+      const contractRows = (data || []).filter((row: Row) =>
+        row.employment_type === 'contract' &&
+        !String(row.employee_no ?? '').startsWith('__archived__') &&
+        !String(row.employee_no ?? '').startsWith('inactive-')
+      )
+      setEmployees(contractRows)
+      const matches = /^\\d+$/.test(normalized)
+        ? contractRows.filter((row: Row) => latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\\s+/g, '').trim() === normalized)
+        : contractRows.filter((row: Row) => employeeName(row).toLocaleLowerCase().replace(/\\s+/g, '').includes(normalized))
+      setSearched(true)
+      if (matches.length === 1) setSelectedId(matches[0].id)
+      else if (matches.length === 0) setError('هیچ فەرمانبەرێکی گرێبەست بەو ژمارە یان ناوە نەدۆزرایەوە.')
+      searchRef.current?.focus()
+    } catch (searchError) {
+      console.error('Contract employee search failed:', searchError)
+      setError('گەڕان لە زانیاریی فەرمانبەرانی گرێبەست سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')
+      setSearched(false)
+    } finally { setLoading(false) }
   }
 
   function clearSearch() {
@@ -236,7 +260,7 @@ export default function ContractEmployeePrint() {
         <button type="button" className="secondary refresh-btn" onClick={() => void loadEmployees()}><RefreshCw size={15}/> نوێکردنەوە</button>
       </div>
       <div className="pef-search-row">
-        <div className="searchbox"><Search size={18}/><input ref={searchRef} value={latinDigits(search)} onChange={event => { const value=latinDigits(event.target.value); setSearch(value); setError(''); const normalized=value.trim().replace(/\s+/g, ''); const exact=/^\d+$/.test(normalized)?employees.find(row=>row.employment_type==='contract' && row.status!=='inactive' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-') && latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim()===normalized):undefined; if(exact){setSelectedId(exact.id);setSearched(true)}else{setSelectedId('');setSearched(false)} }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); runSearch() } }} placeholder="ژمارەی فەرمانبەر یان ناوی چواری بنووسە..." autoComplete="off"/></div>
+        <div className="searchbox"><Search size={18}/><input ref={searchRef} value={latinDigits(search)} onChange={event => { setSearch(latinDigits(event.target.value)); setSelectedId(''); setSearched(false); setError('') }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); runSearch() } }} placeholder="ژمارەی فەرمانبەر یان ناوی چواری بنووسە..." autoComplete="off"/></div>
         <button type="button" className="primary compact" onClick={runSearch}><Search size={16}/> گەڕان</button>
         <button type="button" className="secondary compact" onClick={clearSearch}><Eraser size={16}/> پاککردنەوە</button>
         {!designerOpen && <button type="button" className="secondary compact" onClick={() => {templateInteractionRef.current=true;if(currentTemplateRef.current){acceptSavedTemplate(currentTemplateRef.current);try{localStorage.setItem("milakat-contract-form-layout-v2",JSON.stringify(currentTemplateRef.current))}catch(error){console.error("Saved designer template cache restore failed:",error)}}setDesignerOpen(true)}}>دیزاینکردنی فۆرم</button>}<button type="button" className="primary compact pef-print-button" onClick={() => void printSelectedForm()} disabled={!selected || !qrReady}><Printer size={16}/> چاپکردن</button>
