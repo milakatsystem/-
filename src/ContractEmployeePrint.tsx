@@ -104,11 +104,17 @@ export default function ContractEmployeePrint() {
   }, [])
 
   const searchMatches = useMemo(() => {
-    const q = latinDigits(search.trim()).replace(/\\s+/g, '').toLocaleLowerCase()
+    // Normalize Western/Arabic digits and remove all whitespace before matching.
+    const q = latinDigits(search.trim()).replace(/\s+/g, '').toLocaleLowerCase()
     if (!q) return []
-    const contractEmployees = employees.filter(row => row.employment_type === 'contract')
-    if (/^\\d+$/.test(q)) return contractEmployees.filter(row => latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\\s+/g, '').trim() === q)
-    return contractEmployees.filter(row => employeeName(row).toLocaleLowerCase().includes(q))
+    // Search only the contract rows; never fall back to the shared/permanent list.
+    const contractEmployees = employees.filter(row => String(row.employment_type || '').trim().toLowerCase() === 'contract')
+    if (/^\d+$/.test(q)) {
+      return contractEmployees.filter(row =>
+        latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === q
+      )
+    }
+    return contractEmployees.filter(row => employeeName(row).toLocaleLowerCase().replace(/\s+/g, '').includes(q))
   }, [employees, search])
 
   const employeeNumber = (row: Row) => row.employee_no || row.form_data?.employee_no || ''
