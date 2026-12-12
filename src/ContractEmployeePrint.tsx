@@ -117,31 +117,6 @@ export default function ContractEmployeePrint() {
     )
   }, [employees, search])
 
-  // Run the contract-only lookup automatically while the user types.
-  // The loaded list is already filtered by employment_type, so duplicate employee
-  // numbers in the permanent list can never be selected by this module.
-  useEffect(() => {
-    const normalized = latinDigits(search.trim()).replace(/\s+/g, '').toLocaleLowerCase()
-    if (loading) return
-    if (!normalized) {
-      setSearched(false)
-      setSelectedId('')
-      setError('')
-      return
-    }
-    const timer = window.setTimeout(() => {
-      setSearched(true)
-      if (searchMatches.length === 1) {
-        setSelectedId(searchMatches[0].id)
-        setError('')
-      } else {
-        setSelectedId('')
-        setError(searchMatches.length === 0 ? 'هیچ فەرمانبەرێکی گرێبەست بەو ژمارە یان ناوە نەدۆزرایەوە.' : '')
-      }
-    }, 250)
-    return () => window.clearTimeout(timer)
-  }, [search, employees, loading, searchMatches])
-
   const employeeNumber = (row: Row) => row.employee_no || row.form_data?.employee_no || ''
   const selected = employees.find(row => row.id === selectedId && isContractEmployee(row)) || null
   const designerEmployee: Row = selected || { id: '__contract_form_template__', employee_no: '' }
@@ -235,17 +210,16 @@ export default function ContractEmployeePrint() {
     if (!normalized) { setSearched(false); setSelectedId(''); setError(''); return }
     // Use only the already-loaded contract-only collection. Do not issue a second
     // broad lookup whose result could race with the active employee selection.
-    const contractRows = employees.filter(isContractEmployee)
     const matches = /^\d+$/.test(normalized)
-      ? contractRows.filter((row: Row) => latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === normalized)
-      : contractRows.filter((row: Row) => employeeName(row).toLocaleLowerCase().replace(/\s+/g, '').includes(normalized))
+      ? employees.filter((row: Row) => isContractEmployee(row) && latinDigits(String(row.employee_no ?? '')).replace(/\s+/g, '').trim() === normalized)
+      : []
     setSearched(true)
     if (matches.length === 1) {
       setSelectedId(matches[0].id)
       setError('')
     } else {
       setSelectedId('')
-      setError(matches.length === 0 ? 'هیچ فەرمانبەرێکی گرێبەست بەو ژمارە یان ناوە نەدۆزرایەوە.' : '')
+      setError(matches.length === 0 ? 'هیچ فەرمانبەرێکی گرێبەست بەو ژمارەیە نەدۆزرایەوە.' : '')
     }
     searchRef.current?.focus()
   }
