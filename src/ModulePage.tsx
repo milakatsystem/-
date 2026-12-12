@@ -8,6 +8,7 @@ import { toArabicDigits, toLatinDigits, normalizeDigitText } from './lib/digits'
 import PermanentAttachmentsPage from './PermanentAttachmentsPage'
 import ContractAttachmentsPage from './ContractAttachmentsPage'
 import PermanentEmployeePrint from './PermanentEmployeePrint'
+import ContractEmployeePrint from './ContractEmployeePrint'
 
 type Field = { key:string; label:string; type?:'text'|'date'|'number'|'select'|'textarea'; options?:string[]; required?:boolean; wide?:boolean }
 type Row = Record<string, any>
@@ -131,6 +132,7 @@ export default function ModulePage({moduleId}:{moduleId:string}){
 
 function ModulePageInstance({moduleId}:{moduleId:string}){
  if(moduleId==='permanent-print')return <PermanentEmployeePrint/>
+ if(moduleId==='contract-print')return <ContractEmployeePrint/>
  if(moduleId==='attachments')return <PermanentAttachmentsPage/>
  if(moduleId==='contract-attachments')return <ContractAttachmentsPage/>
  const [rows,setRows]=useState<Row[]>([]),[departments,setDepartments]=useState<Row[]>([]),[employees,setEmployees]=useState<Row[]>([]),[addressOptions,setAddressOptions]=useState<Row[]>([]),[gradeOptions,setGradeOptions]=useState<Row[]>([]),[optionRows,setOptionRows]=useState<Row[]>([]),[salaryRows,setSalaryRows]=useState<Row[]>([])
