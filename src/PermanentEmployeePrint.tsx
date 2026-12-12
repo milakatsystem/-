@@ -28,7 +28,7 @@ const currentDate = (date = new Date()) => `${date.getFullYear()}/${String(date.
 const employeeName = (r: Row) => ['first_name', 'second_name', 'third_name', 'fourth_name'].map(key => r[key] || r.form_data?.[key] || '').filter(Boolean).join(' ') || r.full_name || r.form_data?.full_name || ''
 const fieldValue = (r: Row | null, key: string) => r ? (r[key] || r.form_data?.[key] || (key === 'residence_address' ? r.residence_place || r.form_data?.residence_place : '') || '') : ''
 const permanentPrintDigit = (value: any) => String(value ?? '').normalize('NFKC').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
-const permanentPrintInteger = (value: any): bigint | null => { const raw=permanentPrintDigit(value).trim(); if(!/^\\d+$/.test(raw)) return null; try{return BigInt(raw)}catch{return null} }
+const permanentPrintInteger = (value: any): bigint | null => { const raw=permanentPrintDigit(value).trim(); if(!/^\d+$/.test(raw)) return null; try{return BigInt(raw)}catch{return null} }
 const permanentPrintCertificateGroups = [
  ['دکتۆرا','دکتۆرای','دكتوراه'],['ماستەر','ماجستير'],['دبلۆمی باڵا','دبلوم عالي','دبلۆمی بەرز'],
  ['بەکالۆریۆس','بكالوریوس','بكالوريوس','بەکالۆریۆس'],['دبلۆم','دبلوم'],['ئامادەیی پیشەسازی','اعدادية صناعية','پیشەسازی'],
@@ -139,8 +139,8 @@ export default function PermanentEmployeePrint() {
   const employeeRankById = useMemo(() => new Map(employees.map((row, index) => [String(row.id), index + 1])), [employees])
   const employeeNumber = (row: Row) => employeeRankById.get(String(row.id)) ?? ''
   const searchMatches = useMemo(() => {
-    const q = latinDigits(search.trim()).replace(/\\s+/g, '')
-    if (!q || !/^\\d+$/.test(q)) return []
+    const q = latinDigits(search.trim()).replace(/\s+/g, '')
+    if (!q || !/^\d+$/.test(q)) return []
     return employees.filter(row => String(employeeRankById.get(String(row.id)) ?? '') === q)
   }, [employees, employeeRankById, search])
 
@@ -232,8 +232,8 @@ export default function PermanentEmployeePrint() {
   }
 
   function runSearch() {
-    const q = latinDigits(search.trim()).replace(/\\s+/g, '')
-    const matches = q && /^\\d+$/.test(q) ? employees.filter(row => String(employeeRankById.get(String(row.id)) ?? '') === q) : []
+    const q = latinDigits(search.trim()).replace(/\s+/g, '')
+    const matches = q && /^\d+$/.test(q) ? employees.filter(row => String(employeeRankById.get(String(row.id)) ?? '') === q) : []
     setSearched(true)
     setSelectedId(matches.length === 1 ? matches[0].id : '')
     setError(matches.length === 0 ? 'هیچ فەرمانبەرێکی هەمیشەیی بەو ژمارەیە نەدۆزرایەوە.' : '')
