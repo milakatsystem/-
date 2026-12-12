@@ -336,7 +336,7 @@ function PermanentFormDesigner({snapshotRef,initialTemplate,onTemplateSaved,onFi
  function syncTopScroll(){if(stageScrollRef.current&&topScrollRef.current)topScrollRef.current.scrollLeft=stageScrollRef.current.scrollLeft}
  function syncStageScroll(){if(stageScrollRef.current&&topScrollRef.current)stageScrollRef.current.scrollLeft=topScrollRef.current.scrollLeft}
  const [templateStatus,setTemplateStatus]=useState("قاڵبی هاوبەش بار دەکرێت...")
- const persistQueueRef=useRef<Promise<void>>(Promise.resolve())
+ const persistQueueRef=useRef<Promise<boolean>>(Promise.resolve(false))
  const [footerOptions,setFooterOptions]=useState({...{showDate:true,showEmployeeNumber:true},...(initialTemplate?.footerOptions||{})})
  useEffect(()=>{if(!initialTemplate)return;const nextFields=ensureCodeFields(initialTemplate.fields.map(field=>({...field})));const nextOptions={...{showDate:true,showEmployeeNumber:true},...initialTemplate.footerOptions};lastSavedTemplateRef.current={fields:nextFields.map(field=>({...field})),footerOptions:{...nextOptions}};setFields(nextFields);setFooterOptions(nextOptions);snapshotRef.current=()=>({fields:nextFields.map(field=>({...field})),footerOptions:{...nextOptions}})},[initialTemplate])
  const dragRef=useRef<{id:string;resize:string;pointerId:number;startX:number;startY:number;x:number;y:number;w:number;h:number;members:{id:string;x:number;y:number}[]}|null>(null)
@@ -378,7 +378,7 @@ function PermanentFormDesigner({snapshotRef,initialTemplate,onTemplateSaved,onFi
     return true
    }catch(error){console.error("Permanent form template save exception:",error);setTemplateStatus("پاشەکەوتکردنی گشتی سەرکەوتوو نەبوو؛ هەڵەیەکی نەچاوەڕوانکراو ڕوویدا.");return false}
   }
-  persistQueueRef.current=persistQueueRef.current.catch(()=>{}).then(run)
+  persistQueueRef.current=persistQueueRef.current.catch(()=>false).then(run)
   return persistQueueRef.current
  }
  async function saveAndClose(){markEdited();const template={fields:ensureCodeFields(fields.map(field=>({...field}))),footerOptions:Object.assign({showDate:true,showEmployeeNumber:true},footerOptions),savedAt:new Date().toISOString()};lastSavedTemplateRef.current={fields:template.fields.map(field=>({...field})),footerOptions:{...template.footerOptions}};snapshotRef.current=()=>({fields:template.fields.map(field=>({...field})),footerOptions:{...template.footerOptions}});try{localStorage.setItem(storageKey,JSON.stringify(template));localStorage.setItem("milakat-permanent-form-layout-v3-committed",JSON.stringify(template))}catch(error){console.error("Permanent form local save failed:",error)}const saved=await persistTemplate(template);if(saved){onTemplateSaved(template);onFinishSave()}}
