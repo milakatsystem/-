@@ -25,6 +25,7 @@ const normalizeDateValue = (value: any) => {
 }
 const dateToUi = (value: any) => latinDigits(normalizeDateValue(String(value ?? '').slice(0, 10).replace(/-/g, '/')))
 const currentDate = (date = new Date()) => `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}`
+const isContractEmployee = (row: Row) => row.employment_type === 'contract' && String(row.milak_type || row.form_data?.milak_type || '').trim() === 'گرێبەست'
 const employeeName = (r: Row) => ['first_name', 'second_name', 'third_name', 'fourth_name'].map(key => r[key] || r.form_data?.[key] || '').filter(Boolean).join(' ') || r.full_name || r.form_data?.full_name || ''
 const fieldValue = (r: Row | null, key: string) => r ? (r[key] || r.form_data?.[key] || (key === 'residence_address' ? r.residence_place || r.form_data?.residence_place : '') || '') : ''
 
@@ -88,7 +89,7 @@ export default function ContractEmployeePrint() {
     // Enforce the contract category again in memory: this module must never show
     // permanent or daily-wage employees, even if a future query is changed.
     const activeEmployees = employeeRows
-      .filter((row: Row) => row.employment_type === 'contract' && row.status !== 'inactive' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-'))
+      .filter((row: Row) => isContractEmployee(row) && row.status !== 'inactive' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-'))
       .map((row: Row) => ({ ...row }))
     setEmployees(activeEmployees)
     setDepartments(departmentResult.data || [])
@@ -108,7 +109,7 @@ export default function ContractEmployeePrint() {
     const q = latinDigits(search.trim()).replace(/\s+/g, '').toLocaleLowerCase()
     if (!q) return []
     // Search only the contract rows; never fall back to the shared/permanent list.
-    const contractEmployees = employees.filter(row => String(row.employment_type || '').trim().toLowerCase() === 'contract')
+    const contractEmployees = employees.filter(isContractEmployee)
     if (/^\d+$/.test(q)) {
       return contractEmployees.filter(row =>
         latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === q
@@ -143,7 +144,7 @@ export default function ContractEmployeePrint() {
   }, [search, employees, loading, searchMatches])
 
   const employeeNumber = (row: Row) => row.employee_no || row.form_data?.employee_no || ''
-  const selected = employees.find(row => row.id === selectedId && row.employment_type === 'contract') || null
+  const selected = employees.find(row => row.id === selectedId && isContractEmployee(row)) || null
   const designerEmployee: Row = selected || { id: '__contract_form_template__', employee_no: '' }
   const department = selected ? departments.find(row => row.id === selected.department_id) : null
   const departmentName = selected ? (selected.department_name || department?.department_name || selected.form_data?.department_name || '') : ''
@@ -231,37 +232,23 @@ export default function ContractEmployeePrint() {
   }
 
   async function runSearch() {
-    const db = supabase
     const normalized = latinDigits(search.trim()).replace(/\s+/g, '').toLocaleLowerCase()
-    if (!db) { setError('پەیوەندی بە داتابەیس ئامادە نییە.'); return }
     if (!normalized) { setSearched(false); setSelectedId(''); setError(''); return }
-    setLoading(true)
-    setError('')
-    setSelectedId('')
-    try {
-      // Search the contract category directly on the database at click time.
-      const { data, error: searchError } = await db.from('employees').select('*')
-        .eq('employment_type', 'contract').neq('status', 'inactive')
-        .order('employee_no', { ascending: true })
-      if (searchError) throw searchError
-      const contractRows = (data || []).filter((row: Row) =>
-        row.employment_type === 'contract' &&
-        !String(row.employee_no ?? '').startsWith('__archived__') &&
-        !String(row.employee_no ?? '').startsWith('inactive-')
-      )
-      setEmployees(contractRows)
-      const matches = /^\d+$/.test(normalized)
-        ? contractRows.filter((row: Row) => latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === normalized)
-        : contractRows.filter((row: Row) => employeeName(row).toLocaleLowerCase().replace(/\s+/g, '').includes(normalized))
-      setSearched(true)
-      if (matches.length === 1) setSelectedId(matches[0].id)
-      else if (matches.length === 0) setError('هیچ فەرمانبەرێکی گرێبەست بەو ژمارە یان ناوە نەدۆزرایەوە.')
-      searchRef.current?.focus()
-    } catch (searchError) {
-      console.error('Contract employee search failed:', searchError)
-      setError('گەڕان لە زانیاریی فەرمانبەرانی گرێبەست سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')
-      setSearched(false)
-    } finally { setLoading(false) }
+    // Use only the already-loaded contract-only collection. Do not issue a second
+    // broad lookup whose result could race with the active employee selection.
+    const contractRows = employees.filter(isContractEmployee)
+    const matches = /^\d+$/.test(normalized)
+      ? contractRows.filter((row: Row) => latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === normalized)
+      : contractRows.filter((row: Row) => employeeName(row).toLocaleLowerCase().replace(/\s+/g, '').includes(normalized))
+    setSearched(true)
+    if (matches.length === 1) {
+      setSelectedId(matches[0].id)
+      setError('')
+    } else {
+      setSelectedId('')
+      setError(matches.length === 0 ? 'هیچ فەرمانبەرێکی گرێبەست بەو ژمارە یان ناوە نەدۆزرایەوە.' : '')
+    }
+    searchRef.current?.focus()
   }
 
   function clearSearch() {
