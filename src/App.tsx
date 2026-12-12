@@ -16,6 +16,7 @@ import RetirementPage from './RetirementPage'
 const sections = [
   { id: 'permanent', title: 'فەرمانبەرانی هەمیشەیی', icon: Users, group: 'فەرمانبەران' },
   { id: 'permanent-print', title: 'چاپی زانیاری فەرمانبەری هەمیشەیی', icon: Printer, group: 'فەرمانبەران' },
+  { id: 'contract-print', title: 'چاپی زانیاری فەرمانبەری گرێبەست', icon: Printer, group: 'فەرمانبەران' },
   { id: 'contract', title: 'فەرمانبەرانی گرێبەست', icon: Users, group: 'فەرمانبەران' },
   { id: 'daily', title: 'فەرمانبەرانی کرێی ڕۆژانە', icon: Users, group: 'فەرمانبەران' },
   { id: 'add-permanent', title: 'زیادبوونی فەرمانبەرانی هەمیشەیی', icon: Activity, group: 'گۆڕانکارییەکانی فەرمانبەران' },
