@@ -137,8 +137,7 @@ export default function PermanentEmployeePrint() {
   ] : []
   const qrPayload = selected ? [
     ['ژمارەی فەرمانبەر', employeeNumber(selected)],
-    ...qrValues,
-    ['کۆدی بایۆمێتری', fieldValue(selected, 'biometric_code')]
+    ...qrValues
   ].filter(([, value]) => String(value ?? '').trim() !== '')
     .map(([label, value]) => `${label}: ${String(value).trim()}`)
     .join('\n') : ''
