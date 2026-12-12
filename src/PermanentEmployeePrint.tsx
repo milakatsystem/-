@@ -114,10 +114,11 @@ export default function PermanentEmployeePrint() {
   }, [])
 
   const searchMatches = useMemo(() => {
-    const q = latinDigits(search.trim()).replace(/\s+/g, '').toLocaleLowerCase()
-    if (!q) return []
-    if (/^\d+$/.test(q)) return employees.filter(row => latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === q)
-    return employees.filter(row => employeeName(row).toLocaleLowerCase().includes(q))
+    const q = latinDigits(search.trim()).replace(/\s+/g, '')
+    if (!q || !/^\d+$/.test(q)) return []
+    return employees.filter(row =>
+      latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === q
+    )
   }, [employees, search])
 
   const employeeNumber = (row: Row) => row.employee_no || row.form_data?.employee_no || ''
