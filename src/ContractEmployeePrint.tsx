@@ -107,17 +107,14 @@ export default function ContractEmployeePrint() {
   }, [])
 
   const searchMatches = useMemo(() => {
-    // Normalize Western/Arabic digits and remove all whitespace before matching.
-    const q = latinDigits(search.trim()).replace(/\s+/g, '').toLocaleLowerCase()
-    if (!q) return []
-    // Search only the contract rows; never fall back to the shared/permanent list.
-    const contractEmployees = employees.filter(isContractEmployee)
-    if (/^\d+$/.test(q)) {
-      return contractEmployees.filter(row =>
-        latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === q
-      )
-    }
-    return contractEmployees.filter(row => employeeName(row).toLocaleLowerCase().replace(/\s+/g, '').includes(q))
+    // Search by employee number only; reject names and all non-numeric input.
+    const q = latinDigits(search.trim()).replace(/\s+/g, '')
+    if (!q || !/^\d+$/.test(q)) return []
+    // Keep contract search isolated from permanent employee records.
+    return employees.filter(row =>
+      isContractEmployee(row) &&
+      latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === q
+    )
   }, [employees, search])
 
   // Run the contract-only lookup automatically while the user types.
