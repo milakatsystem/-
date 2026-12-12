@@ -2135,9 +2135,12 @@ footer{color:#91a8ba}
   border-radius:8px!important;
 }
 .permanent-employee-print-page .panel-head h2,
-.permanent-employee-print-page .panel-head p,
-.permanent-employee-print-page .pef-selected-employee{
+.permanent-employee-print-page .panel-head p{
   color:#edf3f8!important;
+}
+.permanent-employee-print-page .pef-selected-employee,
+.permanent-employee-print-page .pef-selected-employee strong{
+  color:#000!important;
 }
 .permanent-employee-print-page .pef-modern-sheet{
   background:#fff!important;
@@ -2347,9 +2350,12 @@ footer{color:#91a8ba}
     color:#f8fafc!important;
   }
   .permanent-employee-print-page .permanent-employee-print-controls .panel-head h2,
-  .permanent-employee-print-page .permanent-employee-print-controls .panel-head p,
-  .permanent-employee-print-page .permanent-employee-print-controls .pef-selected-employee{
+  .permanent-employee-print-page .permanent-employee-print-controls .panel-head p{
     color:#f8fafc!important;
+  }
+  .permanent-employee-print-page .permanent-employee-print-controls .pef-selected-employee,
+  .permanent-employee-print-page .permanent-employee-print-controls .pef-selected-employee strong{
+    color:#000!important;
   }
   .permanent-employee-print-page .pfd-workspace > .pfd-stage,
   .permanent-employee-print-page .pfd-readonly-workspace .pfd-stage{
