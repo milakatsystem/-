@@ -207,7 +207,7 @@ export default function ContractEmployeePrint() {
 
   async function runSearch() {
     const db = supabase
-    const normalized = latinDigits(search.trim()).replace(/\\s+/g, '').toLocaleLowerCase()
+    const normalized = latinDigits(search.trim()).replace(/\s+/g, '').toLocaleLowerCase()
     if (!db) { setError('پەیوەندی بە داتابەیس ئامادە نییە.'); return }
     if (!normalized) { setSearched(false); setSelectedId(''); setError(''); return }
     setLoading(true)
@@ -225,9 +225,9 @@ export default function ContractEmployeePrint() {
         !String(row.employee_no ?? '').startsWith('inactive-')
       )
       setEmployees(contractRows)
-      const matches = /^\\d+$/.test(normalized)
-        ? contractRows.filter((row: Row) => latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\\s+/g, '').trim() === normalized)
-        : contractRows.filter((row: Row) => employeeName(row).toLocaleLowerCase().replace(/\\s+/g, '').includes(normalized))
+      const matches = /^\d+$/.test(normalized)
+        ? contractRows.filter((row: Row) => latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === normalized)
+        : contractRows.filter((row: Row) => employeeName(row).toLocaleLowerCase().replace(/\s+/g, '').includes(normalized))
       setSearched(true)
       if (matches.length === 1) setSelectedId(matches[0].id)
       else if (matches.length === 0) setError('هیچ فەرمانبەرێکی گرێبەست بەو ژمارە یان ناوە نەدۆزرایەوە.')
