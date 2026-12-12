@@ -117,6 +117,31 @@ export default function ContractEmployeePrint() {
     return contractEmployees.filter(row => employeeName(row).toLocaleLowerCase().replace(/\s+/g, '').includes(q))
   }, [employees, search])
 
+  // Run the contract-only lookup automatically while the user types.
+  // The loaded list is already filtered by employment_type, so duplicate employee
+  // numbers in the permanent list can never be selected by this module.
+  useEffect(() => {
+    const normalized = latinDigits(search.trim()).replace(/\\s+/g, '').toLocaleLowerCase()
+    if (loading) return
+    if (!normalized) {
+      setSearched(false)
+      setSelectedId('')
+      setError('')
+      return
+    }
+    const timer = window.setTimeout(() => {
+      setSearched(true)
+      if (searchMatches.length === 1) {
+        setSelectedId(searchMatches[0].id)
+        setError('')
+      } else {
+        setSelectedId('')
+        setError(searchMatches.length === 0 ? 'هیچ فەرمانبەرێکی گرێبەست بەو ژمارە یان ناوە نەدۆزرایەوە.' : '')
+      }
+    }, 250)
+    return () => window.clearTimeout(timer)
+  }, [search, employees, loading, searchMatches])
+
   const employeeNumber = (row: Row) => row.employee_no || row.form_data?.employee_no || ''
   const selected = employees.find(row => row.id === selectedId && row.employment_type === 'contract') || null
   const designerEmployee: Row = selected || { id: '__contract_form_template__', employee_no: '' }
