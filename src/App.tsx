@@ -16,6 +16,7 @@ import RetirementPage from './RetirementPage'
 
 const sections = [
   { id: 'permanent', title: 'فەرمانبەرانی هەمیشەیی', icon: Users, group: 'فەرمانبەران' },
+  { id: 'permanent-print', title: 'چاپی زانیاری فەرمانبەری هەمیشەیی', icon: Printer, group: 'فەرمانبەران' },
   { id: 'contract', title: 'فەرمانبەرانی گرێبەست', icon: Users, group: 'فەرمانبەران' },
   { id: 'daily', title: 'فەرمانبەرانی کرێی ڕۆژانە', icon: Users, group: 'فەرمانبەران' },
   { id: 'add-permanent', title: 'زیادبوونی فەرمانبەرانی هەمیشەیی', icon: Activity, group: 'گۆڕانکارییەکانی فەرمانبەران' },
@@ -23,7 +24,6 @@ const sections = [
   { id: 'reduce-permanent', title: 'کەمبوونی فەرمانبەرانی هەمیشەیی', icon: Archive, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'reduce-contract', title: 'کەمبوونی فەرمانبەرانی گرێبەست', icon: Archive, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'permanent-info', title: 'زانیاری فەرمانبەری هەمیشەیی', icon: FileText, group: 'گۆڕانکارییەکانی فەرمانبەران' },
-  { id: 'permanent-print', title: 'چاپی زانیاری فەرمانبەری هەمیشەیی', icon: Printer, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'contract-info', title: 'زانیاری فەرمانبەری گرێبەست', icon: FileText, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'transfer-permanent', title: 'تەنسیبی فەرمانبەرانی هەمیشەیی', icon: ArrowDownUp, group: 'گۆڕانکارییەکانی فەرمانبەران' },
   { id: 'transfer-contract', title: 'تەنسیبی فەرمانبەرانی گرێبەست', icon: ArrowDownUp, group: 'گۆڕانکارییەکانی فەرمانبەران' },
