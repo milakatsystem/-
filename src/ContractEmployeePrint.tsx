@@ -87,7 +87,7 @@ export default function ContractEmployeePrint() {
     // This avoids Supabase's default row cap silently omitting details for larger workforces.
     const activeEmployees = employeeRows
       .filter((row: Row) => row.status !== 'inactive' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-'))
-      .map((row: Row) => ({ ...row, ...(gradeByEmployee.get(row.id) || {}) }))
+      .map((row: Row) => ({ ...row }))
     setEmployees(activeEmployees)
     setDepartments(departmentResult.data || [])
     if (departmentResult.error) {
