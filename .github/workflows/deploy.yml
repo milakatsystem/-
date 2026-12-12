@@ -10,13 +10,16 @@ permissions:
   pages: write
   id-token: write
 
+# Use a fresh deployment group to release the current commit from the
+# previously stalled GitHub Pages run.
 concurrency:
-  group: github-pages
+  group: github-pages-recovery
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
