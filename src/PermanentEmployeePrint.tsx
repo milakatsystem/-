@@ -122,6 +122,7 @@ export default function PermanentEmployeePrint() {
 
   const employeeNumber = (row: Row) => row.employee_no || row.form_data?.employee_no || ''
   const selected = employees.find(row => row.id === selectedId) || null
+  const designerEmployee: Row = selected || { id: '__permanent_form_template__', employee_no: '' }
   const department = selected ? departments.find(row => row.id === selected.department_id) : null
   const departmentName = selected ? (selected.department_name || department?.department_name || selected.form_data?.department_name || '') : ''
   const qrValues: [string, string][] = selected ? [
@@ -242,7 +243,7 @@ export default function PermanentEmployeePrint() {
         <div className="searchbox"><Search size={18}/><input ref={searchRef} value={latinDigits(search)} onChange={event => { const value=latinDigits(event.target.value); setSearch(value); setError(''); const normalized=value.trim().replace(/\s+/g, ''); const exact=/^\d+$/.test(normalized)?employees.find(row=>latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim()===normalized):undefined; if(exact){setSelectedId(exact.id);setSearched(true)}else{setSelectedId('');setSearched(false)} }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); runSearch() } }} placeholder="ژمارەی فەرمانبەر یان ناوی چواری بنووسە..." autoComplete="off"/></div>
         <button type="button" className="primary compact" onClick={runSearch}><Search size={16}/> گەڕان</button>
         <button type="button" className="secondary compact" onClick={clearSearch}><Eraser size={16}/> پاککردنەوە</button>
-        {!designerOpen && <button type="button" className="secondary compact" onClick={() => {templateInteractionRef.current=true;if(currentTemplateRef.current){acceptSavedTemplate(currentTemplateRef.current);try{localStorage.setItem("milakat-permanent-form-layout-v2",JSON.stringify(currentTemplateRef.current))}catch(error){console.error("Saved designer template cache restore failed:",error)}}setDesignerOpen(true)}} disabled={!selected}>دیزاینکردنی فۆرم</button>}<button type="button" className="primary compact pef-print-button" onClick={() => void printSelectedForm()} disabled={!selected || !qrReady}><Printer size={16}/> چاپکردن</button>
+        {!designerOpen && <button type="button" className="secondary compact" onClick={() => {templateInteractionRef.current=true;if(currentTemplateRef.current){acceptSavedTemplate(currentTemplateRef.current);try{localStorage.setItem("milakat-permanent-form-layout-v2",JSON.stringify(currentTemplateRef.current))}catch(error){console.error("Saved designer template cache restore failed:",error)}}setDesignerOpen(true)}}>دیزاینکردنی فۆرم</button>}<button type="button" className="primary compact pef-print-button" onClick={() => void printSelectedForm()} disabled={!selected || !qrReady}><Printer size={16}/> چاپکردن</button>
       </div>
       {loading && <p className="muted">چاوەڕێ بکە...</p>}
       {searched && searchMatches.length > 1 && !selected && <div className="pef-results">{searchMatches.slice(0, 80).map(row => <button type="button" key={row.id} onClick={() => chooseEmployee(row.id)}>{arabicDigits(employeeNumber(row))} | {employeeName(row)}</button>)}</div>}
@@ -250,8 +251,7 @@ export default function PermanentEmployeePrint() {
       {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(employeeNumber(selected))} | {employeeName(selected)}</strong>{(!qrReady) && <span> — ئامادەکردنی فۆرمی چاپ...</span>}</p>}
     </div>
 
-    {selected && (designerOpen ? <PermanentFormDesigner snapshotRef={designerSnapshotRef} initialTemplate={currentTemplate} onTemplateSaved={acceptSavedTemplate} onFinishSave={()=>{setDesignerOpen(false);setSelectedId(selected.id)}} readOnly={false} employee={selected} department={displayDepartment} display={display} qrSvg={qrSvg} biometric={biometric} upn={upn} employeeIndex={employees.findIndex(row=>row.id===selected.id)+1} totalEmployees={employees.length} /> : <PermanentFormTemplateView key={`${selected.id}-${(currentTemplate as any)?.savedAt||"default"}`} initialTemplate={currentTemplate} employee={selected} department={displayDepartment} display={display} biometric={biometric} upn={upn} qrSvg={qrSvg} employeeIndex={employees.findIndex(row=>row.id===selected.id)+1} totalEmployees={employees.length} />)}
-    {!selected && !loading && !error && <p className="muted pef-empty-state">بۆ پیشاندانی فۆرم، ژمارەی فەرمانبەر یان ناوی چواری بنووسە و گەڕان بکە.</p>}
+    {designerOpen ? <PermanentFormDesigner snapshotRef={designerSnapshotRef} initialTemplate={currentTemplate} onTemplateSaved={acceptSavedTemplate} onFinishSave={()=>setDesignerOpen(false)} readOnly={false} employee={designerEmployee} department={selected ? displayDepartment : '—'} display={display} qrSvg={selected ? qrSvg : ''} biometric={selected ? biometric : ''} upn={selected ? upn : ''} employeeIndex={selected ? employees.findIndex(row=>row.id===selected.id)+1 : 0} totalEmployees={selected ? employees.length : 0} /> : <PermanentFormTemplateView key={`${selected?.id||"base-template"}-${(currentTemplate as any)?.savedAt||"default"}`} initialTemplate={currentTemplate} employee={designerEmployee} department={selected ? displayDepartment : '—'} display={display} biometric={selected ? biometric : ''} upn={selected ? upn : ''} qrSvg={selected ? qrSvg : ''} employeeIndex={selected ? employees.findIndex(row=>row.id===selected.id)+1 : 0} totalEmployees={selected ? employees.length : 0} />}
   </section>
 }
 
@@ -502,7 +502,7 @@ function PermanentFormTemplateView({initialTemplate,employee,department,display,
   if(f.id==="biometric_code")return biometric
   if(f.id==="upn")return upn
   if(f.id==="footer_date")return KurdishPrintDate()
-  if(f.id==="footer_employee_number")return `فەرمانبەری ژمارە: ${employeeIndex} لە کۆی ${totalEmployees}`
+  if(f.id==="footer_employee_number")return employeeIndex>0?`فەرمانبەری ژمارە: ${employeeIndex} لە کۆی ${totalEmployees}`:"قاڵبی بنەڕەتی"
   return display(f.id)
  }
  if(!fields)return <div className="pfd-readonly-loading">قاڵبی پاشەکەوتکراو بار دەکرێت...</div>
