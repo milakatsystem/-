@@ -121,7 +121,7 @@ export default function ContractEmployeePrint() {
   // The loaded list is already filtered by employment_type, so duplicate employee
   // numbers in the permanent list can never be selected by this module.
   useEffect(() => {
-    const normalized = latinDigits(search.trim()).replace(/\\s+/g, '').toLocaleLowerCase()
+    const normalized = latinDigits(search.trim()).replace(/\s+/g, '').toLocaleLowerCase()
     if (loading) return
     if (!normalized) {
       setSearched(false)
