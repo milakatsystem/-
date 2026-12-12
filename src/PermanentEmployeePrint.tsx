@@ -337,6 +337,8 @@ function PermanentFormDesigner({snapshotRef,initialTemplate,onTemplateSaved,onFi
  function syncStageScroll(){if(stageScrollRef.current&&topScrollRef.current)stageScrollRef.current.scrollLeft=topScrollRef.current.scrollLeft}
  const [templateStatus,setTemplateStatus]=useState("قاڵبی هاوبەش بار دەکرێت...")
  const persistQueueRef=useRef<Promise<boolean>>(Promise.resolve(false))
+ const [isSavingAll,setIsSavingAll]=useState(false)
+ const autoSaveTimerRef=useRef<number|null>(null)
  const [footerOptions,setFooterOptions]=useState({...{showDate:true,showEmployeeNumber:true},...(initialTemplate?.footerOptions||{})})
  useEffect(()=>{if(!initialTemplate)return;const nextFields=ensureCodeFields(initialTemplate.fields.map(field=>({...field})));const nextOptions={...{showDate:true,showEmployeeNumber:true},...initialTemplate.footerOptions};lastSavedTemplateRef.current={fields:nextFields.map(field=>({...field})),footerOptions:{...nextOptions}};setFields(nextFields);setFooterOptions(nextOptions);snapshotRef.current=()=>({fields:nextFields.map(field=>({...field})),footerOptions:{...nextOptions}})},[initialTemplate])
  const dragRef=useRef<{id:string;resize:string;pointerId:number;startX:number;startY:number;x:number;y:number;w:number;h:number;members:{id:string;x:number;y:number}[]}|null>(null)
@@ -346,12 +348,12 @@ function PermanentFormDesigner({snapshotRef,initialTemplate,onTemplateSaved,onFi
  useEffect(()=>{
   if(!userEditedRef.current)return
   const template={fields:ensureCodeFields(fields.map(field=>({...field}))),footerOptions:Object.assign({showDate:true,showEmployeeNumber:true},footerOptions),savedAt:new Date().toISOString()}
-  try{localStorage.setItem(storageKey,JSON.stringify(template));localStorage.setItem("milakat-permanent-form-layout-v3-committed",JSON.stringify(template))}catch(error){console.error("Permanent form local save failed:",error)}
-  const timer=window.setTimeout(()=>{
-   onTemplateSaved(template)
-   void persistTemplate(template)
+  if(autoSaveTimerRef.current!==null)window.clearTimeout(autoSaveTimerRef.current)
+  autoSaveTimerRef.current=window.setTimeout(()=>{
+   autoSaveTimerRef.current=null
+   void persistTemplate(template).then(saved=>{if(saved)onTemplateSaved(template)})
   },850)
-  return()=>window.clearTimeout(timer)
+  return()=>{if(autoSaveTimerRef.current!==null){window.clearTimeout(autoSaveTimerRef.current);autoSaveTimerRef.current=null}}
  },[fields,footerOptions])
  useEffect(()=>{let mounted=true;if(initialTemplate){setTemplateStatus("دواین قاڵبی پاشەکەوتکراو بارکرا.");return()=>{mounted=false}};let localTemplateExists=false;try{const cached=JSON.parse(localStorage.getItem(storageKey)||"null");localTemplateExists=Array.isArray(cached)||Array.isArray(cached?.fields)}catch{}if(localTemplateExists){setTemplateStatus("قاڵبی نوێی ناوخۆیی پارێزرا و بەکاردێت؛ قاڵبی کۆنی هاوبەش جێگای ناگرێتەوە.");return()=>{mounted=false}};(async()=>{if(!supabase){if(mounted)setTemplateStatus("پەیوەندی بە داتابەیس نییە؛ قاڵبی ناوخۆیی بەکاردێت.");return}const {data,error}=await supabase.from("permanent_employee_form_templates").select("fields,footer_options").eq("id",storageKey).maybeSingle();if(!mounted)return;if(error){setTemplateStatus("بارکردنی قاڵبی هاوبەش سەرکەوتوو نەبوو؛ قاڵبی ناوخۆیی بەکاردێت.");return}if(userEditedRef.current||localStorage.getItem(storageKey)!==initialLocalTemplateRef.current){setTemplateStatus("قاڵبی نوێی دەستکاری‌کراو پارێزرا؛ بارکردنی قاڵبی کۆنی هاوبەش ڕاگیرا.");return}if(data?.fields){const savedFields=data.fields as DesignerField[];const normalized=ensureCodeFields(Array.isArray(savedFields)?savedFields:defaults());const options=(data as any).footer_options&&typeof (data as any).footer_options==="object"?(data as any).footer_options:{showDate:true,showEmployeeNumber:true};setFields(normalized);setFooterOptions({...{showDate:true,showEmployeeNumber:true},...options});localStorage.setItem(storageKey,JSON.stringify({fields:normalized,footerOptions:options}));setTemplateStatus("قاڵبی هاوبەش بارکرا.")}else{setTemplateStatus("هیچ قاڵبێکی هاوبەش نییە؛ قاڵبی سەرەتایی ئامادەیە.")}})();return()=>{mounted=false}},[])
  useEffect(()=>{setFields(old=>old.map(f=>f.kind==="data"?({...f,value:f.id==="full_name"?employeeName(employee):f.id==="department"?department:f.id==="biometric_code"?biometric:f.id==="upn"?upn:f.id==="employee_no"?String(employee.employee_no||"—"):f.id==="main_code"?String(employee.main_code||"—"):f.id==="footer_date"?KurdishPrintDate():f.id==="footer_employee_number"?`فەرمانبەری ژمارە: ${employeeIndex} لە کۆی ${totalEmployees}`:display(f.id)}):f))},[employee.id,department,biometric,upn,employeeIndex,totalEmployees])
@@ -381,7 +383,20 @@ function PermanentFormDesigner({snapshotRef,initialTemplate,onTemplateSaved,onFi
   persistQueueRef.current=persistQueueRef.current.catch(()=>false).then(run)
   return persistQueueRef.current
  }
- async function saveAndClose(){markEdited();const template={fields:ensureCodeFields(fields.map(field=>({...field}))),footerOptions:Object.assign({showDate:true,showEmployeeNumber:true},footerOptions),savedAt:new Date().toISOString()};lastSavedTemplateRef.current={fields:template.fields.map(field=>({...field})),footerOptions:{...template.footerOptions}};snapshotRef.current=()=>({fields:template.fields.map(field=>({...field})),footerOptions:{...template.footerOptions}});try{localStorage.setItem(storageKey,JSON.stringify(template));localStorage.setItem("milakat-permanent-form-layout-v3-committed",JSON.stringify(template))}catch(error){console.error("Permanent form local save failed:",error)}const saved=await persistTemplate(template);if(saved){onTemplateSaved(template);onFinishSave()}}
+ async function saveAndClose(){
+  if(isSavingAll)return
+  setIsSavingAll(true)
+  if(autoSaveTimerRef.current!==null){window.clearTimeout(autoSaveTimerRef.current);autoSaveTimerRef.current=null}
+  markEdited()
+  const latest=snapshotRef.current?.()
+  const template={fields:ensureCodeFields((latest?.fields||fields).map(field=>({...field}))),footerOptions:Object.assign({showDate:true,showEmployeeNumber:true},latest?.footerOptions||footerOptions),savedAt:new Date().toISOString()}
+  lastSavedTemplateRef.current={fields:template.fields.map(field=>({...field})),footerOptions:{...template.footerOptions}}
+  snapshotRef.current=()=>({fields:template.fields.map(field=>({...field})),footerOptions:{...template.footerOptions}})
+  try{
+   const saved=await persistTemplate(template)
+   if(saved){onTemplateSaved(template);onFinishSave()}
+  }finally{setIsSavingAll(false)}
+ }
  function reset(){markEdited();const next=defaults();const template={fields:ensureCodeFields(next),footerOptions:Object.assign({showDate:true,showEmployeeNumber:true},footerOptions),savedAt:new Date().toISOString()};lastSavedTemplateRef.current={fields:template.fields.map(field=>({...field})),footerOptions:{...template.footerOptions}};setFields(next);setActive("");setSelectedIds([]);try{localStorage.setItem(storageKey,JSON.stringify(template));localStorage.setItem("milakat-permanent-form-layout-v3-committed",JSON.stringify(template))}catch(error){console.error("Permanent form reset cache write failed:",error)}onTemplateSaved(template);void persistTemplate(template)}
  function pointerDown(e:ReactPointerEvent<HTMLElement>,f:DesignerField,resize=""){const field=e.currentTarget.closest<HTMLElement>(".pfd-field");const sheet=field?.parentElement as HTMLDivElement|null;if(!field||!sheet)return;e.preventDefault();e.stopPropagation();sheet.focus();let ids=selectedIds;if(e.ctrlKey||e.metaKey||e.shiftKey){ids=ids.includes(f.id)?ids.filter(id=>id!==f.id):[...ids,f.id];setSelectedIds(ids);setActive(f.id);return}if(f.groupId&&!resize){ids=fields.filter(item=>item.groupId===f.groupId).map(item=>item.id);setSelectedIds(ids)}else if(!ids.includes(f.id)){ids=[f.id];setSelectedIds(ids)}setActive(f.id);const members=resize?[{id:f.id,x:f.x,y:f.y}]:fields.filter(item=>ids.includes(item.id)).map(item=>({id:item.id,x:item.x,y:item.y}));dragRef.current={id:f.id,resize,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,x:f.x,y:f.y,w:f.w,h:f.h,members};try{sheet.setPointerCapture(e.pointerId)}catch{}}
  function pointerMove(e:ReactPointerEvent<HTMLDivElement>){const selection=selectionRef.current;if(selection&&selection.pointerId===e.pointerId){const left=Math.min(selection.startX,e.clientX),top=Math.min(selection.startY,e.clientY),right=Math.max(selection.startX,e.clientX),bottom=Math.max(selection.startY,e.clientY);const rect=selection.rect;setSelectionBox({left:(left-rect.left)/rect.width*210,top:(top-rect.top)/rect.height*297,width:(right-left)/rect.width*210,height:(bottom-top)/rect.height*297});return}const drag=dragRef.current;if(!drag||drag.pointerId!==e.pointerId)return;const dx=(e.clientX-drag.startX)/3.7795,dy=(e.clientY-drag.startY)/3.7795;if(drag.resize){let left=drag.x,top=drag.y,right=drag.x+drag.w,bottom=drag.y+drag.h;const d=drag.resize;if(d==="e")right=drag.x+drag.w+dx;if(d==="w")left=drag.x+dx;if(d==="s")bottom=drag.y+drag.h+dy;if(d==="n")top=drag.y+dy;update(drag.id,{x:left,y:top,w:right-left,h:bottom-top})}else {markEdited();setFields(old=>old.map(f=>{const member=drag.members.find(m=>m.id===f.id);return member?{...f,x:member.x+dx,y:member.y+dy}:f}))}}
@@ -427,7 +442,7 @@ function PermanentFormDesigner({snapshotRef,initialTemplate,onTemplateSaved,onFi
    </div>}
    <div className="pfd-save-dock">
     <div className="pfd-properties pfd-footer-options"><h4>ڕێکخستنی ژمارە و بەرواری خوارەوە</h4><label className="pfd-check"><input type="checkbox" checked={footerOptions.showDate} onChange={e=>{markEdited();setFooterOptions(old=>({...old,showDate:e.target.checked}))}}/> نیشاندانی بەروار</label><label className="pfd-check"><input type="checkbox" checked={footerOptions.showEmployeeNumber} onChange={e=>{markEdited();setFooterOptions(old=>({...old,showEmployeeNumber:e.target.checked}))}}/> نیشاندانی ژمارەی فەرمانبەر</label></div>
-    <div className="pfd-actions"><button className="pfd-save-all" onClick={()=>void saveAndClose()}>پاشەکەوتی گشتی و داخستنی ئامرازەکانی دیزاین</button><button onClick={()=>window.print()}>چاپکردن / PDF</button><button onClick={reset}>گەڕاندنەوەی قاڵبی سەرەتایی</button><p className="pfd-template-status" role="status">{templateStatus}</p></div>
+    <div className="pfd-actions"><button className="pfd-save-all" onClick={()=>void saveAndClose()} disabled={isSavingAll}>{isSavingAll?"تکایە چاوەڕێ بکە، فۆرمەکە پاشەکەوت دەکرێت...":"✓ پاشەکەوتی گشتی و کردنە فۆرمەکە بە قاڵبی بنەڕەتی"}</button><button onClick={()=>window.print()}>چاپکردن / PDF</button><button onClick={reset}>گەڕاندنەوەی قاڵبی سەرەتایی</button><p className="pfd-template-status" role="status">{templateStatus}</p></div>
    </div>
   </aside>}
   <div className="pfd-canvas">
