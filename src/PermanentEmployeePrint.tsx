@@ -335,6 +335,7 @@ function PermanentFormDesigner({snapshotRef,initialTemplate,onTemplateSaved,read
  function syncStageScroll(){if(stageScrollRef.current&&topScrollRef.current)stageScrollRef.current.scrollLeft=topScrollRef.current.scrollLeft}
  const [templateStatus,setTemplateStatus]=useState("قاڵبی هاوبەش بار دەکرێت...")
  const [footerOptions,setFooterOptions]=useState({...{showDate:true,showEmployeeNumber:true},...(initialTemplate?.footerOptions||{})})
+ useEffect(()=>{if(!initialTemplate||userEditedRef.current)return;setFields(ensureCodeFields(initialTemplate.fields.map(field=>({...field}))));setFooterOptions({...{showDate:true,showEmployeeNumber:true},...initialTemplate.footerOptions})},[initialTemplate])
  const dragRef=useRef<{id:string;resize:string;pointerId:number;startX:number;startY:number;x:number;y:number;w:number;h:number;members:{id:string;x:number;y:number}[]}|null>(null)
  snapshotRef.current=()=>({fields:fields.map(field=>({...field})),footerOptions:{...footerOptions}})
  const current=fields.find(f=>f.id===active)
