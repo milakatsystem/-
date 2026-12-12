@@ -27,6 +27,25 @@ const dateToUi = (value: any) => latinDigits(normalizeDateValue(String(value ?? 
 const currentDate = (date = new Date()) => `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}`
 const employeeName = (r: Row) => ['first_name', 'second_name', 'third_name', 'fourth_name'].map(key => r[key] || r.form_data?.[key] || '').filter(Boolean).join(' ') || r.full_name || r.form_data?.full_name || ''
 const fieldValue = (r: Row | null, key: string) => r ? (r[key] || r.form_data?.[key] || (key === 'residence_address' ? r.residence_place || r.form_data?.residence_place : '') || '') : ''
+const permanentPrintDigit = (value: any) => String(value ?? '').normalize('NFKC').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
+const permanentPrintInteger = (value: any): bigint | null => { const raw=permanentPrintDigit(value).trim(); if(!/^\\d+$/.test(raw)) return null; try{return BigInt(raw)}catch{return null} }
+const permanentPrintCertificateGroups = [
+ ['دکتۆرا','دکتۆرای','دكتوراه'],['ماستەر','ماجستير'],['دبلۆمی باڵا','دبلوم عالي','دبلۆمی بەرز'],
+ ['بەکالۆریۆس','بكالوریوس','بكالوريوس','بەکالۆریۆس'],['دبلۆم','دبلوم'],['ئامادەیی پیشەسازی','اعدادية صناعية','پیشەسازی'],
+ ['ئامادەیی بازرگانی','اعدادية تجارية','بازرگانی'],['ئامادەیی گشتی','اعدادية عامة','گشتی'],['ئامادەیی کشتوکاڵی','اعدادية زراعية','کشتوکاڵی'],
+ ['ئامادەیی خوێندنی ئیسلامی','اعدادية اسلامية','خوێندنی ئیسلامی'],['ناوەندی','متوسطة'],['سەرەتایی','ابتدائية'],['بێ بڕوانامە','بدون شهادة']
+]
+const permanentPrintCertificateRank = (value: any) => { const raw=String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[\\sـ]+/g,' ').trim(); if(!raw)return 12; const index=permanentPrintCertificateGroups.findIndex(group=>group.some(alias=>{const normalized=alias.normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[\\sـ]+/g,' ').trim();return raw===normalized||raw.includes(normalized)})); return index<0?13:index }
+const comparePermanentPrintRows = (a: Row, b: Row, departmentCode: (row: Row)=>any) => {
+ const code=(row:Row)=>{const direct=row.main_code??row.form_data?.main_code;return String(direct??'').trim()!==''?direct:departmentCode(row)}
+ const ac=permanentPrintInteger(code(a)),bc=permanentPrintInteger(code(b))
+ if(ac===null&&bc!==null)return 1;if(bc===null&&ac!==null)return -1;if(ac!==null&&bc!==null&&ac!==bc)return ac<bc?-1:1
+ const certificateDiff=permanentPrintCertificateRank(a.certificate??a.form_data?.certificate)-permanentPrintCertificateRank(b.certificate??b.form_data?.certificate)
+ if(certificateDiff)return certificateDiff
+ const an=permanentPrintInteger(a.employee_no??a.form_data?.employee_no),bn=permanentPrintInteger(b.employee_no??b.form_data?.employee_no)
+ if(an===null&&bn!==null)return 1;if(bn===null&&an!==null)return -1;if(an!==null&&bn!==null&&an!==bn)return an<bn?-1:1
+ return String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id||'').localeCompare(String(b.id||''))
+}
 
 export default function PermanentEmployeePrint() {
   const [employees, setEmployees] = useState<Row[]>([])
@@ -67,8 +86,7 @@ export default function PermanentEmployeePrint() {
         .from('employees')
         .select('*')
         .eq('employment_type', 'permanent')
-        .eq('milak_type', 'هەمیشەیی')
-        .eq('status', 'active')
+        .neq('status', 'inactive')
         .order('employee_no', { ascending: true })
         .range(offset, offset + pageSize - 1)
       if (employeeError) {
@@ -97,11 +115,14 @@ export default function PermanentEmployeePrint() {
     const detailError = detailResults.find(result => result.error)?.error
     const gradeRows = detailResults.flatMap(result => result.data || [])
     const gradeByEmployee = new Map(gradeRows.map((row: any) => [row.employee_id, row]))
+    const departmentRows = departmentResult.data || []
+    const departmentCodes = new Map(departmentRows.map((department: Row) => [String(department.id), department.main_code]))
     const activeEmployees = employeeRows
-      .filter((row: Row) => row.status === 'active' && row.milak_type === 'هەمیشەیی' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-'))
+      .filter((row: Row) => row.status !== 'inactive' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-'))
       .map((row: Row) => ({ ...row, ...(gradeByEmployee.get(row.id) || {}) }))
+      .sort((a: Row, b: Row) => comparePermanentPrintRows(a, b, (row: Row) => departmentCodes.get(String(row.department_id ?? row.form_data?.department_id)) ?? ''))
     setEmployees(activeEmployees)
-    setDepartments(departmentResult.data || [])
+    setDepartments(departmentRows)
     if (departmentResult.error) {
       setError('زانیاریی فەرمانگەکان بارنەکرا؛ بەڵام زانیاریی سەرەکیی فەرمانبەرەکان ئامادەیە.')
     } else if (detailError) {
@@ -115,17 +136,16 @@ export default function PermanentEmployeePrint() {
     window.requestAnimationFrame(() => searchRef.current?.focus())
   }, [])
 
+  const employeeRankById = useMemo(() => new Map(employees.map((row, index) => [String(row.id), index + 1])), [employees])
+  const employeeNumber = (row: Row) => employeeRankById.get(String(row.id)) ?? ''
   const searchMatches = useMemo(() => {
-    const q = latinDigits(search.trim()).replace(/\s+/g, '')
-    if (!q || !/^\d+$/.test(q)) return []
-    return employees.filter(row =>
-      latinDigits(String(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '').trim() === q
-    )
-  }, [employees, search])
+    const q = latinDigits(search.trim()).replace(/\\s+/g, '')
+    if (!q || !/^\\d+$/.test(q)) return []
+    return employees.filter(row => String(employeeRankById.get(String(row.id)) ?? '') === q)
+  }, [employees, employeeRankById, search])
 
-  const employeeNumber = (row: Row) => row.employee_no || row.form_data?.employee_no || ''
   const selected = employees.find(row => row.id === selectedId) || null
-  const designerEmployee: Row = selected || { id: '__permanent_form_template__', employee_no: '' }
+  const designerEmployee: Row = selected ? { ...selected, employee_no: employeeNumber(selected), form_data: { ...(selected.form_data || {}), employee_no: employeeNumber(selected) } } : { id: '__permanent_form_template__', employee_no: '' }
   const department = selected ? departments.find(row => row.id === selected.department_id) : null
   const departmentName = selected ? (selected.department_name || department?.department_name || selected.form_data?.department_name || '') : ''
   const qrValues: [string, string][] = selected ? [
@@ -213,7 +233,7 @@ export default function PermanentEmployeePrint() {
 
   function runSearch() {
     const q = latinDigits(search.trim()).replace(/\\s+/g, '')
-    const matches = q && /^\\d+$/.test(q) ? employees.filter(row => latinDigits(String(row.employee_no ?? '')).replace(/\\s+/g, '').trim() === q) : []
+    const matches = q && /^\\d+$/.test(q) ? employees.filter(row => String(employeeRankById.get(String(row.id)) ?? '') === q) : []
     setSearched(true)
     setSelectedId(matches.length === 1 ? matches[0].id : '')
     setError(matches.length === 0 ? 'هیچ فەرمانبەرێکی هەمیشەیی بەو ژمارەیە نەدۆزرایەوە.' : '')
@@ -252,7 +272,7 @@ export default function PermanentEmployeePrint() {
       {selected && <p className="pef-selected-employee">فەرمانبەری هەڵبژێردراو: <strong>{arabicDigits(employeeNumber(selected))} | {employeeName(selected)}</strong>{(!qrReady) && <span> — ئامادەکردنی فۆرمی چاپ...</span>}</p>}
     </div>
 
-    {designerOpen ? <PermanentFormDesigner snapshotRef={designerSnapshotRef} initialTemplate={currentTemplate} onTemplateSaved={acceptSavedTemplate} onFinishSave={()=>setDesignerOpen(false)} readOnly={false} employee={designerEmployee} department={selected ? displayDepartment : '—'} display={display} qrSvg={selected ? qrSvg : ''} biometric={selected ? biometric : ''} upn={selected ? upn : ''} employeeIndex={selected ? employees.findIndex(row=>row.id===selected.id)+1 : 0} totalEmployees={selected ? employees.length : 0} /> : <PermanentFormTemplateView key={`${selected?.id||"base-template"}-${(currentTemplate as any)?.savedAt||"default"}`} initialTemplate={currentTemplate} employee={designerEmployee} department={selected ? displayDepartment : '—'} display={display} biometric={selected ? biometric : ''} upn={selected ? upn : ''} qrSvg={selected ? qrSvg : ''} employeeIndex={selected ? employees.findIndex(row=>row.id===selected.id)+1 : 0} totalEmployees={selected ? employees.length : 0} />}
+    {designerOpen ? <PermanentFormDesigner snapshotRef={designerSnapshotRef} initialTemplate={currentTemplate} onTemplateSaved={acceptSavedTemplate} onFinishSave={()=>setDesignerOpen(false)} readOnly={false} employee={designerEmployee} department={selected ? displayDepartment : '—'} display={display} qrSvg={selected ? qrSvg : ''} biometric={selected ? biometric : ''} upn={selected ? upn : ''} employeeIndex={selected ? Number(employeeNumber(selected)) : 0} totalEmployees={selected ? employees.length : 0} /> : <PermanentFormTemplateView key={`${selected?.id||"base-template"}-${(currentTemplate as any)?.savedAt||"default"}`} initialTemplate={currentTemplate} employee={designerEmployee} department={selected ? displayDepartment : '—'} display={display} biometric={selected ? biometric : ''} upn={selected ? upn : ''} qrSvg={selected ? qrSvg : ''} employeeIndex={selected ? employees.findIndex(row=>row.id===selected.id)+1 : 0} totalEmployees={selected ? employees.length : 0} />}
   </section>
 }
 
