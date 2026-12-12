@@ -2914,3 +2914,9 @@ footer{color:#91a8ba}
     display: none !important;
   }
 }
+
+/* Clear, prominent global save action for the A4 form designer */
+.pfd-actions .pfd-save-all{width:100%;min-height:48px;padding:12px 16px;border:1px solid #0b6b53;border-radius:9px;background:linear-gradient(135deg,#087f5b,#075c48);color:#fff;font-size:14px;font-weight:800;line-height:1.6;box-shadow:0 3px 10px #075c4830;cursor:pointer;white-space:normal;transition:background .18s ease,box-shadow .18s ease,transform .18s ease}
+.pfd-actions .pfd-save-all:hover:not(:disabled){background:linear-gradient(135deg,#099268,#087451);box-shadow:0 5px 14px #075c4840;transform:translateY(-1px)}
+.pfd-actions .pfd-save-all:focus-visible{outline:3px solid #80cdb5;outline-offset:3px}
+.pfd-actions .pfd-save-all:disabled{opacity:.78;cursor:wait;transform:none}
