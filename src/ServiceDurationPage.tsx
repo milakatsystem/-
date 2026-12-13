@@ -120,7 +120,7 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       const appointmentDate = row.employment_date ?? data.employment_date
       const parsed = parseDate(appointmentDate)
       return { row, mainCode: String(mainCode), departmentName: String(departmentName), name, appointmentDate: formatAppointmentDate(appointmentDate), duration: parsed ? calculateDuration(parsed, todayUtc) : null, hasDate: !!parsed }
-    }).filter(item => matchesEmployeeSearch(item.row, search))
+    }).filter(item => item.hasDate && matchesEmployeeSearch(item.row, search))
   }, [rows, departments, search, todayUtc.getTime()])
   const stopCopy = (event: React.ClipboardEvent | React.MouseEvent) => { event.preventDefault() }
   return <section className="panel module-panel" onCopy={stopCopy} onCut={stopCopy} onContextMenu={stopCopy} style={{padding:'clamp(16px, 2.4vw, 26px)', alignItems:'stretch', textAlign:'right', width:'100%'}}>
