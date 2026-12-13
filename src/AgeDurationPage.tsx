@@ -79,24 +79,31 @@ export default function AgeDurationPage() {
   }, [])
 
   const handleFromDateChange = (value: string) => {
-    setFromDate(value)
     const normalized = normalizeDateInput(value)
+    setFromDate(normalized ?? value)
     if (normalized) {
-      setFromDate(normalized)
-      toDateInputRef.current?.focus()
+      window.requestAnimationFrame(() => {
+        const nextInput = toDateInputRef.current
+        nextInput?.focus()
+        nextInput?.select()
+      })
     }
   }
   const handleToDateChange = (value: string) => {
-    setToDate(value)
     const normalized = normalizeDateInput(value)
-    if (normalized) setToDate(normalized)
+    setToDate(normalized ?? value)
   }
   const handleDateKeyDown = (event: React.KeyboardEvent<HTMLInputElement>, value: string, setValue: (value: string) => void, next?: HTMLInputElement | null) => {
     if (event.key !== 'Enter') return
     event.preventDefault()
     const normalized = normalizeDateInput(value)
     if (normalized) setValue(normalized)
-    next?.focus()
+    if (next) {
+      window.requestAnimationFrame(() => {
+        next.focus()
+        next.select()
+      })
+    }
   }
   const result = useMemo(() => {
     if (!fromDate.trim() || !toDate.trim()) return { value: null as Parts | null, error: '' }
