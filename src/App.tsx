@@ -564,7 +564,7 @@ export default function App() {
         <div className={registerNotice === 'success' ? 'register-alert-icon success-icon' : 'register-alert-icon'}><ShieldCheck size={28}/></div>
         <h2>سەرپەرشتیاری میلاكات</h2>
         <p className={registerNotice === 'success' ? 'register-alert-success' : 'register-alert-error'}>{registerNotice === 'success' ? 'دروستکردنی هەژمار سەرکەوتوو بوو.' : (registerErrorMessage || 'هەژمار دروستکردن سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')}</p>
-        <button type="button" className="primary full" onClick={()=>{const wasSuccess=registerNotice==='success';setRegisterNotice('');if(wasSuccess){setRegisterOpen(false);setUsername(registerUsername);setPassword('');setRegisterUsername('');setRegisterDisplayName('');setRegisterPassword('');setRegisterConfirmPassword('')}}}>باشە</button>
+        <button type="button" className="primary full" onClick={()=>{const wasSuccess=registerNotice==='success';setRegisterNotice('');if(wasSuccess){setRegisterOpen(false);setUsername(registerUsername);setPassword('');setRegisterUsername('');setRegisterDisplayName('');setRegisterPassword('');}}}>باشە</button>
       </section>
     </div>}
     {recoveryOpen && recoveryStage === 'request' && <div className="recovery-backdrop" role="presentation">
