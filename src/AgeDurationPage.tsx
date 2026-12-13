@@ -9,9 +9,9 @@ function normalizeDateInput(value: string): string | null {
   const raw = toLatinDigits(value)
     .normalize('NFKC')
     .trim()
-    .replace(/[.\\-\\\\⁄／]/g, '/')
-    .replace(/\\s+/g, '')
-  const match = raw.match(/^(\\d{4})\\/(\\d{1,2})\\/(\\d{1,2})$/)
+    .replace(/[.\-\⁄／]/g, '/')
+    .replace(/\s+/g, '')
+  const match = raw.match(/^(\d{4})\\/(\d{1,2})\\/(\d{1,2})$/)
   if (!match) return null
   const year = Number(match[1]), month = Number(match[2]), day = Number(match[3])
   if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) return null
