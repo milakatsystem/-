@@ -51,9 +51,9 @@ function formatAppointmentDate(value: unknown) {
 function matchesEmployeeSearch(row: Employee, name: string, search: string) {
   const query = normalizeDigitText(toLatinDigits(search)).trim()
   if (!query) return false
-  const employeeNo = normalizeDigitText(toLatinDigits(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\\s+/g, '')
-  if (/^\\d+$/.test(query.replace(/\\s+/g, ''))) {
-    return employeeNo === query.replace(/\\s+/g, '')
+  const employeeNo = normalizeDigitText(toLatinDigits(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '')
+  if (/^\d+$/.test(query.replace(/\s+/g, ''))) {
+    return employeeNo === query.replace(/\s+/g, '')
   }
   return normalizeDigitText(name).includes(query)
 }
