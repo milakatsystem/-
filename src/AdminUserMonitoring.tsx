@@ -44,7 +44,7 @@ export default function AdminUserMonitoring() {
   async function savePassword(user: ManagedUser) {
     const password = passwords[user.user_id] || ''
     if (!supabase || !password) {
-      setRowMessages(current => ({ ...current, [user.user_id]: 'تکایە وشەی نهێنیی نوێ بنووسە.' }))
+      setRowMessages(current => ({ ...current, [user.user_id]: 'تکایە وشەی نهێنی بەکارهێنەر بنووسە.' }))
       return
     }
     setSaving(user.user_id)
@@ -71,12 +71,12 @@ export default function AdminUserMonitoring() {
             <td className="monitoring-number">{index + 1}</td>
             <td>{u.username}</td>
             <td>{u.display_name || '—'}</td>
-            <td><div className="password-field"><input data-password-field="true" dir="ltr" style={{textAlign:'left',minWidth:140}} type={visible[u.user_id] ? 'text' : 'password'} value={passwords[u.user_id] || ''} onChange={e=>setPasswords(current=>({...current,[u.user_id]:e.target.value}))} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();void savePassword(u)}}} placeholder="وشەی نهێنیی نوێ" autoComplete="new-password" aria-label={`وشەی نهێنیی نوێ بۆ ${u.username}`} /><button className="password-toggle" type="button" onClick={()=>setVisible(current=>({...current,[u.user_id]:!current[u.user_id]}))} aria-label={visible[u.user_id] ? 'شاردنەوەی وشەی نهێنی' : 'نیشاندانی وشەی نهێنی'} title={visible[u.user_id] ? 'شاردنەوە' : 'نیشاندان'}>{visible[u.user_id] ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div>{saving===u.user_id && <small className="muted" style={{display:'block',marginTop:5}}>پاشەکەوت دەکرێت...</small>}{rowMessages[u.user_id] && <small className="muted" style={{display:'block',marginTop:5}}>{rowMessages[u.user_id]}</small>}</td>
+            <td><div className="password-field"><input data-password-field="true" dir="ltr" style={{textAlign:'left',minWidth:140}} type={visible[u.user_id] ? 'text' : 'password'} value={passwords[u.user_id] || ''} onChange={e=>setPasswords(current=>({...current,[u.user_id]:e.target.value}))} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();void savePassword(u)}}} placeholder="وشەی نهێنی بەکارهێنەر" autoComplete="new-password" aria-label={`وشەی نهێنی بەکارهێنەر بۆ ${u.username}`} /><button className="password-toggle" type="button" onClick={()=>setVisible(current=>({...current,[u.user_id]:!current[u.user_id]}))} aria-label={visible[u.user_id] ? 'شاردنەوەی وشەی نهێنی' : 'نیشاندانی وشەی نهێنی'} title={visible[u.user_id] ? 'شاردنەوە' : 'نیشاندان'}>{visible[u.user_id] ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div>{saving===u.user_id && <small className="muted" style={{display:'block',marginTop:5}}>پاشەکەوت دەکرێت...</small>}{rowMessages[u.user_id] && <small className="muted" style={{display:'block',marginTop:5}}>{rowMessages[u.user_id]}</small>}</td>
           </tr>)}
           {!users.length && <tr><td colSpan={4} className="muted">هیچ بەکارهێنەرێک تۆمار نەکراوە.</td></tr>}
         </tbody>
       </table>
     </div>}
-    <p className="muted">ئەم خانەیە بۆ دانانی وشەی نهێنیی نوێی هەر هەژمارێکە؛ دوگمەی چاوی تەنها ئەو وشە نوێیەی تۆ نووسیوتە نیشان دەدات. وشەی کۆن نیشان نادرێت.</p>
+    <p className="muted">ئەمە خانەی وشەی نهێنیی بەکارهێنەرە؛ وشەی نهێنیی نوێی هەر هەژمارێک لێرە بنووسە و بە دوگمەی چاوی نیشاندان/شاردنەوە بیبینە. بۆ دانان، دوگمەی Enter دابگرە.</p>
   </section>
 }
