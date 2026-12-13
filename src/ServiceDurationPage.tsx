@@ -51,11 +51,13 @@ function formatAppointmentDate(value: unknown) {
 function normalizeEmployeeSearchText(value: unknown) {
   return normalizeDigitText(toLatinDigits(value)).normalize('NFKC').replace(/\s+/g, ' ').trim()
 }
-function matchesEmployeeSearch(mainCode: unknown, fullName: unknown, search: string) {
-  const query = normalizeDigitText(toLatinDigits(search)).trim().toLocaleLowerCase()
-  if (!query) return false
-  const searchableText = normalizeDigitText(toLatinDigits(`${String(mainCode ?? '')} ${String(fullName ?? '')}`)).toLocaleLowerCase()
-  return searchableText.includes(query)
+function matchesEmployeeSearch(row: Employee, search: string) {
+  const query = normalizeDigitText(toLatinDigits(search)).replace(/\s+/g, '')
+  if (!query || !/^\d+$/.test(query)) return false
+  const data = row.form_data || {}
+  const employeeNumber = row.employee_no ?? data.employee_no ?? ''
+  const normalizedNumber = normalizeDigitText(toLatinDigits(employeeNumber)).replace(/\s+/g, '')
+  return normalizedNumber.includes(query)
 }
 const fieldStyle: React.CSSProperties = {
   minWidth: 0, padding: '13px 14px', borderRadius: 12, border: '1px solid var(--border, #d9e0e8)',
@@ -118,7 +120,7 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       const appointmentDate = row.employment_date ?? data.employment_date
       const parsed = parseDate(appointmentDate)
       return { row, mainCode: String(mainCode), departmentName: String(departmentName), name, appointmentDate: formatAppointmentDate(appointmentDate), duration: parsed ? calculateDuration(parsed, todayUtc) : null, hasDate: !!parsed }
-    }).filter(item => matchesEmployeeSearch(item.mainCode, item.name, search))
+    }).filter(item => matchesEmployeeSearch(item.row, search))
   }, [rows, departments, search, todayUtc.getTime()])
   const stopCopy = (event: React.ClipboardEvent | React.MouseEvent) => { event.preventDefault() }
   return <section className="panel module-panel" onCopy={stopCopy} onCut={stopCopy} onContextMenu={stopCopy} style={{padding:'clamp(16px, 2.4vw, 26px)', alignItems:'stretch', textAlign:'right', width:'100%'}}>
@@ -130,12 +132,12 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       <div style={{display:'flex', alignItems:'center', gap:8, border:'1px solid var(--border, #d9e0e8)', borderRadius:999, padding:'7px 12px', fontSize:12, color:'var(--muted, #7b8492)'}}><ShieldCheck size={15}/> تەنها بۆ بینین</div>
     </div>
     <div style={{display:'flex', flexWrap:'wrap', alignItems:'center', gap:12, marginBottom:20}}>
-      <div className="searchbox" style={{flex:'1 1 300px', maxWidth:560, margin:0}}><Search size={17}/><input ref={searchInputRef} value={toArabicDigits(search)} onChange={event => setSearch(toLatinDigits(event.target.value))} placeholder="گەڕان بە کۆدی سەرەکی یان ناوی چواری"/></div>
+      <div className="searchbox" style={{flex:'1 1 300px', maxWidth:560, margin:0}}><Search size={17}/><input ref={searchInputRef} value={toArabicDigits(search)} onChange={event => setSearch(toLatinDigits(event.target.value).replace(/[^0-9]/g, ''))} inputMode="numeric" placeholder="گەڕان بە ژمارەی فەرمانبەر..."/></div>
       <button type="button" className="secondary" onClick={() => setSearch('')}><RefreshCw size={16}/> پاککردنەوەی گەڕان</button>
       <div style={{display:'flex', alignItems:'center', gap:7, color:'var(--muted, #7b8492)', fontSize:13, marginInlineStart:'auto'}}><Users size={16}/> ژمارە: <strong style={{color:'var(--text, inherit)'}}>{loading ? '…' : visible.length}</strong></div>
     </div>
     {error && <p className="error">{error}</p>}
-    {loading ? <div style={{padding:30, textAlign:'center'}} className="muted">بارکردنی زانیارییەکان...</div> : !search.trim() ? <div className="muted" style={{padding:'34px 20px', textAlign:'center', border:'1px dashed var(--border, #d9e0e8)', borderRadius:14, background:'var(--surface-secondary, rgba(120,130,150,.035))'}}><Search size={25} style={{marginBottom:9, opacity:.65}}/><div style={{fontWeight:700, marginBottom:5}}>زانیاری فەرمانبەران لێرە نیشان نادرێت</div><div style={{fontSize:13}}>بۆ بینینی کارتی فەرمانبەر، کۆدی سەرەکی یان ناوی چواری بگەڕێ.</div></div> : <div style={{display:'grid', gridTemplateColumns:'minmax(0, 1fr)', gap:14, width:'100%', alignSelf:'stretch'}}>
+    {loading ? <div style={{padding:30, textAlign:'center'}} className="muted">بارکردنی زانیارییەکان...</div> : !search.trim() ? <div className="muted" style={{padding:'34px 20px', textAlign:'center', border:'1px dashed var(--border, #d9e0e8)', borderRadius:14, background:'var(--surface-secondary, rgba(120,130,150,.035))'}}><Search size={25} style={{marginBottom:9, opacity:.65}}/><div style={{fontWeight:700, marginBottom:5}}>زانیاری فەرمانبەران لێرە نیشان نادرێت</div><div style={{fontSize:13}}>بۆ بینینی کارتی فەرمانبەر، ژمارەی فەرمانبەر بنووسە.</div></div> : <div style={{display:'grid', gridTemplateColumns:'minmax(0, 1fr)', gap:14, width:'100%', alignSelf:'stretch'}}>
       {visible.map((item, index) => <article key={item.row.id || index} style={{width:'100%', boxSizing:'border-box', border:'1px solid var(--border, #d9e0e8)', borderRadius:16, padding:'17px 19px', background:'var(--surface, transparent)', boxShadow:'0 5px 18px rgba(20,35,55,.045)', userSelect:'none', WebkitUserSelect:'none'}} onCopy={stopCopy} onCut={stopCopy} onContextMenu={stopCopy}>
         <div style={{display:'flex', alignItems:'center', gap:10, marginBottom:13, paddingBottom:12, borderBottom:'1px solid var(--border, #d9e0e8)'}}>
           <div style={{width:38, height:38, flex:'0 0 38px', borderRadius:12, display:'grid', placeItems:'center', background:'var(--primary-soft, rgba(59,130,246,.12))', color:'var(--primary, #3977c8)'}}><UserRound size={19}/></div>
