@@ -75,7 +75,6 @@ function InfoField({ label, value, icon }: { label: string; value: React.ReactNo
 function ServiceDurationList({ employmentType, title }: { employmentType: 'permanent' | 'contract'; title: string }) {
   const [rows, setRows] = useState<Employee[]>([])
   const [departments, setDepartments] = useState<Employee[]>([])
-  const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const searchInputRef = useRef<HTMLInputElement | null>(null)
   const [loading, setLoading] = useState(true)
@@ -133,9 +132,8 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       <div style={{display:'flex', alignItems:'center', gap:8, border:'1px solid var(--border, #d9e0e8)', borderRadius:999, padding:'7px 12px', fontSize:12, color:'var(--muted, #7b8492)'}}><ShieldCheck size={15}/> تەنها بۆ بینین</div>
     </div>
     <div style={{display:'flex', flexWrap:'wrap', alignItems:'center', gap:12, marginBottom:20}}>
-      <div className="searchbox" style={{flex:'1 1 300px', maxWidth:560, margin:0}}><Search size={17}/><input ref={searchInputRef} value={toArabicDigits(searchInput)} onChange={event => setSearchInput(toLatinDigits(event.target.value).replace(/[^0-9]/g, ''))} onKeyDown={event => { if (event.key === 'Enter') setSearch(searchInput.trim()) }} inputMode="numeric" autoComplete="off" placeholder="ژمارەی تەواوی فەرمانبەر بنووسە..."/></div>
-      <button type="button" className="primary" onClick={() => setSearch(searchInput.trim())}><Search size={16}/> گەڕان</button>
-      <button type="button" className="secondary" onClick={() => { setSearchInput(''); setSearch(''); searchInputRef.current?.focus() }}><RefreshCw size={16}/> پاککردنەوەی گەڕان</button>
+      <div className="searchbox" style={{flex:'1 1 300px', maxWidth:560, margin:0}}><Search size={17}/><input ref={searchInputRef} value={toArabicDigits(search)} onChange={event => setSearch(toLatinDigits(event.target.value).replace(/[^0-9]/g, ''))} inputMode="numeric" autoComplete="off" placeholder="ژمارەی تەواوی فەرمانبەر بنووسە..."/></div>
+      <button type="button" className="secondary" onClick={() => { setSearch(''); searchInputRef.current?.focus() }}><RefreshCw size={16}/> پاککردنەوەی گەڕان</button>
       <div style={{display:'flex', alignItems:'center', gap:7, color:'var(--muted, #7b8492)', fontSize:13, marginInlineStart:'auto'}}><Users size={16}/> ژمارە: <strong style={{color:'var(--text, inherit)'}}>{loading ? '…' : visible.length}</strong></div>
     </div>
     {error && <p className="error">{error}</p>}
