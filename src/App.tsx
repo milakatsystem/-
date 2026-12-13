@@ -55,6 +55,7 @@ export default function App() {
   const [loginError, setLoginError] = useState('')
   const [registerOpen, setRegisterOpen] = useState(false)
   const [registerUsername, setRegisterUsername] = useState('')
+  const [registerDisplayName, setRegisterDisplayName] = useState('')
   const [registerPassword, setRegisterPassword] = useState('')
   const [registerConfirmPassword, setRegisterConfirmPassword] = useState('')
   const [showRegisterPassword, setShowRegisterPassword] = useState(false)
@@ -63,6 +64,7 @@ export default function App() {
   const [registerNotice, setRegisterNotice] = useState<'success'|'failure'|''>('')
   const [registerErrorMessage, setRegisterErrorMessage] = useState('')
   const registerUsernameInputRef = useRef<HTMLInputElement>(null)
+  const registerDisplayNameInputRef = useRef<HTMLInputElement>(null)
   const registerPasswordInputRef = useRef<HTMLInputElement>(null)
   const registerConfirmPasswordInputRef = useRef<HTMLInputElement>(null)
   const [recoveryOpen, setRecoveryOpen] = useState(false)
@@ -310,7 +312,7 @@ export default function App() {
     setRegisterNotice('')
     setRegisterErrorMessage('')
     const { data, error } = await supabase.functions.invoke('milakat-public-register', {
-      body: { username: registerUsername, display_name: registerUsername, password: registerPassword }
+      body: { username: registerUsername.trim(), display_name: registerDisplayName.trim(), password: registerPassword }
     })
     if (error || data?.error || !data?.message) {
       let reason = (data?.error && String(data.error)) || ''
@@ -536,14 +538,16 @@ export default function App() {
           </div>
           <form onSubmit={registerAccount} className="register-form">
             <label>ناوی بەکارهێنەر</label>
-            <input ref={registerUsernameInputRef} id="register-username" type="text" onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();registerPasswordInputRef.current?.focus()}}} value={toArabicDigits(registerUsername)} onChange={e=>setRegisterUsername(digits(e.target.value))} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
+            <input ref={registerUsernameInputRef} id="register-username" type="text" onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();registerDisplayNameInputRef.current?.focus()}}} value={toArabicDigits(registerUsername)} onChange={e=>setRegisterUsername(digits(e.target.value))} placeholder="ناوی بەکارهێنەر" autoComplete="username" required/>
+            <label>ناوی خوازراو</label>
+            <input ref={registerDisplayNameInputRef} id="register-display-name" type="text" onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();registerPasswordInputRef.current?.focus()}}} value={registerDisplayName} onChange={e=>setRegisterDisplayName(e.target.value)} placeholder="ناوی خوازراو" autoComplete="name" maxLength={100} required/>
             <label>وشەی نهێنی</label>
             <div className="password-field"><input data-password-field="true" ref={registerPasswordInputRef} dir="ltr" style={{textAlign:"left"}} type={showRegisterPassword ? "text" : "password"} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();registerConfirmPasswordInputRef.current?.focus()}}} value={registerPassword} onChange={e=>setRegisterPassword(e.target.value)} placeholder="وشەی نهێنی" autoComplete="new-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowRegisterPassword(v=>!v);window.requestAnimationFrame(()=>{registerPasswordInputRef.current?.focus();registerPasswordInputRef.current?.setSelectionRange(0,0)})}} aria-label={showRegisterPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"}>{showRegisterPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
             <label>دووبارەی وشەی نهێنی</label>
             <div className="password-field"><input data-password-field="true" ref={registerConfirmPasswordInputRef} dir="ltr" style={{textAlign:"left"}} type={showRegisterConfirm ? "text" : "password"} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form?.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus()}}} value={registerConfirmPassword} onChange={e=>setRegisterConfirmPassword(e.target.value)} placeholder="دووبارەی وشەی نهێنی" autoComplete="new-password" required/><button className="password-toggle" type="button" onClick={()=>{setShowRegisterConfirm(v=>!v);window.requestAnimationFrame(()=>{registerConfirmPasswordInputRef.current?.focus();registerConfirmPasswordInputRef.current?.setSelectionRange(0,0)})}} aria-label={showRegisterConfirm ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"}>{showRegisterConfirm ? <EyeOff size={17}/> : <Eye size={17}/>}</button></div>
             {registerPassword && registerConfirmPassword && registerPassword !== registerConfirmPassword && <p className="error">وشەی نهێنی و دووبارەکردنەوەکەی یەک ناگرنەوە.</p>}
             <button className="primary full login-submit" type="submit" disabled={registerBusy}>{registerBusy ? 'تکایە چاوەڕێ بکە...' : 'دروستکردنی هەژمار'}</button>
-            <button className="secondary full register-return" type="button" onClick={()=>{setRegisterOpen(false);setRegisterNotice('');setRegisterUsername('');setRegisterPassword('');setRegisterConfirmPassword('')}}>گەڕانەوە بۆ پەڕەی چوونەژوورەوە</button>
+            <button className="secondary full register-return" type="button" onClick={()=>{setRegisterOpen(false);setRegisterNotice('');setRegisterUsername('');setRegisterDisplayName('');setRegisterPassword('');setRegisterConfirmPassword('')}}>گەڕانەوە بۆ پەڕەی چوونەژوورەوە</button>
           </form>
         </> : <>
           <div className="login-form-heading">
@@ -570,7 +574,7 @@ export default function App() {
         <div className={registerNotice === 'success' ? 'register-alert-icon success-icon' : 'register-alert-icon'}><ShieldCheck size={28}/></div>
         <h2>سەرپەرشتیاری میلاكات</h2>
         <p className={registerNotice === 'success' ? 'register-alert-success' : 'register-alert-error'}>{registerNotice === 'success' ? 'دروستکردنی هەژمار سەرکەوتوو بوو.' : registerPassword !== registerConfirmPassword ? 'وشەی نهێنی و دووبارەکردنەوەکەی یەک ناگرنەوە.' : (registerErrorMessage || 'هەژمار دروستکردن سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')}</p>
-        <button type="button" className="primary full" onClick={()=>{const wasSuccess=registerNotice==='success';setRegisterNotice('');if(wasSuccess){setRegisterOpen(false);setUsername(registerUsername);setPassword('');setRegisterPassword('');setRegisterConfirmPassword('')}}}>باشە</button>
+        <button type="button" className="primary full" onClick={()=>{const wasSuccess=registerNotice==='success';setRegisterNotice('');if(wasSuccess){setRegisterOpen(false);setUsername(registerUsername);setPassword('');setRegisterUsername('');setRegisterDisplayName('');setRegisterPassword('');setRegisterConfirmPassword('')}}}>باشە</button>
       </section>
     </div>}
     {recoveryOpen && recoveryStage === 'request' && <div className="recovery-backdrop" role="presentation">
