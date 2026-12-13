@@ -51,28 +51,14 @@ function formatAppointmentDate(value: unknown) {
 function normalizeEmployeeSearchText(value: unknown) {
   return normalizeDigitText(toLatinDigits(value)).normalize('NFKC').replace(/\s+/g, ' ').trim()
 }
-function matchesEmployeeSearch(row: Employee, name: string, search: string, displayNumber: number) {
-  const query = normalizeEmployeeSearchText(search)
-  if (!query) return false
+function matchesEmployeeSearch(row: Employee, search: string) {
+  const query = toLatinDigits(normalizeEmployeeSearchText(search)).replace(/\s+/g, '')
+  if (!query || !/^\d+$/.test(query)) return false
   const data = row.form_data || {}
-  // Match the same displayed employee number used by the permanent/contract lists,
-  // as well as the stored employee number in either data location.
-  const employeeNumbers = [displayNumber, row.employee_no, data.employee_no]
-    .filter(value => value !== null && value !== undefined && String(value).trim() !== '')
-    .map(value => normalizeEmployeeSearchText(value).replace(/\s+/g, ''))
-  const compactQuery = query.replace(/\s+/g, '')
-  // The employee lists search the complete merged record, not just a subset
-  // of name columns. Preserve that behavior while also normalizing digits.
-  const searchableRecord = normalizeEmployeeSearchText(JSON.stringify({ ...row, ...data }))
-  const nameValues = ['full_name', 'first_name', 'second_name', 'third_name', 'fourth_name']
-    .flatMap(key => [row[key], data[key]])
-    .filter(value => value !== null && value !== undefined && String(value).trim() !== '')
-    .map(normalizeEmployeeSearchText)
-  nameValues.push(normalizeEmployeeSearchText(name))
-  if (/^\d+$/.test(compactQuery)) {
-    return employeeNumbers.some(employeeNo => employeeNo.includes(compactQuery))
-  }
-  return searchableRecord.includes(query) || nameValues.some(value => value.includes(query))
+  const employeeNumber = [row.employee_no, data.employee_no]
+    .find(value => value !== null && value !== undefined && String(value).trim() !== '')
+  const normalizedNumber = toLatinDigits(normalizeEmployeeSearchText(employeeNumber)).replace(/\s+/g, '')
+  return normalizedNumber.includes(query)
 }
 const fieldStyle: React.CSSProperties = {
   minWidth: 0, padding: '13px 14px', borderRadius: 12, border: '1px solid var(--border, #d9e0e8)',
@@ -123,51 +109,6 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
     const frame = window.requestAnimationFrame(() => searchInputRef.current?.focus())
     return () => window.cancelAnimationFrame(frame)
   }, [employmentType])
-  const displayNumbers = useMemo(() => {
-    const rankMap = new Map<string, number>()
-    const sorted = rows.slice().sort((a, b) => {
-      const getCode = (row: Employee) => {
-        const data = row.form_data || {}
-        const departmentId = row.department_id ?? data.department_id
-        return departments.find(item => String(item.id) === String(departmentId))?.main_code ?? ''
-      }
-      const integer = (value: unknown) => {
-        const raw = toLatinDigits(String(value ?? '').trim())
-        if (!/^\d+$/.test(raw)) return null
-        try { return BigInt(raw) } catch { return null }
-      }
-      const compareInteger = (left: unknown, right: unknown) => {
-        const l = integer(left), r = integer(right)
-        if (l === null && r !== null) return 1
-        if (r === null && l !== null) return -1
-        if (l !== null && r !== null && l !== r) return l < r ? -1 : 1
-        return 0
-      }
-      const value = (row: Employee, key: string) => row[key] ?? row.form_data?.[key] ?? ''
-      const codeA = String(value(a, 'main_code') || getCode(a)).trim()
-      const codeB = String(value(b, 'main_code') || getCode(b)).trim()
-      const certificateRank = (input: unknown) => {
-        const raw = String(input ?? '').normalize('NFKC').toLocaleLowerCase().replace(/[\u064B-\u065F\u0670]/g, '').replace(/[\sـ]+/g, ' ').trim()
-        const groups = [
-          ['دکتۆرا','دکتۆرای','دكتوراه'], ['ماستەر','ماجستير'], ['دبلۆمی باڵا','دبلوم عالي','دبلۆمی بەرز'],
-          ['بەکالۆریۆس','بكالوریوس','بكالوريوس'], ['دبلۆم','دبلوم'], ['ئامادەیی پیشەسازی','اعدادية صناعية','پیشەسازی'],
-          ['ئامادەیی بازرگانی','اعدادية تجارية','بازرگانی'], ['ئامادەیی گشتی','اعدادية عامة','گشتی'],
-          ['ئامادەیی کشتوکاڵی','اعدادية زراعية','کشتوکاڵی'], ['ئامادەیی خوێندنی ئیسلامی','اعدادية اسلامية','خوێندنی ئیسلامی'],
-          ['ناوەندی','متوسطة'], ['سەرەتایی','ابتدائية'], ['بێ بڕوانامە','بدون شهادة']
-        ]
-        if (!raw) return 12
-        const index = groups.findIndex(group => group.some(alias => raw === alias.normalize('NFKC').toLocaleLowerCase() || raw.includes(alias.normalize('NFKC').toLocaleLowerCase())))
-        return index < 0 ? 13 : index
-      }
-      return compareInteger(codeA, codeB) ||
-        certificateRank(value(a, 'certificate')) - certificateRank(value(b, 'certificate')) ||
-        compareInteger(value(a, 'employee_no'), value(b, 'employee_no')) ||
-        String(a.created_at || '').localeCompare(String(b.created_at || '')) ||
-        String(a.id || '').localeCompare(String(b.id || ''))
-    })
-    sorted.forEach((row, index) => rankMap.set(String(row.id), index + 1))
-    return rankMap
-  }, [rows, departments])
   const visible = useMemo(() => {
     const query = normalizeDigitText(toLatinDigits(search.trim())).toLocaleLowerCase()
     return rows.map(row => {
@@ -180,8 +121,8 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       const appointmentDate = row.employment_date ?? data.employment_date
       const parsed = parseDate(appointmentDate)
       return { row, mainCode: String(mainCode), departmentName: String(departmentName), name, appointmentDate: formatAppointmentDate(appointmentDate), duration: parsed ? calculateDuration(parsed, todayUtc) : null, hasDate: !!parsed }
-    }).filter(item => matchesEmployeeSearch(item.row, item.name, search, displayNumbers.get(String(item.row.id)) ?? 0))
-  }, [rows, departments, search, displayNumbers, todayUtc.getTime()])
+    }).filter(item => matchesEmployeeSearch(item.row, search))
+  }, [rows, departments, search, todayUtc.getTime()])
   const stopCopy = (event: React.ClipboardEvent | React.MouseEvent) => { event.preventDefault() }
   return <section className="panel module-panel" onCopy={stopCopy} onCut={stopCopy} onContextMenu={stopCopy} style={{padding:'clamp(16px, 2.4vw, 26px)', alignItems:'stretch', textAlign:'right', width:'100%'}}>
     <div style={{display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between', gap:14, marginBottom:20}}>
@@ -192,7 +133,7 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       <div style={{display:'flex', alignItems:'center', gap:8, border:'1px solid var(--border, #d9e0e8)', borderRadius:999, padding:'7px 12px', fontSize:12, color:'var(--muted, #7b8492)'}}><ShieldCheck size={15}/> تەنها بۆ بینین</div>
     </div>
     <div style={{display:'flex', flexWrap:'wrap', alignItems:'center', gap:12, marginBottom:20}}>
-      <div className="searchbox" style={{flex:'1 1 300px', maxWidth:560, margin:0}}><Search size={17}/><input ref={searchInputRef} value={search} onChange={event => setSearch(event.target.value)} placeholder="گەڕان تەنها بە ژمارە یان ناوی فەرمانبەر..."/></div>
+      <div className="searchbox" style={{flex:'1 1 300px', maxWidth:560, margin:0}}><Search size={17}/><input ref={searchInputRef} value={toArabicDigits(search)} onChange={event => setSearch(toLatinDigits(event.target.value).replace(/[^0-9]/g, ''))} inputMode="numeric" placeholder="گەڕان بە ژمارەی فەرمانبەر..."/></div>
       <button type="button" className="secondary" onClick={() => setSearch('')}><RefreshCw size={16}/> پاککردنەوەی گەڕان</button>
       <div style={{display:'flex', alignItems:'center', gap:7, color:'var(--muted, #7b8492)', fontSize:13, marginInlineStart:'auto'}}><Users size={16}/> ژمارە: <strong style={{color:'var(--text, inherit)'}}>{loading ? '…' : visible.length}</strong></div>
     </div>
@@ -201,7 +142,7 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       {visible.map((item, index) => <article key={item.row.id || index} style={{width:'100%', boxSizing:'border-box', border:'1px solid var(--border, #d9e0e8)', borderRadius:16, padding:'17px 19px', background:'var(--surface, transparent)', boxShadow:'0 5px 18px rgba(20,35,55,.045)', userSelect:'none', WebkitUserSelect:'none'}} onCopy={stopCopy} onCut={stopCopy} onContextMenu={stopCopy}>
         <div style={{display:'flex', alignItems:'center', gap:10, marginBottom:13, paddingBottom:12, borderBottom:'1px solid var(--border, #d9e0e8)'}}>
           <div style={{width:38, height:38, flex:'0 0 38px', borderRadius:12, display:'grid', placeItems:'center', background:'var(--primary-soft, rgba(59,130,246,.12))', color:'var(--primary, #3977c8)'}}><UserRound size={19}/></div>
-          <div style={{minWidth:0, flex:1}}><div style={{fontWeight:800, fontSize:15, overflowWrap:'anywhere'}}>{item.name || 'ناوی فەرمانبەر تۆمار نەکراوە'}</div><div className="muted" style={{fontSize:12, marginTop:3}}>ژمارەی فەرمانبەر: {item.row.employee_no || '—'}</div></div>
+          <div style={{minWidth:0, flex:1}}><div style={{fontWeight:800, fontSize:15, overflowWrap:'anywhere'}}>{item.name || 'ناوی فەرمانبەر تۆمار نەکراوە'}</div><div className="muted" style={{fontSize:12, marginTop:3}}>ژمارەی فەرمانبەر: {item.row.employee_no || item.row.form_data?.employee_no || '—'}</div></div>
           <span style={{display:'inline-flex', alignItems:'center', gap:5, color:'var(--muted, #7b8492)', fontSize:11, whiteSpace:'nowrap'}}><LockKeyhole size={13}/> قوفڵکراو</span>
         </div>
         <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 165px), 1fr))', gap:10}}>
