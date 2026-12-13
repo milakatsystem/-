@@ -6,7 +6,7 @@ type Parts = { years: number; months: number; days: number; totalDays: number }
 
 function parseDate(value: string): Date | null {
   const normalized = toLatinDigits(value).trim()
-  const match = normalized.match(/^(\d{4})\\/(\d{1,2})\\/(\d{1,2})$/)
+  const match = normalized.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
   if (!match) return null
   const year = Number(match[1]), month = Number(match[2]), day = Number(match[3])
   const date = new Date(Date.UTC(year, month - 1, day))
