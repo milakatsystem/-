@@ -40,6 +40,23 @@ function employeeName(row: Employee) {
   if (direct) return String(direct)
   return ['first_name','second_name','third_name','fourth_name'].map(key => row[key] || data[key]).filter(Boolean).join(' ')
 }
+function formatAppointmentDate(value: unknown) {
+  const parsed = parseDate(value)
+  if (!parsed) return ''
+  const year = String(parsed.getUTCFullYear()).padStart(4, '0')
+  const month = String(parsed.getUTCMonth() + 1).padStart(2, '0')
+  const day = String(parsed.getUTCDate()).padStart(2, '0')
+  return `${year}/${month}/${day}`
+}
+function matchesEmployeeSearch(row: Employee, name: string, search: string) {
+  const query = normalizeDigitText(toLatinDigits(search)).trim()
+  if (!query) return false
+  const employeeNo = normalizeDigitText(toLatinDigits(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\\s+/g, '')
+  if (/^\\d+$/.test(query.replace(/\\s+/g, ''))) {
+    return employeeNo === query.replace(/\\s+/g, '')
+  }
+  return normalizeDigitText(name).includes(query)
+}
 const fieldStyle: React.CSSProperties = {
   minWidth: 0, padding: '13px 14px', borderRadius: 12, border: '1px solid var(--border, #d9e0e8)',
   background: 'var(--surface-secondary, rgba(120,130,150,.07))', display: 'flex', flexDirection: 'column',
@@ -94,8 +111,8 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       const name = employeeName(row)
       const appointmentDate = row.employment_date ?? data.employment_date
       const parsed = parseDate(appointmentDate)
-      return { row, mainCode: String(mainCode), departmentName: String(departmentName), name, appointmentDate: String(appointmentDate || ''), duration: parsed ? calculateDuration(parsed, todayUtc) : null, hasDate: !!parsed }
-    }).filter(item => !!query && normalizeDigitText(toLatinDigits([item.row.employee_no, item.name].join(' '))).toLocaleLowerCase().includes(query))
+      return { row, mainCode: String(mainCode), departmentName: String(departmentName), name, appointmentDate: formatAppointmentDate(appointmentDate), duration: parsed ? calculateDuration(parsed, todayUtc) : null, hasDate: !!parsed }
+    }).filter(item => matchesEmployeeSearch(item.row, item.name, search))
   }, [rows, departments, search, todayUtc.getTime()])
   const stopCopy = (event: React.ClipboardEvent | React.MouseEvent) => { event.preventDefault() }
   return <section className="panel module-panel" onCopy={stopCopy} onCut={stopCopy} onContextMenu={stopCopy} style={{padding:'clamp(16px, 2.4vw, 26px)', alignItems:'stretch', textAlign:'right', width:'100%'}}>
