@@ -51,58 +51,13 @@ function formatAppointmentDate(value: unknown) {
 function normalizeEmployeeSearchText(value: unknown) {
   return normalizeDigitText(toLatinDigits(value)).normalize('NFKC').replace(/\s+/g, ' ').trim()
 }
-const employeeCertificateGroups = [
-  ['دکتۆرا','دکتۆرای','دكتوراه'],
-  ['ماستەر','ماجستير'],
-  ['دبلۆمی باڵا','دبلوم عالي','دبلۆمی بەرز'],
-  ['بەکالۆریۆس','بكالوریوس','بكالوريوس'],
-  ['دبلۆم','دبلوم'],
-  ['ئامادەیی پیشەسازی','اعدادية صناعية','پیشەسازی'],
-  ['ئامادەیی بازرگانی','اعدادية تجارية','بازرگانی'],
-  ['ئامادەیی گشتی','اعدادية عامة','گشتی'],
-  ['ئامادەیی کشتوکاڵی','اعدادية زراعية','کشتوکاڵی'],
-  ['ئامادەیی خوێندنی ئیسلامی','اعدادية اسلامية','خوێندنی ئیسلامی'],
-  ['ناوەندی','متوسطة'],
-  ['سەرەتایی','ابتدائية'],
-  ['بێ بڕوانامە','بدون شهادة']
-]
-function employeeInteger(value: unknown): bigint | null {
-  const raw = toLatinDigits(String(value ?? '').normalize('NFKC').trim())
-  if (!/^\\d+$/.test(raw)) return null
-  try { return BigInt(raw) } catch { return null }
-}
-function employeeCertificateRank(value: unknown) {
-  const normalize = (input: unknown) => String(input ?? '').normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g, '').replace(/[\\sـ]+/g, ' ').trim()
-  const raw = normalize(value)
-  if (!raw) return 12
-  const index = employeeCertificateGroups.findIndex(group => group.some(alias => {
-    const normalized = normalize(alias)
-    return raw === normalized || raw.includes(normalized)
-  }))
-  return index < 0 ? 13 : index
-}
-function employeeNumberRanks(rows: Employee[], departments: Employee[]) {
-  const departmentCodes = new Map(departments.map(department => [String(department.id), department.main_code]))
-  const value = (row: Employee, key: string) => row[key] ?? row.form_data?.[key] ?? ''
-  const compareInteger = (left: unknown, right: unknown) => {
-    const a = employeeInteger(left), b = employeeInteger(right)
-    if (a === null && b !== null) return 1
-    if (b === null && a !== null) return -1
-    if (a !== null && b !== null && a !== b) return a < b ? -1 : 1
-    return 0
-  }
-  const sorted = rows.slice().sort((a, b) => {
-    const departmentCode = (row: Employee) => {
-      const direct = value(row, 'main_code')
-      return String(direct ?? '').trim() !== '' ? direct : departmentCodes.get(String(row.department_id ?? row.form_data?.department_id)) ?? ''
-    }
-    return compareInteger(departmentCode(a), departmentCode(b))
-      || employeeCertificateRank(value(a, 'certificate')) - employeeCertificateRank(value(b, 'certificate'))
-      || compareInteger(value(a, 'employee_no'), value(b, 'employee_no'))
-      || String(a.created_at || '').localeCompare(String(b.created_at || ''))
-      || String(a.id || '').localeCompare(String(b.id || ''))
-  })
-  return new Map(sorted.map((row, index) => [String(row.id), String(index + 1)]))
+function matchesEmployeeSearch(row: Employee, search: string) {
+  const query = normalizeDigitText(toLatinDigits(search)).replace(/\\s+/g, '')
+  if (!query || !/^\\d+$/.test(query)) return false
+  const data = row.form_data || {}
+  const employeeNumber = row.employee_no ?? data.employee_no ?? ''
+  const normalizedNumber = normalizeDigitText(toLatinDigits(employeeNumber)).replace(/\\s+/g, '')
+  return normalizedNumber.includes(query)
 }
 
 const fieldStyle: React.CSSProperties = {
@@ -154,9 +109,7 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
     const frame = window.requestAnimationFrame(() => searchInputRef.current?.focus())
     return () => window.cancelAnimationFrame(frame)
   }, [employmentType])
-  const employeeNumbers = useMemo(() => employeeNumberRanks(rows, departments), [rows, departments])
   const visible = useMemo(() => {
-    const query = normalizeDigitText(toLatinDigits(search.trim())).replace(/\\s+/g, '')
     return rows.map(row => {
       const data = row.form_data || {}
       const departmentId = row.department_id ?? data.department_id
@@ -166,9 +119,10 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       const name = employeeName(row)
       const appointmentDate = row.employment_date ?? data.employment_date
       const parsed = parseDate(appointmentDate)
-      return { row, employeeNumber: employeeNumbers.get(String(row.id)) || '', mainCode: String(mainCode), departmentName: String(departmentName), name, appointmentDate: formatAppointmentDate(appointmentDate), duration: parsed ? calculateDuration(parsed, todayUtc) : null, hasDate: !!parsed }
-    }).filter(item => item.hasDate && (!query || item.employeeNumber === query))
-  }, [rows, departments, employeeNumbers, search, todayUtc.getTime()])
+      const employeeNumber = row.employee_no ?? data.employee_no ?? ''
+      return { row, employeeNumber: String(employeeNumber), mainCode: String(mainCode), departmentName: String(departmentName), name, appointmentDate: formatAppointmentDate(appointmentDate), duration: parsed ? calculateDuration(parsed, todayUtc) : null, hasDate: !!parsed }
+    }).filter(item => item.hasDate && matchesEmployeeSearch(item.row, search))
+  }, [rows, departments, search, todayUtc.getTime()])
   const stopCopy = (event: React.ClipboardEvent | React.MouseEvent) => { event.preventDefault() }
   return <section className="panel module-panel" onCopy={stopCopy} onCut={stopCopy} onContextMenu={stopCopy} style={{padding:'clamp(16px, 2.4vw, 26px)', alignItems:'stretch', textAlign:'right', width:'100%'}}>
     <div style={{display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between', gap:14, marginBottom:20}}>
