@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
+import type { FormEvent } from 'react'
 import { supabase } from './lib/supabase'
 
 type ManagedUser = { user_id: string; username: string; display_name: string }
@@ -63,11 +64,16 @@ export default function AdminUserMonitoring() {
     if (failure) {
       setError(failure)
     } else {
-      setMessage('وشەی نهێنیی نوێ بە سەرکەوتوویی پاشەکەوت کرا.')
+      setMessage('وشەی نهێنی بە سەرکەوتوویی نوێکرایەوە.')
       setPasswords(current => ({ ...current, [userId]: '' }))
       setVisiblePasswords(current => ({ ...current, [userId]: false }))
     }
     setSavingUserId('')
+  }
+
+  function submitPassword(event: FormEvent<HTMLFormElement>, userId: string) {
+    event.preventDefault()
+    void saveNewPassword(userId)
   }
 
   return <section className="panel admin-user-monitoring" dir="rtl">
@@ -76,15 +82,15 @@ export default function AdminUserMonitoring() {
     {message && <p className="success">{message}</p>}
     {loading ? <p className="muted">لیستی بەکارهێنەران بار دەکرێت...</p> : <div className="admin-monitoring-table-wrap">
       <table className="admin-monitoring-table">
-        <thead><tr><th>ژمارە</th><th>ناوی بەکارهێنەر</th><th>ناوی خوازراو</th><th>وشەی نهێنیی نوێ</th></tr></thead>
+        <thead><tr><th>ژمارە</th><th>ناوی بەکارهێنەر</th><th>ناوی خوازراو</th><th>وشەی نهێنی</th></tr></thead>
         <tbody>
           {users.map((u, index) => <tr key={u.user_id}>
             <td className="monitoring-number">{index + 1}</td>
             <td>{u.username}</td>
             <td>{u.display_name || '—'}</td>
             <td>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 250 }}>
-                <div className="password-field" style={{ flex: 1, minWidth: 0 }}>
+              <form onSubmit={event => submitPassword(event, u.user_id)} style={{ minWidth: 220 }}>
+                <div className="password-field">
                   <input
                     data-password-field="true"
                     dir="ltr"
@@ -94,7 +100,8 @@ export default function AdminUserMonitoring() {
                     onChange={event => setPasswords(current => ({ ...current, [u.user_id]: event.target.value }))}
                     placeholder="وشەی نهێنیی نوێ بنووسە"
                     autoComplete="new-password"
-                    aria-label={`وشەی نهێنیی نوێ بۆ ${u.username}`}
+                    aria-label={`وشەی نهێنی بۆ ${u.username}`}
+                    disabled={!!savingUserId}
                   />
                   <button
                     className="password-toggle"
@@ -106,15 +113,11 @@ export default function AdminUserMonitoring() {
                     {visiblePasswords[u.user_id] ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
-                <button
-                  className="primary"
-                  type="button"
-                  disabled={!passwords[u.user_id] || !!savingUserId}
-                  onClick={() => void saveNewPassword(u.user_id)}
-                >
-                  {savingUserId === u.user_id ? 'پاشەکەوت دەکرێت...' : 'پاشەکەوت'}
+                <button type="submit" disabled={!passwords[u.user_id] || !!savingUserId} style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }}>
+                  پاشەکەوتکردنی وشەی نهێنی
                 </button>
-              </div>
+                {savingUserId === u.user_id && <small className="muted">پاشەکەوت دەکرێت...</small>}
+              </form>
             </td>
           </tr>)}
           {!users.length && <tr><td colSpan={4} className="muted">هیچ بەکارهێنەرێک تۆمار نەکراوە.</td></tr>}
