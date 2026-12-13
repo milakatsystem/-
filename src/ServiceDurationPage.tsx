@@ -51,13 +51,51 @@ function formatAppointmentDate(value: unknown) {
 function normalizeEmployeeSearchText(value: unknown) {
   return normalizeDigitText(toLatinDigits(value)).normalize('NFKC').replace(/\s+/g, ' ').trim()
 }
-function matchesEmployeeSearch(row: Employee, search: string) {
-  const query = normalizeDigitText(toLatinDigits(search)).replace(/\s+/g, '')
-  if (!query || !/^\d+$/.test(query)) return false
-  const data = row.form_data || {}
-  const employeeNumber = row.employee_no ?? data.employee_no ?? ''
-  const normalizedNumber = normalizeDigitText(toLatinDigits(employeeNumber)).replace(/\s+/g, '')
-  return normalizedNumber === query
+const certificateGroups = [
+  ['دکتۆرا','دکتۆرای','دكتوراه'], ['ماستەر','ماجستير'], ['دبلۆمی باڵا','دبلوم عالي','دبلۆمی بەرز'],
+  ['بەکالۆریۆس','بكالوریوس','بكالوريوس'], ['دبلۆم','دبلوم'], ['ئامادەیی پیشەسازی','اعدادية صناعية','پیشەسازی'],
+  ['ئامادەیی بازرگانی','اعدادية تجارية','بازرگانی'], ['ئامادەیی گشتی','اعدادية عامة','گشتی'],
+  ['ئامادەیی کشتوکاڵی','اعدادية زراعية','کشتوکاڵی'], ['ئامادەیی خوێندنی ئیسلامی','اعدادية اسلامية','خوێندنی ئیسلامی'],
+  ['ناوەندی','متوسطة'], ['سەرەتایی','ابتدائية'], ['بێ بڕوانامە','بدون شهادة']
+]
+function employeeValue(row: Employee, key: string) {
+  return row?.[key] ?? row?.form_data?.[key] ?? ''
+}
+function integerValue(value: unknown): bigint | null {
+  const raw = toLatinDigits(String(value ?? '').normalize('NFKC').trim())
+  if (!/^\\d+$/.test(raw)) return null
+  try { return BigInt(raw) } catch { return null }
+}
+function certificateRank(value: unknown) {
+  const raw = String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g, '').replace(/[\\sـ]+/g, ' ').trim()
+  if (!raw) return 12
+  const index = certificateGroups.findIndex(group => group.some(alias => {
+    const normalized = alias.normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g, '').replace(/[\\sـ]+/g, ' ').trim()
+    return raw === normalized || raw.includes(normalized)
+  }))
+  return index < 0 ? 13 : index
+}
+function compareEmployeeRows(a: Employee, b: Employee, departmentCode: (row: Employee) => unknown) {
+  const code = (row: Employee) => {
+    const direct = employeeValue(row, 'main_code')
+    return String(direct ?? '').trim() !== '' ? direct : departmentCode(row)
+  }
+  const compareInteger = (left: unknown, right: unknown) => {
+    const l = integerValue(left), r = integerValue(right)
+    if (l === null && r !== null) return 1
+    if (r === null && l !== null) return -1
+    if (l !== null && r !== null && l !== r) return l < r ? -1 : 1
+    return 0
+  }
+  return compareInteger(code(a), code(b))
+    || certificateRank(employeeValue(a, 'certificate')) - certificateRank(employeeValue(b, 'certificate'))
+    || compareInteger(employeeValue(a, 'employee_no'), employeeValue(b, 'employee_no'))
+    || String(a.created_at || '').localeCompare(String(b.created_at || ''))
+    || String(a.id || '').localeCompare(String(b.id || ''))
+}
+function matchesEmployeeSearch(displayNumber: number, search: string) {
+  const query = toLatinDigits(search).replace(/\\s+/g, '')
+  return !!query && /^\\d+$/.test(query) && String(displayNumber) === query
 }
 
 const fieldStyle: React.CSSProperties = {
@@ -110,7 +148,13 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
     return () => window.cancelAnimationFrame(frame)
   }, [employmentType])
   const visible = useMemo(() => {
-    return rows.map(row => {
+    const departmentCode = (row: Employee) => {
+      const data = row.form_data || {}
+      const departmentId = row.department_id ?? data.department_id
+      return departments.find(item => String(item.id) === String(departmentId))?.main_code ?? ''
+    }
+    const orderedRows = rows.slice().sort((a, b) => compareEmployeeRows(a, b, departmentCode))
+    return orderedRows.map((row, index) => {
       const data = row.form_data || {}
       const departmentId = row.department_id ?? data.department_id
       const department = departments.find(item => String(item.id) === String(departmentId))
@@ -119,9 +163,9 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       const name = employeeName(row)
       const appointmentDate = row.employment_date ?? data.employment_date
       const parsed = parseDate(appointmentDate)
-      const employeeNumber = row.employee_no ?? data.employee_no ?? ''
-      return { row, employeeNumber: String(employeeNumber), mainCode: String(mainCode), departmentName: String(departmentName), name, appointmentDate: formatAppointmentDate(appointmentDate), duration: parsed ? calculateDuration(parsed, todayUtc) : null, hasDate: !!parsed }
-    }).filter(item => item.hasDate && matchesEmployeeSearch(item.row, search))
+      const employeeNumber = index + 1
+      return { row, employeeNumber: String(employeeNumber), mainCode: String(mainCode), departmentName: String(departmentName), name, appointmentDate: formatAppointmentDate(appointmentDate), duration: parsed ? calculateDuration(parsed, todayUtc) : null, hasDate: !!parsed, displayNumber: employeeNumber }
+    }).filter(item => item.hasDate && matchesEmployeeSearch(item.displayNumber, search))
   }, [rows, departments, search, todayUtc.getTime()])
   const stopCopy = (event: React.ClipboardEvent | React.MouseEvent) => { event.preventDefault() }
   return <section className="panel module-panel" onCopy={stopCopy} onCut={stopCopy} onContextMenu={stopCopy} style={{padding:'clamp(16px, 2.4vw, 26px)', alignItems:'stretch', textAlign:'right', width:'100%'}}>
