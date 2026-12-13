@@ -93,17 +93,15 @@ export default function AgeDurationPage() {
   }
   const handleDateKeyDown = (event: React.KeyboardEvent<HTMLInputElement>, value: string, setValue: (value: string) => void, next?: HTMLInputElement | null) => {
     if (event.key !== 'Enter') return
+    event.preventDefault()
     const normalized = normalizeDateInput(value)
-    if (normalized) {
-      event.preventDefault()
-      setValue(normalized)
-      next?.focus()
-    }
+    if (normalized) setValue(normalized)
+    next?.focus()
   }
   const result = useMemo(() => {
     if (!fromDate.trim() || !toDate.trim()) return { value: null as Parts | null, error: '' }
     const start = parseDate(fromDate), end = parseDate(toDate)
-    if (!start || !end) return { value: null, error: 'تکایە هەردوو بەروارەکە بە شێوەی YYYY/MM/DD و بەرواری دروست بنووسە.' }
+    if (!start || !end) return { value: null, error: 'تکایە هەردوو بەروارەکە بە شێوەی 2026/12/14 و بەرواری دروست بنووسە.' }
     if (start > end) return { value: null, error: 'بەرواری دووەم دەبێت یەکسان یان دوای بەرواری یەکەم بێت.' }
     return { value: calculate(start, end), error: '' }
   }, [fromDate, toDate])
@@ -121,11 +119,11 @@ export default function AgeDurationPage() {
       <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap:15}}>
         <label style={{display:'flex', flexDirection:'column', gap:8, fontWeight:700}}>
           <span>لە ڕێکەوتی</span>
-          <input ref={fromDateInputRef} type="text" inputMode="numeric" autoComplete="off" placeholder="YYYY/MM/DD" aria-label="لە ڕێکەوتی" value={fromDate} onChange={event=>handleFromDateChange(event.target.value)} onBlur={()=>{const normalized=normalizeDateInput(fromDate);if(normalized)setFromDate(normalized)}} onKeyDown={event=>handleDateKeyDown(event,fromDate,setFromDate,toDateInputRef.current)} style={inputStyle}/>
+          <input ref={fromDateInputRef} type="text" inputMode="numeric" autoComplete="off" placeholder="2026/12/14" aria-label="لە ڕێکەوتی" value={fromDate} onChange={event=>handleFromDateChange(event.target.value)} onBlur={()=>{const normalized=normalizeDateInput(fromDate);if(normalized)setFromDate(normalized)}} onKeyDown={event=>handleDateKeyDown(event,fromDate,setFromDate,toDateInputRef.current)} style={inputStyle}/>
         </label>
         <label style={{display:'flex', flexDirection:'column', gap:8, fontWeight:700}}>
           <span>بۆ ڕێکەوتی</span>
-          <input ref={toDateInputRef} type="text" inputMode="numeric" autoComplete="off" placeholder="YYYY/MM/DD" aria-label="بۆ ڕێکەوتی" value={toDate} onChange={event=>handleToDateChange(event.target.value)} onBlur={()=>{const normalized=normalizeDateInput(toDate);if(normalized)setToDate(normalized)}} onKeyDown={event=>handleDateKeyDown(event,toDate,setToDate)} style={inputStyle}/>
+          <input ref={toDateInputRef} type="text" inputMode="numeric" autoComplete="off" placeholder="2026/12/14" aria-label="بۆ ڕێکەوتی" value={toDate} onChange={event=>handleToDateChange(event.target.value)} onBlur={()=>{const normalized=normalizeDateInput(toDate);if(normalized)setToDate(normalized)}} onKeyDown={event=>handleDateKeyDown(event,toDate,setToDate)} style={inputStyle}/>
         </label>
       </div>
       {result.error && <p className="error" role="alert" style={{marginTop:15}}>{result.error}</p>}
