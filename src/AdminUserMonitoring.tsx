@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type ManagedUser = { user_id: string; username: string; display_name: string }
@@ -8,6 +9,7 @@ export default function AdminUserMonitoring() {
   const [users, setUsers] = useState<ManagedUser[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({})
 
   async function load() {
     if (!supabase) {
@@ -41,24 +43,36 @@ export default function AdminUserMonitoring() {
     {error && <p className="error">{error}</p>}
     {loading ? <p className="muted">لیستی بەکارهێنەران بار دەکرێت...</p> : <div className="admin-monitoring-table-wrap">
       <table className="admin-monitoring-table">
-        <thead><tr><th>ژمارە</th><th>ناوی بەکارهێنەر</th><th>ناوی خوازراو</th><th>دۆخی وشەی نهێنی</th></tr></thead>
+        <thead><tr><th>ژمارە</th><th>ناوی بەکارهێنەر</th><th>ناوی خوازراو</th><th>وشەی نهێنی بەکارهێنەر</th></tr></thead>
         <tbody>
           {users.map((u, index) => <tr key={u.user_id}>
             <td className="monitoring-number">{index + 1}</td>
             <td>{u.username}</td>
             <td>{u.display_name || '—'}</td>
             <td>
-              <input
-                data-password-field="true"
-                dir="ltr"
-                style={{textAlign:'left',minWidth:220}}
-                type="text"
-                value="وشەی نهێنی بە شێوەی پارێزراو هەڵگیراوە"
-                readOnly
-                aria-label={`دۆخی وشەی نهێنی بۆ ${u.username}`}
-              />
+              <div className="password-field" style={{minWidth:220}}>
+                <input
+                  data-password-field="true"
+                  dir="ltr"
+                  style={{textAlign:'left'}}
+                  type={visiblePasswords[u.user_id] ? 'text' : 'password'}
+                  value=""
+                  placeholder="وشەی نهێنی لێرە پیشان نادرێت"
+                  readOnly
+                  aria-label={`وشەی نهێنی بەکارهێنەر ${u.username}`}
+                />
+                <button
+                  className="password-toggle"
+                  type="button"
+                  onClick={() => setVisiblePasswords(current => ({...current, [u.user_id]: !current[u.user_id]}))}
+                  aria-label={visiblePasswords[u.user_id] ? 'شاردنەوەی وشەی نهێنی' : 'نیشاندانی وشەی نهێنی'}
+                  title={visiblePasswords[u.user_id] ? 'شاردنەوە' : 'نیشاندان'}
+                >
+                  {visiblePasswords[u.user_id] ? <EyeOff size={16}/> : <Eye size={16}/>}
+                </button>
+              </div>
               <small className="muted" style={{display:'block',marginTop:5}}>
-                وشەی ڕەسەن ناتوانرێت پیشان بدرێت؛ هیچ گۆڕانکارییەک لە وشەی نهێنی ئەم بەشەوە ناکرێت.
+                وشەی نهێنیی ڕەسەن لەم بەشەدا بەردەست نییە.
               </small>
             </td>
           </tr>)}
