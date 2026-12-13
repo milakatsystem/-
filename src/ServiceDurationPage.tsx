@@ -63,11 +63,11 @@ function employeeValue(row: Employee, key: string) {
 }
 function integerValue(value: unknown): bigint | null {
   const raw = toLatinDigits(String(value ?? '').normalize('NFKC').trim())
-  if (!/^\\d+$/.test(raw)) return null
+  if (!/^\d+$/.test(raw)) return null
   try { return BigInt(raw) } catch { return null }
 }
 function certificateRank(value: unknown) {
-  const raw = String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g, '').replace(/[\\sـ]+/g, ' ').trim()
+  const raw = String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/[\u064B-\u065F\u0670]/g, '').replace(/[\sـ]+/g, ' ').trim()
   if (!raw) return 12
   const index = certificateGroups.findIndex(group => group.some(alias => {
     const normalized = alias.normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g, '').replace(/[\\sـ]+/g, ' ').trim()
