@@ -52,11 +52,11 @@ function normalizeEmployeeSearchText(value: unknown) {
   return normalizeDigitText(toLatinDigits(value)).normalize('NFKC').replace(/\s+/g, ' ').trim()
 }
 function matchesEmployeeSearch(row: Employee, search: string) {
-  const query = normalizeDigitText(toLatinDigits(search)).replace(/\\s+/g, '')
-  if (!query || !/^\\d+$/.test(query)) return false
+  const query = normalizeDigitText(toLatinDigits(search)).replace(/\s+/g, '')
+  if (!query || !/^\d+$/.test(query)) return false
   const data = row.form_data || {}
   const employeeNumber = row.employee_no ?? data.employee_no ?? ''
-  const normalizedNumber = normalizeDigitText(toLatinDigits(employeeNumber)).replace(/\\s+/g, '')
+  const normalizedNumber = normalizeDigitText(toLatinDigits(employeeNumber)).replace(/\s+/g, '')
   return normalizedNumber === query
 }
 
