@@ -95,7 +95,7 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       const appointmentDate = row.employment_date ?? data.employment_date
       const parsed = parseDate(appointmentDate)
       return { row, mainCode: String(mainCode), departmentName: String(departmentName), name, appointmentDate: String(appointmentDate || ''), duration: parsed ? calculateDuration(parsed, todayUtc) : null, hasDate: !!parsed }
-    }).filter(item => !query || normalizeDigitText(toLatinDigits([item.row.employee_no, item.name].join(' '))).toLocaleLowerCase().includes(query))
+    }).filter(item => !!query && normalizeDigitText(toLatinDigits([item.row.employee_no, item.name].join(' '))).toLocaleLowerCase().includes(query))
   }, [rows, departments, search, todayUtc.getTime()])
   const stopCopy = (event: React.ClipboardEvent | React.MouseEvent) => { event.preventDefault() }
   return <section className="panel module-panel" onCopy={stopCopy} onCut={stopCopy} onContextMenu={stopCopy} style={{padding:'clamp(16px, 2.4vw, 26px)'}}>
@@ -112,14 +112,14 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       <div style={{display:'flex', alignItems:'center', gap:7, color:'var(--muted, #7b8492)', fontSize:13, marginInlineStart:'auto'}}><Users size={16}/> ژمارە: <strong style={{color:'var(--text, inherit)'}}>{loading ? '…' : visible.length}</strong></div>
     </div>
     {error && <p className="error">{error}</p>}
-    {loading ? <div style={{padding:30, textAlign:'center'}} className="muted">بارکردنی زانیارییەکان...</div> : <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 440px), 1fr))', gap:16}}>
-      {visible.map((item, index) => <article key={item.row.id || index} style={{border:'1px solid var(--border, #d9e0e8)', borderRadius:16, padding:15, background:'var(--surface, transparent)', boxShadow:'0 5px 18px rgba(20,35,55,.045)', userSelect:'none', WebkitUserSelect:'none'}} onCopy={stopCopy} onCut={stopCopy} onContextMenu={stopCopy}>
+    {loading ? <div style={{padding:30, textAlign:'center'}} className="muted">بارکردنی زانیارییەکان...</div> : !search.trim() ? <div className="muted" style={{padding:'34px 20px', textAlign:'center', border:'1px dashed var(--border, #d9e0e8)', borderRadius:14, background:'var(--surface-secondary, rgba(120,130,150,.035))'}}><Search size={25} style={{marginBottom:9, opacity:.65}}/><div style={{fontWeight:700, marginBottom:5}}>زانیاری فەرمانبەران لێرە نیشان نادرێت</div><div style={{fontSize:13}}>بۆ بینینی کارتی فەرمانبەر، ژمارە یان ناوی فەرمانبەر بگەڕێ.</div></div> : <div style={{display:'grid', gridTemplateColumns:'minmax(0, 1fr)', gap:14}}>
+      {visible.map((item, index) => <article key={item.row.id || index} style={{width:'100%', boxSizing:'border-box', border:'1px solid var(--border, #d9e0e8)', borderRadius:16, padding:'17px 19px', background:'var(--surface, transparent)', boxShadow:'0 5px 18px rgba(20,35,55,.045)', userSelect:'none', WebkitUserSelect:'none'}} onCopy={stopCopy} onCut={stopCopy} onContextMenu={stopCopy}>
         <div style={{display:'flex', alignItems:'center', gap:10, marginBottom:13, paddingBottom:12, borderBottom:'1px solid var(--border, #d9e0e8)'}}>
           <div style={{width:38, height:38, flex:'0 0 38px', borderRadius:12, display:'grid', placeItems:'center', background:'var(--primary-soft, rgba(59,130,246,.12))', color:'var(--primary, #3977c8)'}}><UserRound size={19}/></div>
           <div style={{minWidth:0, flex:1}}><div style={{fontWeight:800, fontSize:15, overflowWrap:'anywhere'}}>{item.name || 'ناوی فەرمانبەر تۆمار نەکراوە'}</div><div className="muted" style={{fontSize:12, marginTop:3}}>ژمارەی فەرمانبەر: {item.row.employee_no || '—'}</div></div>
           <span style={{display:'inline-flex', alignItems:'center', gap:5, color:'var(--muted, #7b8492)', fontSize:11, whiteSpace:'nowrap'}}><LockKeyhole size={13}/> قوفڵکراو</span>
         </div>
-        <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(135px, 1fr))', gap:9}}>
+        <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 165px), 1fr))', gap:10}}>
           <InfoField label="کۆدی سەرەکی" value={item.mainCode} icon={<Hash size={14}/>}/>
           <InfoField label="ناوی فەرمانگە" value={item.departmentName} icon={<Building2 size={14}/>}/>
           <InfoField label="ناوی چواری فەرمانبەر" value={item.name} icon={<UserRound size={14}/>}/>
@@ -129,7 +129,7 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
           <InfoField label="رۆژ" value={item.duration ? item.duration.days : '—'} icon={<Clock3 size={14}/>}/>
         </div>
       </article>)}
-      {!visible.length && <div className="muted" style={{gridColumn:'1 / -1', padding:30, textAlign:'center', border:'1px dashed var(--border, #d9e0e8)', borderRadius:14}}>{search ? 'هیچ فەرمانبەرێک نەدۆزرایەوە.' : 'هیچ فەرمانبەرێک تۆمار نەکراوە.'}</div>}
+      {!visible.length && <div className="muted" style={{gridColumn:'1 / -1', padding:30, textAlign:'center', border:'1px dashed var(--border, #d9e0e8)', borderRadius:14}}>هیچ فەرمانبەرێک بەو زانیارییە نەدۆزرایەوە.</div>}
     </div>}
     <div style={{display:'flex', alignItems:'center', gap:7, marginTop:18, fontSize:12, color:'var(--muted, #7b8492)'}}><LockKeyhole size={14}/> خانەکانی زانیاری تەنها بۆ خوێندنەوەن؛ دەستکاری و کۆپییان ناكرێت.</div>
   </section>
