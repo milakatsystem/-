@@ -70,7 +70,7 @@ function certificateRank(value: unknown) {
   const raw = String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/[\u064B-\u065F\u0670]/g, '').replace(/[\sـ]+/g, ' ').trim()
   if (!raw) return 12
   const index = certificateGroups.findIndex(group => group.some(alias => {
-    const normalized = alias.normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g, '').replace(/[\\sـ]+/g, ' ').trim()
+    const normalized = alias.normalize('NFKC').toLocaleLowerCase().replace(/[\u064B-\u065F\u0670]/g, '').replace(/[\sـ]+/g, ' ').trim()
     return raw === normalized || raw.includes(normalized)
   }))
   return index < 0 ? 13 : index
