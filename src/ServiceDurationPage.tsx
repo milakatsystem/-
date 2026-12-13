@@ -57,7 +57,7 @@ function matchesEmployeeSearch(row: Employee, search: string) {
   const data = row.form_data || {}
   const employeeNumber = row.employee_no ?? data.employee_no ?? ''
   const normalizedNumber = normalizeDigitText(toLatinDigits(employeeNumber)).replace(/\s+/g, '')
-  return normalizedNumber.includes(query)
+  return normalizedNumber === query
 }
 const fieldStyle: React.CSSProperties = {
   minWidth: 0, padding: '13px 14px', borderRadius: 12, border: '1px solid var(--border, #d9e0e8)',
