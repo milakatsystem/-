@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, RefreshCw, CalendarDays, LockKeyhole, Users, Clock3, UserRound, Building2, Hash, CalendarCheck, ShieldCheck } from 'lucide-react'
 import { supabase } from './lib/supabase'
-import { toLatinDigits, normalizeDigitText } from './lib/digits'
+import { toLatinDigits, toArabicDigits, normalizeDigitText } from './lib/digits'
 
 type Employee = Record<string, any>
 type Duration = { years: number; months: number; days: number }
