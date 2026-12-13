@@ -1,1 +1,146 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { CalendarDays, Clock3 } from 'lucide-react'
+import { toLatinDigits } from './lib/digits'
+
+type Parts = { years: number; months: number; days: number; totalDays: number }
+
+function parseDate(value: string): Date | null {
+  const normalized = toLatinDigits(value).trim()
+  const match = normalized.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
+  if (!match) return null
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3])
+  const date = new Date(Date.UTC(year, month - 1, day))
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
+  return date
+}
+
+function normalizeDateInput(value: string): string | null {
+  const raw = toLatinDigits(value).trim()
+  const match = raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
+  if (!match) return null
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3])
+  const date = new Date(Date.UTC(year, month - 1, day))
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
+  return `${String(year).padStart(4, '0')}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`
+}
+
+function addMonthsClamped(date: Date, months: number) {
+  const target = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, 1))
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate()
+  target.setUTCDate(Math.min(date.getUTCDate(), lastDay))
+  return target
+}
+
+function calculate(start: Date, end: Date): Parts {
+  let years = end.getUTCFullYear() - start.getUTCFullYear()
+  let cursor = addMonthsClamped(start, years * 12)
+  if (cursor > end) {
+    years -= 1
+    cursor = addMonthsClamped(start, years * 12)
+  }
+  let months = (end.getUTCFullYear() - cursor.getUTCFullYear()) * 12 + end.getUTCMonth() - cursor.getUTCMonth()
+  cursor = addMonthsClamped(cursor, months)
+  if (cursor > end) {
+    months -= 1
+    cursor = addMonthsClamped(start, years * 12 + months)
+  }
+  const days = Math.round((end.getTime() - cursor.getTime()) / 86400000)
+  const totalDays = Math.round((end.getTime() - start.getTime()) / 86400000)
+  return { years, months, days, totalDays }
+}
+
+const inputStyle: React.CSSProperties = {
+  width: '100%', boxSizing: 'border-box', padding: '13px 14px', borderRadius: 11,
+  border: '1px solid var(--border, #d9e0e8)', background: 'var(--surface-secondary, rgba(120,130,150,.07))',
+  color: 'var(--text, inherit)', fontSize: 16, fontWeight: 700, direction: 'ltr', textAlign: 'right'
+}
+const resultStyle: React.CSSProperties = {
+  minWidth: 0, padding: '15px 16px', borderRadius: 12, border: '1px solid var(--border, #d9e0e8)',
+  background: 'var(--surface-secondary, rgba(120,130,150,.07))', display: 'flex', flexDirection: 'column', gap: 8
+}
+
+function ResultField({ label, value }: { label: string; value: number | null }) {
+  return <div style={resultStyle}>
+    <div style={{fontSize:13, color:'var(--muted, #7b8492)', fontWeight:700}}>{label}</div>
+    <div style={{fontSize:23, lineHeight:1.4, fontWeight:800, color:'var(--text, inherit)'}}>{value === null ? '—' : value.toLocaleString('en-US')}</div>
+  </div>
+}
+
+export default function AgeDurationPage() {
+  const [fromDate, setFromDate] = useState('')
+  const [toDate, setToDate] = useState('')
+  const fromDateInputRef = useRef<HTMLInputElement | null>(null)
+  const toDateInputRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    const input = fromDateInputRef.current
+    input?.focus()
+    input?.select()
+  }, [])
+
+  const handleFromDateChange = (value: string) => {
+    setFromDate(value)
+    const normalized = normalizeDateInput(value)
+    if (normalized) {
+      setFromDate(normalized)
+      toDateInputRef.current?.focus()
+    }
+  }
+  const handleToDateChange = (value: string) => {
+    setToDate(value)
+    const normalized = normalizeDateInput(value)
+    if (normalized) setToDate(normalized)
+  }
+  const handleDateKeyDown = (event: React.KeyboardEvent<HTMLInputElement>, value: string, setValue: (value: string) => void, next?: HTMLInputElement | null) => {
+    if (event.key !== 'Enter') return
+    const normalized = normalizeDateInput(value)
+    if (normalized) {
+      event.preventDefault()
+      setValue(normalized)
+      next?.focus()
+    }
+  }
+  const result = useMemo(() => {
+    if (!fromDate.trim() || !toDate.trim()) return { value: null as Parts | null, error: '' }
+    const start = parseDate(fromDate), end = parseDate(toDate)
+    if (!start || !end) return { value: null, error: 'تکایە هەردوو بەروارەکە بە شێوەی YYYY/MM/DD و بەرواری دروست بنووسە.' }
+    if (start > end) return { value: null, error: 'بەرواری دووەم دەبێت یەکسان یان دوای بەرواری یەکەم بێت.' }
+    return { value: calculate(start, end), error: '' }
+  }, [fromDate, toDate])
+
+  return <div className="module-page">
+    <div className="module-heading">
+      <div className="module-heading-icon"><CalendarDays size={22}/></div>
+      <div><h1>دەرهاتەی تەمەن</h1><p className="muted">دیاریکردنی ماوەی نێوان دوو بەروار بە ساڵ و مانگ و ڕۆژ</p></div>
+    </div>
+    <section className="panel module-panel" style={{padding:'clamp(18px, 2.5vw, 28px)', alignItems:'stretch', textAlign:'right'}}>
+      <div style={{display:'flex', alignItems:'center', gap:9, marginBottom:20}}>
+        <Clock3 size={20}/>
+        <h2 style={{margin:0, fontSize:18}}>هەژمارکردنی ماوەی دوو بەروار</h2>
+      </div>
+      <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap:15}}>
+        <label style={{display:'flex', flexDirection:'column', gap:8, fontWeight:700}}>
+          <span>لە ڕێکەوتی</span>
+          <input ref={fromDateInputRef} type="text" inputMode="numeric" autoComplete="off" placeholder="YYYY/MM/DD" aria-label="لە ڕێکەوتی" value={fromDate} onChange={event=>handleFromDateChange(event.target.value)} onBlur={()=>{const normalized=normalizeDateInput(fromDate);if(normalized)setFromDate(normalized)}} onKeyDown={event=>handleDateKeyDown(event,fromDate,setFromDate,toDateInputRef.current)} style={inputStyle}/>
+        </label>
+        <label style={{display:'flex', flexDirection:'column', gap:8, fontWeight:700}}>
+          <span>بۆ ڕێکەوتی</span>
+          <input ref={toDateInputRef} type="text" inputMode="numeric" autoComplete="off" placeholder="YYYY/MM/DD" aria-label="بۆ ڕێکەوتی" value={toDate} onChange={event=>handleToDateChange(event.target.value)} onBlur={()=>{const normalized=normalizeDateInput(toDate);if(normalized)setToDate(normalized)}} onKeyDown={event=>handleDateKeyDown(event,toDate,setToDate)} style={inputStyle}/>
+        </label>
+      </div>
+      {result.error && <p className="error" role="alert" style={{marginTop:15}}>{result.error}</p>}
+      <div style={{marginTop:22}}>
+        <h3 style={{fontSize:15, margin:'0 0 12px'}}>ئەنجامی هەژمار</h3>
+        <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 145px), 1fr))', gap:12}}>
+          <ResultField label="ساڵ" value={result.value?.years ?? null}/>
+          <ResultField label="مانگ" value={result.value?.months ?? null}/>
+          <ResultField label="ڕۆژ" value={result.value?.days ?? null}/>
+          <ResultField label="کۆی تەمەن بە ڕۆژ" value={result.value?.totalDays ?? null}/>
+        </div>
+      </div>
+      <div style={{display:'flex', justifyContent:'flex-start', marginTop:18}}>
+        <button type="button" className="secondary" onClick={()=>{setFromDate('');setToDate('');fromDateInputRef.current?.focus()}}>پاککردنەوەی بەروارەکان</button>
+      </div>
+    </section>
+  </div>
+}
