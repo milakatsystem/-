@@ -52,11 +52,19 @@ function normalizeEmployeeSearchText(value: unknown) {
   return normalizeDigitText(toLatinDigits(value)).normalize('NFKC').replace(/\s+/g, ' ').trim()
 }
 const certificateGroups = [
-  ['دکتۆرا','دکتۆرای','دكتوراه'], ['ماستەر','ماجستير'], ['دبلۆمی باڵا','دبلوم عالي','دبلۆمی بەرز'],
-  ['بەکالۆریۆس','بكالوریوس','بكالوريوس'], ['دبلۆم','دبلوم'], ['ئامادەیی پیشەسازی','اعدادية صناعية','پیشەسازی'],
-  ['ئامادەیی بازرگانی','اعدادية تجارية','بازرگانی'], ['ئامادەیی گشتی','اعدادية عامة','گشتی'],
-  ['ئامادەیی کشتوکاڵی','اعدادية زراعية','کشتوکاڵی'], ['ئامادەیی خوێندنی ئیسلامی','اعدادية اسلامية','خوێندنی ئیسلامی'],
-  ['ناوەندی','متوسطة'], ['سەرەتایی','ابتدائية'], ['بێ بڕوانامە','بدون شهادة']
+  ['دکتۆرا','دکتۆرای','دكتوراه'],
+  ['ماستەر','ماجستير'],
+  ['دبلۆمی باڵا','دبلوم عالي','دبلۆمی بەرز'],
+  ['بەکالۆریۆس','بكالوریوس','بكالوريوس','بەکالۆریۆس'],
+  ['دبلۆم','دبلوم'],
+  ['ئامادەیی پیشەسازی','اعدادية صناعية','پیشەسازی'],
+  ['ئامادەیی بازرگانی','اعدادية تجارية','بازرگانی'],
+  ['ئامادەیی گشتی','اعدادية عامة','گشتی'],
+  ['ئامادەیی کشتوکاڵی','اعدادية زراعية','کشتوکاڵی'],
+  ['ئامادەیی خوێندنی ئیسلامی','اعدادية اسلامية','خوێندنی ئیسلامی'],
+  ['ناوەندی','متوسطة'],
+  ['سەرەتایی','ابتدائية'],
+  ['بێ بڕوانامە','بدون شهادة']
 ]
 function employeeValue(row: Employee, key: string) {
   return row?.[key] ?? row?.form_data?.[key] ?? ''
@@ -94,8 +102,8 @@ function compareEmployeeRows(a: Employee, b: Employee, departmentCode: (row: Emp
     || String(a.id || '').localeCompare(String(b.id || ''))
 }
 function matchesEmployeeSearch(displayNumber: number, search: string) {
-  const query = toLatinDigits(search).replace(/\\s+/g, '')
-  return !!query && /^\\d+$/.test(query) && String(displayNumber) === query
+  const query = toLatinDigits(search).replace(/\s+/g, '')
+  return !!query && /^\d+$/.test(query) && String(displayNumber) === query
 }
 
 const fieldStyle: React.CSSProperties = {
