@@ -7,10 +7,21 @@ type Parts = { years: number; months: number; days: number; totalDays: number }
 function normalizeDateInput(value: string): string | null {
   const raw = toLatinDigits(value).normalize('NFKC').trim().replace(/[.\-⁄／]/g, '/').replace(/\s+/g, '')
   const parts = raw.split('/')
-  if (parts.length !== 3) return null
-  const [yearText, monthText, dayText] = parts
-  if (!/^\d{4}$/.test(yearText) || !/^\d{1,2}$/.test(monthText) || !/^\d{1,2}$/.test(dayText)) return null
+  if (parts.length !== 3 || parts.some(part => !/^[0-9]+$/.test(part))) return null
 
+  // Accept both YYYY/M/D (as in 1960/7/1) and D/M/YYYY.
+  let yearText: string
+  let monthText: string
+  let dayText: string
+  if (parts[0].length === 4) {
+    ;[yearText, monthText, dayText] = parts
+  } else if (parts[2].length === 4) {
+    ;[dayText, monthText, yearText] = parts
+  } else {
+    return null
+  }
+
+  if (monthText.length > 2 || dayText.length > 2) return null
   const year = Number(yearText)
   const month = Number(monthText)
   const day = Number(dayText)
