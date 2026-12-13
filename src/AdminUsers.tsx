@@ -23,10 +23,10 @@ export default function AdminUsers() {
   const [newDisplayName, setNewDisplayName] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [showNewPassword, setShowNewPassword] = useState(false)
+  const [createdPassword, setCreatedPassword] = useState('')
+  const [showCreatedPassword, setShowCreatedPassword] = useState(false)
   const [creating, setCreating] = useState(false)
   const [editDisplayName, setEditDisplayName] = useState('')
-  const [editPassword, setEditPassword] = useState('')
-  const [showEditPassword, setShowEditPassword] = useState(false)
   const [updatingUser, setUpdatingUser] = useState(false)
 
   async function load() {
@@ -48,8 +48,6 @@ export default function AdminUsers() {
   function choose(user: AdminUser) {
     setSelectedId(user.user_id)
     setEditDisplayName(user.display_name ?? '')
-    setEditPassword('')
-    setShowEditPassword(false)
     setMessage('')
   }
 
@@ -67,7 +65,10 @@ export default function AdminUsers() {
       setMessage('هەژماری نوێ بە سەرکەوتوویی دروست کرا؛ ڕۆڵی سەرەتایی: بینەر.')
       setNewUsername('')
       setNewDisplayName('')
+      setCreatedPassword(newPassword)
+      setShowCreatedPassword(true)
       setNewPassword('')
+      setShowNewPassword(false)
       await load()
     }
     setCreating(false)
@@ -83,7 +84,6 @@ export default function AdminUsers() {
       body: {
         user_id: selectedId,
         display_name: editDisplayName.trim() || selected?.display_name?.trim() || selected?.username || selected?.email || 'بەکارهێنەر',
-        ...(editPassword.length > 0 ? { password: editPassword } : {}),
       }
     })
     let updateFailure = data?.error || ''
@@ -98,11 +98,9 @@ export default function AdminUsers() {
     }
     if (updateFailure) setError(updateFailure)
     else {
-      setMessage(editPassword ? 'زانیاری و وشەی نهێنی بە سەرکەوتوویی پاشەکەوت کران.' : 'زانیاری بە سەرکەوتوویی پاشەکەوت کرا.')
+      setMessage('زانیاری بە سەرکەوتوویی پاشەکەوت کرا.')
       await load()
       setEditDisplayName('')
-      setEditPassword('')
-      setShowEditPassword(false)
     }
     setUpdatingUser(false)
   }
@@ -123,6 +121,11 @@ export default function AdminUsers() {
       <label><span>وشەی نهێنی</span><div className="password-field"><input data-password-field="true" dir="ltr" style={{textAlign:"left"}} type={showNewPassword ? "text" : "password"} value={newPassword} onChange={e=>setNewPassword(e.target.value)} required /><button className="password-toggle" type="button" onClick={()=>setShowNewPassword(v=>!v)} aria-label={showNewPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showNewPassword ? "شاردنەوە" : "نیشاندان"}>{showNewPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div></label>
       <button className="primary" disabled={creating}>{creating ? "هەژمار دروست دەکرێت..." : "دروستکردنی هەژمار"}</button>
     </form>
+    {createdPassword && <div className="created-password-panel" role="status">
+      <strong>وشەی نهێنیی هەژماری تازە دروستکراو</strong>
+      <div className="password-field"><input readOnly data-password-field="true" dir="ltr" style={{textAlign:'left'}} type={showCreatedPassword ? 'text' : 'password'} value={createdPassword} /><button className="password-toggle" type="button" onClick={()=>setShowCreatedPassword(v=>!v)} aria-label={showCreatedPassword ? 'شاردنەوەی وشەی نهێنی' : 'نیشاندانی وشەی نهێنی'} title={showCreatedPassword ? 'شاردنەوە' : 'نیشاندان'}>{showCreatedPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div>
+      <p className="muted">ئەم وشەیە تەنها لەم پەڕەیەدا بە شێوەی کاتی پیشان دەدرێت؛ دوای نوێکردنەوەی پەڕە ون دەبێت.</p>
+    </div>}
     <div className="admin-layout">
       <div className="user-list">
         <h3>لیستی بەکارهێنەران</h3>
@@ -141,8 +144,6 @@ export default function AdminUsers() {
             <h3>دەستکاریکردنی زانیاری بەکارهێنەر</h3>
             <label className="field-label">ناوی خوازراو</label>
             <input type="text" value={editDisplayName} onChange={e=>setEditDisplayName(e.target.value)} placeholder="ناوی خوازراو (ئارەزوومەندانە)" maxLength={100} />
-            <label className="field-label">وشەی نهێنی نوێ (ئارەزوومەندانە)</label>
-            <div className="password-field"><input data-password-field="true" dir="ltr" style={{textAlign:"left"}} type={showEditPassword ? "text" : "password"} value={editPassword} onChange={e=>setEditPassword(e.target.value)} placeholder="ئەگەر ناتەوێت بیگۆڕیت بەتاڵی بهێڵە" autoComplete="new-password" /><button className="password-toggle" type="button" onClick={()=>setShowEditPassword(v=>!v)} aria-label={showEditPassword ? "شاردنەوەی وشەی نهێنی" : "نیشاندانی وشەی نهێنی"} title={showEditPassword ? "شاردنەوە" : "نیشاندان"}>{showEditPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div>
             <button className="primary" type="submit" disabled={updatingUser}>{updatingUser ? 'نوێکردنەوە دەکرێت...' : 'پاشەکەوتکردنی زانیاری'}</button>
           </form>
           {message && <p className="success">{message}</p>}
