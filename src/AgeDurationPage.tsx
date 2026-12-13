@@ -4,24 +4,27 @@ import { toLatinDigits } from './lib/digits'
 
 type Parts = { years: number; months: number; days: number; totalDays: number }
 
-function parseDate(value: string): Date | null {
-  const normalized = toLatinDigits(value).trim()
-  const match = normalized.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
-  if (!match) return null
-  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3])
-  const date = new Date(Date.UTC(year, month - 1, day))
-  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
-  return date
-}
-
 function normalizeDateInput(value: string): string | null {
-  const raw = toLatinDigits(value).trim()
-  const match = raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
+  // Accept Western, Arabic-Indic and Persian digits, and common date separators.
+  const raw = toLatinDigits(value)
+    .normalize('NFKC')
+    .trim()
+    .replace(/[.\\-\\\\⁄／]/g, '/')
+    .replace(/\\s+/g, '')
+  const match = raw.match(/^(\\d{4})\\/(\\d{1,2})\\/(\\d{1,2})$/)
   if (!match) return null
   const year = Number(match[1]), month = Number(match[2]), day = Number(match[3])
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) return null
   const date = new Date(Date.UTC(year, month - 1, day))
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
   return `${String(year).padStart(4, '0')}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`
+}
+
+function parseDate(value: string): Date | null {
+  const normalized = normalizeDateInput(value)
+  if (!normalized) return null
+  const [year, month, day] = normalized.split('/').map(Number)
+  return new Date(Date.UTC(year, month - 1, day))
 }
 
 function addMonthsClamped(date: Date, months: number) {
@@ -107,8 +110,8 @@ export default function AgeDurationPage() {
     setValue: (value: string) => void,
     next?: HTMLInputElement | null
   ) => {
-    if (event.key !== 'Enter') return
-    event.preventDefault()
+    if (event.key !== 'Enter' && event.key !== 'Tab') return
+    if (event.key === 'Enter') event.preventDefault()
     const normalized = normalizeDateInput(event.currentTarget.value)
     if (normalized) setValue(normalized)
     if (next) {
