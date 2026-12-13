@@ -5,11 +5,11 @@ import { toLatinDigits } from './lib/digits'
 type Parts = { years: number; months: number; days: number; totalDays: number }
 
 function normalizeDateInput(value: string): string | null {
-  const raw = toLatinDigits(value).normalize('NFKC').trim().replace(/[.\\-⁄／]/g, '/').replace(/\\s+/g, '')
+  const raw = toLatinDigits(value).normalize('NFKC').trim().replace(/[.\-⁄／]/g, '/').replace(/\s+/g, '')
   const parts = raw.split('/')
   if (parts.length !== 3) return null
   const [yearText, monthText, dayText] = parts
-  if (!/^\\d{4}$/.test(yearText) || !/^\\d{1,2}$/.test(monthText) || !/^\\d{1,2}$/.test(dayText)) return null
+  if (!/^\d{4}$/.test(yearText) || !/^\d{1,2}$/.test(monthText) || !/^\d{1,2}$/.test(dayText)) return null
 
   const year = Number(yearText)
   const month = Number(monthText)
@@ -18,7 +18,7 @@ function normalizeDateInput(value: string): string | null {
 
   const date = new Date(Date.UTC(year, month - 1, day))
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
-  return `${String(year).padStart(4, '0')}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`
+  return \`\${String(year).padStart(4, '0')}/\${String(month).padStart(2, '0')}/\${String(day).padStart(2, '0')}\`
 }
 
 function parseDate(value: string): Date | null {
