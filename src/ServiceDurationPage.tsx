@@ -87,7 +87,7 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       if (!supabase) { setError('پەیوەندی بە داتابەیس ئامادە نییە.'); setLoading(false); return }
       setLoading(true); setError('')
       const [employeesResult, departmentsResult] = await Promise.all([
-        supabase.from('employees').select('*').eq('employment_type', employmentType).neq('status', 'inactive').order('employee_no'),
+        supabase.from('employees').select('*').eq('employment_type', employmentType).neq('status', 'inactive').not('employment_date', 'is', null).order('employee_no'),
         supabase.from('departments').select('id,main_code,department_name')
       ])
       if (!active) return
