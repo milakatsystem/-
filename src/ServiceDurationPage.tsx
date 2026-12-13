@@ -55,14 +55,20 @@ function matchesEmployeeSearch(row: Employee, name: string, search: string) {
   const query = normalizeEmployeeSearchText(search)
   if (!query) return false
   const data = row.form_data || {}
-  const employeeNo = normalizeEmployeeSearchText(row.employee_no ?? data.employee_no).replace(/\s+/g, '')
+  // Some employee records keep these values in form_data while the matching
+  // top-level column is an empty string. Search both sources independently.
+  const employeeNumbers = [row.employee_no, data.employee_no]
+    .filter(value => value !== null && value !== undefined && String(value).trim() !== '')
+    .map(value => normalizeEmployeeSearchText(value).replace(/\s+/g, ''))
   const compactQuery = query.replace(/\s+/g, '')
   const nameValues = ['full_name', 'first_name', 'second_name', 'third_name', 'fourth_name']
-    .map(key => row[key] ?? data[key])
+    .flatMap(key => [row[key], data[key]])
     .filter(value => value !== null && value !== undefined && String(value).trim() !== '')
     .map(normalizeEmployeeSearchText)
   nameValues.push(normalizeEmployeeSearchText(name))
-  if (/^\d+$/.test(compactQuery)) return employeeNo.includes(compactQuery)
+  if (/^\d+$/.test(compactQuery)) {
+    return employeeNumbers.some(employeeNo => employeeNo.includes(compactQuery))
+  }
   return nameValues.some(value => value.includes(query))
 }
 const fieldStyle: React.CSSProperties = {
