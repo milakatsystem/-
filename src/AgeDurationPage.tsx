@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { CalendarDays, Clock3 } from 'lucide-react'
 import { toLatinDigits } from './lib/digits'
 
@@ -12,6 +12,16 @@ function parseDate(value: string): Date | null {
   const date = new Date(Date.UTC(year, month - 1, day))
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
   return date
+}
+
+function normalizeDateInput(value: string): string | null {
+  const raw = toLatinDigits(value).trim()
+  const match = raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/)
+  if (!match) return null
+  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3])
+  const date = new Date(Date.UTC(year, month - 1, day))
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
+  return `${String(year).padStart(4, '0')}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`
 }
 
 function addMonthsClamped(date: Date, months: number) {
@@ -59,6 +69,30 @@ function ResultField({ label, value }: { label: string; value: number | null }) 
 export default function AgeDurationPage() {
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
+  const toDateInputRef = useRef<HTMLInputElement | null>(null)
+
+  const handleFromDateChange = (value: string) => {
+    setFromDate(value)
+    const normalized = normalizeDateInput(value)
+    if (normalized) {
+      setFromDate(normalized)
+      toDateInputRef.current?.focus()
+    }
+  }
+  const handleToDateChange = (value: string) => {
+    setToDate(value)
+    const normalized = normalizeDateInput(value)
+    if (normalized) setToDate(normalized)
+  }
+  const handleDateKeyDown = (event: React.KeyboardEvent<HTMLInputElement>, value: string, setValue: (value: string) => void, next?: HTMLInputElement | null) => {
+    if (event.key !== 'Enter') return
+    const normalized = normalizeDateInput(value)
+    if (normalized) {
+      event.preventDefault()
+      setValue(normalized)
+      next?.focus()
+    }
+  }
   const result = useMemo(() => {
     if (!fromDate.trim() || !toDate.trim()) return { value: null as Parts | null, error: '' }
     const start = parseDate(fromDate), end = parseDate(toDate)
@@ -80,11 +114,11 @@ export default function AgeDurationPage() {
       <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap:15}}>
         <label style={{display:'flex', flexDirection:'column', gap:8, fontWeight:700}}>
           <span>لە ڕێکەوتی</span>
-          <input type="text" inputMode="numeric" autoComplete="off" placeholder="YYYY/MM/DD" value={fromDate} onChange={event=>setFromDate(event.target.value)} style={inputStyle}/>
+          <input type="text" inputMode="numeric" autoComplete="off" placeholder="YYYY/MM/DD" aria-label="لە ڕێکەوتی" value={fromDate} onChange={event=>handleFromDateChange(event.target.value)} onBlur={()=>{const normalized=normalizeDateInput(fromDate);if(normalized)setFromDate(normalized)}} onKeyDown={event=>handleDateKeyDown(event,fromDate,setFromDate,toDateInputRef.current)} style={inputStyle}/>
         </label>
         <label style={{display:'flex', flexDirection:'column', gap:8, fontWeight:700}}>
           <span>بۆ ڕێکەوتی</span>
-          <input type="text" inputMode="numeric" autoComplete="off" placeholder="YYYY/MM/DD" value={toDate} onChange={event=>setToDate(event.target.value)} style={inputStyle}/>
+          <input ref={toDateInputRef} type="text" inputMode="numeric" autoComplete="off" placeholder="YYYY/MM/DD" aria-label="بۆ ڕێکەوتی" value={toDate} onChange={event=>handleToDateChange(event.target.value)} onBlur={()=>{const normalized=normalizeDateInput(toDate);if(normalized)setToDate(normalized)}} onKeyDown={event=>handleDateKeyDown(event,toDate,setToDate)} style={inputStyle}/>
         </label>
       </div>
       {result.error && <p className="error" role="alert" style={{marginTop:15}}>{result.error}</p>}
