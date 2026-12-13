@@ -5,18 +5,17 @@ import { toLatinDigits } from './lib/digits'
 type Parts = { years: number; months: number; days: number; totalDays: number }
 
 function normalizeDateInput(value: string): string | null {
-  // Accept Western, Arabic-Indic and Persian digits, and common date separators.
-  const raw = toLatinDigits(value)
-    .normalize('NFKC')
-    .trim()
-    .replace(/[.\-\⁄／]/g, '/')
-    .replace(/\s+/g, '')
-  const pieces = raw.split('/')
-  if (pieces.length !== 3 || !/^\d{4}$/.test(pieces[0]) || !/^\d{1,2}$/.test(pieces[1]) || !/^\d{1,2}$/.test(pieces[2])) return null
-  const match = [raw, pieces[0], pieces[1], pieces[2]] as unknown as RegExpMatchArray
-  if (!match) return null
-  const year = Number(pieces[0]), month = Number(pieces[1]), day = Number(pieces[2])
+  const raw = toLatinDigits(value).normalize('NFKC').trim().replace(/[.\\-⁄／]/g, '/').replace(/\\s+/g, '')
+  const parts = raw.split('/')
+  if (parts.length !== 3) return null
+  const [yearText, monthText, dayText] = parts
+  if (!/^\\d{4}$/.test(yearText) || !/^\\d{1,2}$/.test(monthText) || !/^\\d{1,2}$/.test(dayText)) return null
+
+  const year = Number(yearText)
+  const month = Number(monthText)
+  const day = Number(dayText)
   if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) return null
+
   const date = new Date(Date.UTC(year, month - 1, day))
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
   return `${String(year).padStart(4, '0')}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`
