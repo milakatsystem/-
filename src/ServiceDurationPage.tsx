@@ -48,14 +48,22 @@ function formatAppointmentDate(value: unknown) {
   const day = String(parsed.getUTCDate()).padStart(2, '0')
   return `${year}/${month}/${day}`
 }
+function normalizeEmployeeSearchText(value: unknown) {
+  return normalizeDigitText(toLatinDigits(value)).normalize('NFKC').replace(/\s+/g, ' ').trim()
+}
 function matchesEmployeeSearch(row: Employee, name: string, search: string) {
-  const query = normalizeDigitText(toLatinDigits(search)).trim()
+  const query = normalizeEmployeeSearchText(search)
   if (!query) return false
-  const employeeNo = normalizeDigitText(toLatinDigits(row.employee_no ?? row.form_data?.employee_no ?? '')).replace(/\s+/g, '')
-  if (/^\d+$/.test(query.replace(/\s+/g, ''))) {
-    return employeeNo === query.replace(/\s+/g, '')
-  }
-  return normalizeDigitText(name).includes(query)
+  const data = row.form_data || {}
+  const employeeNo = normalizeEmployeeSearchText(row.employee_no ?? data.employee_no).replace(/\s+/g, '')
+  const compactQuery = query.replace(/\s+/g, '')
+  const nameValues = ['full_name', 'first_name', 'second_name', 'third_name', 'fourth_name']
+    .map(key => row[key] ?? data[key])
+    .filter(value => value !== null && value !== undefined && String(value).trim() !== '')
+    .map(normalizeEmployeeSearchText)
+  nameValues.push(normalizeEmployeeSearchText(name))
+  if (/^\d+$/.test(compactQuery)) return employeeNo.includes(compactQuery)
+  return nameValues.some(value => value.includes(query))
 }
 const fieldStyle: React.CSSProperties = {
   minWidth: 0, padding: '13px 14px', borderRadius: 12, border: '1px solid var(--border, #d9e0e8)',
