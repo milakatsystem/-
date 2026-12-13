@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Search, RefreshCw, CalendarDays } from 'lucide-react'
+import { Search, RefreshCw, CalendarDays, LockKeyhole, Users, Clock3, UserRound, Building2, Hash, CalendarCheck, ShieldCheck } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import { toLatinDigits, normalizeDigitText } from './lib/digits'
 
@@ -24,7 +24,7 @@ function addMonthsClamped(date: Date, months: number) {
   return target
 }
 function calculateDuration(start: Date, end: Date): Duration | null {
-  if (start.getTime() > end.getTime()) return null
+  if ( start.getTime() > end.getTime()) return null
   let years = end.getUTCFullYear() - start.getUTCFullYear()
   let cursor = addMonthsClamped(start, years * 12)
   if (cursor > end) { years--; cursor = addMonthsClamped(start, years * 12) }
@@ -39,6 +39,19 @@ function employeeName(row: Employee) {
   const direct = row.full_name || data.full_name
   if (direct) return String(direct)
   return ['first_name','second_name','third_name','fourth_name'].map(key => row[key] || data[key]).filter(Boolean).join(' ')
+}
+const fieldStyle: React.CSSProperties = {
+  minWidth: 0, padding: '13px 14px', borderRadius: 12, border: '1px solid var(--border, #d9e0e8)',
+  background: 'var(--surface-secondary, rgba(120,130,150,.07))', display: 'flex', flexDirection: 'column',
+  gap: 7, userSelect: 'none', WebkitUserSelect: 'none'
+}
+function InfoField({ label, value, icon }: { label: string; value: React.ReactNode; icon: React.ReactNode }) {
+  return <div style={fieldStyle} aria-readonly="true">
+    <div style={{display:'flex', alignItems:'center', gap:7, color:'var(--muted, #7b8492)', fontSize:12, fontWeight:600}}>
+      <span style={{display:'inline-flex', opacity:.85}}>{icon}</span><span>{label}</span><LockKeyhole size={12} style={{marginInlineStart:'auto', opacity:.55}}/>
+    </div>
+    <div style={{fontSize:15, fontWeight:700, lineHeight:1.7, color:'var(--text, inherit)', overflowWrap:'anywhere'}}>{value || '—'}</div>
+  </div>
 }
 function ServiceDurationList({ employmentType, title }: { employmentType: 'permanent' | 'contract'; title: string }) {
   const [rows, setRows] = useState<Employee[]>([])
@@ -84,15 +97,41 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       return { row, mainCode: String(mainCode), departmentName: String(departmentName), name, appointmentDate: String(appointmentDate || ''), duration: parsed ? calculateDuration(parsed, todayUtc) : null, hasDate: !!parsed }
     }).filter(item => !query || normalizeDigitText(toLatinDigits([item.row.employee_no, item.name].join(' '))).toLocaleLowerCase().includes(query))
   }, [rows, departments, search, todayUtc.getTime()])
-  return <section className="panel module-panel">
-    <div className="panel-head"><div><h2>{title}</h2><p className="muted">هەژمارکردنی خودکاری ماوەی خزمەت تا ئەمڕۆ</p></div><button type="button" className="secondary" onClick={() => { setSearch(''); setError('') }}><RefreshCw size={16}/> پاککردنەوەی گەڕان</button></div>
-    <div className="searchbox" style={{maxWidth:520, marginBottom:18}}><Search size={17}/><input value={search} onChange={event => setSearch(event.target.value)} placeholder="گەڕان تەنها بە ژمارە یان ناوی فەرمانبەر..."/></div>
+  const stopCopy = (event: React.ClipboardEvent | React.MouseEvent) => { event.preventDefault() }
+  return <section className="panel module-panel" onCopy={stopCopy} onCut={stopCopy} onContextMenu={stopCopy} style={{padding:'clamp(16px, 2.4vw, 26px)'}}>
+    <div style={{display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between', gap:14, marginBottom:20}}>
+      <div style={{display:'flex', alignItems:'center', gap:12}}>
+        <div style={{width:44, height:44, borderRadius:13, display:'grid', placeItems:'center', background:'var(--primary-soft, rgba(59,130,246,.12))', color:'var(--primary, #3977c8)'}}><Users size={22}/></div>
+        <div><h2 style={{margin:0, fontSize:19}}>{title}</h2><p className="muted" style={{margin:'5px 0 0', fontSize:13}}>هەژمارکردنی خودکاری ماوەی خزمەت تا ئەمڕۆ</p></div>
+      </div>
+      <div style={{display:'flex', alignItems:'center', gap:8, border:'1px solid var(--border, #d9e0e8)', borderRadius:999, padding:'7px 12px', fontSize:12, color:'var(--muted, #7b8492)'}}><ShieldCheck size={15}/> تەنها بۆ بینین</div>
+    </div>
+    <div style={{display:'flex', flexWrap:'wrap', alignItems:'center', gap:12, marginBottom:20}}>
+      <div className="searchbox" style={{flex:'1 1 300px', maxWidth:560, margin:0}}><Search size={17}/><input value={search} onChange={event => setSearch(event.target.value)} placeholder="گەڕان تەنها بە ژمارە یان ناوی فەرمانبەر..."/></div>
+      <button type="button" className="secondary" onClick={() => setSearch('')}><RefreshCw size={16}/> پاککردنەوەی گەڕان</button>
+      <div style={{display:'flex', alignItems:'center', gap:7, color:'var(--muted, #7b8492)', fontSize:13, marginInlineStart:'auto'}}><Users size={16}/> ژمارە: <strong style={{color:'var(--text, inherit)'}}>{loading ? '…' : visible.length}</strong></div>
+    </div>
     {error && <p className="error">{error}</p>}
-    {loading ? <p className="muted">بارکردنی زانیارییەکان...</p> : <div className="table-wrap"><table><thead><tr><th>کۆدی سەرەکی</th><th>ناوی فەرمانگە</th><th>ناوی چواری فەرمانبەر</th><th>بەرواری دامەزراندن</th><th>ساڵ</th><th>مانگ</th><th>رۆژ</th></tr></thead><tbody>
-      {visible.map((item, index) => <tr key={item.row.id || index}><td>{item.mainCode || '—'}</td><td>{item.departmentName || '—'}</td><td>{item.name || '—'}</td><td>{item.appointmentDate || '—'}</td><td>{item.duration ? item.duration.years : item.hasDate ? '—' : '—'}</td><td>{item.duration ? item.duration.months : '—'}</td><td>{item.duration ? item.duration.days : '—'}</td></tr>)}
-      {!visible.length && <tr><td colSpan={7} className="muted">{search ? 'هیچ فەرمانبەرێک نەدۆزرایەوە.' : 'هیچ فەرمانبەرێک تۆمار نەکراوە.'}</td></tr>}
-    </tbody></table></div>}
-    <p className="muted" style={{marginTop:12}}>ژمارەی فەرمانبەران: {visible.length}</p>
+    {loading ? <div style={{padding:30, textAlign:'center'}} className="muted">بارکردنی زانیارییەکان...</div> : <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 440px), 1fr))', gap:16}}>
+      {visible.map((item, index) => <article key={item.row.id || index} style={{border:'1px solid var(--border, #d9e0e8)', borderRadius:16, padding:15, background:'var(--surface, transparent)', boxShadow:'0 5px 18px rgba(20,35,55,.045)', userSelect:'none', WebkitUserSelect:'none'}} onCopy={stopCopy} onCut={stopCopy} onContextMenu={stopCopy}>
+        <div style={{display:'flex', alignItems:'center', gap:10, marginBottom:13, paddingBottom:12, borderBottom:'1px solid var(--border, #d9e0e8)'}}>
+          <div style={{width:38, height:38, flex:'0 0 38px', borderRadius:12, display:'grid', placeItems:'center', background:'var(--primary-soft, rgba(59,130,246,.12))', color:'var(--primary, #3977c8)'}}><UserRound size={19}/></div>
+          <div style={{minWidth:0, flex:1}}><div style={{fontWeight:800, fontSize:15, overflowWrap:'anywhere'}}>{item.name || 'ناوی فەرمانبەر تۆمار نەکراوە'}</div><div className="muted" style={{fontSize:12, marginTop:3}}>ژمارەی فەرمانبەر: {item.row.employee_no || '—'}</div></div>
+          <span style={{display:'inline-flex', alignItems:'center', gap:5, color:'var(--muted, #7b8492)', fontSize:11, whiteSpace:'nowrap'}}><LockKeyhole size={13}/> قوفڵکراو</span>
+        </div>
+        <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(135px, 1fr))', gap:9}}>
+          <InfoField label="کۆدی سەرەکی" value={item.mainCode} icon={<Hash size={14}/>}/>
+          <InfoField label="ناوی فەرمانگە" value={item.departmentName} icon={<Building2 size={14}/>}/>
+          <InfoField label="ناوی چواری فەرمانبەر" value={item.name} icon={<UserRound size={14}/>}/>
+          <InfoField label="بەرواری دامەزراندن" value={item.appointmentDate} icon={<CalendarCheck size={14}/>}/>
+          <InfoField label="ساڵ" value={item.duration ? item.duration.years : '—'} icon={<Clock3 size={14}/>}/>
+          <InfoField label="مانگ" value={item.duration ? item.duration.months : '—'} icon={<Clock3 size={14}/>}/>
+          <InfoField label="رۆژ" value={item.duration ? item.duration.days : '—'} icon={<Clock3 size={14}/>}/>
+        </div>
+      </article>)}
+      {!visible.length && <div className="muted" style={{gridColumn:'1 / -1', padding:30, textAlign:'center', border:'1px dashed var(--border, #d9e0e8)', borderRadius:14}}>{search ? 'هیچ فەرمانبەرێک نەدۆزرایەوە.' : 'هیچ فەرمانبەرێک تۆمار نەکراوە.'}</div>}
+    </div>}
+    <div style={{display:'flex', alignItems:'center', gap:7, marginTop:18, fontSize:12, color:'var(--muted, #7b8492)'}}><LockKeyhole size={14}/> خانەکانی زانیاری تەنها بۆ خوێندنەوەن؛ دەستکاری و کۆپییان ناكرێت.</div>
   </section>
 }
 export default function ServiceDurationPage() {
