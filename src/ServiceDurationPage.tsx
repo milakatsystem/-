@@ -82,11 +82,11 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
       const appointmentDate = row.employment_date ?? data.employment_date
       const parsed = parseDate(appointmentDate)
       return { row, mainCode: String(mainCode), departmentName: String(departmentName), name, appointmentDate: String(appointmentDate || ''), duration: parsed ? calculateDuration(parsed, todayUtc) : null, hasDate: !!parsed }
-    }).filter(item => !query || normalizeDigitText(toLatinDigits([item.mainCode, item.row.employee_no, item.name].join(' '))).toLocaleLowerCase().includes(query))
+    }).filter(item => !query || normalizeDigitText(toLatinDigits([item.row.employee_no, item.name].join(' '))).toLocaleLowerCase().includes(query))
   }, [rows, departments, search, todayUtc.getTime()])
   return <section className="panel module-panel">
     <div className="panel-head"><div><h2>{title}</h2><p className="muted">هەژمارکردنی خودکاری ماوەی خزمەت تا ئەمڕۆ</p></div><button type="button" className="secondary" onClick={() => { setSearch(''); setError('') }}><RefreshCw size={16}/> پاککردنەوەی گەڕان</button></div>
-    <div className="searchbox" style={{maxWidth:520, marginBottom:18}}><Search size={17}/><input value={search} onChange={event => setSearch(event.target.value)} placeholder="گەڕان بە کۆدی سەرەکی، ژمارە یان ناوی فەرمانبەر..."/></div>
+    <div className="searchbox" style={{maxWidth:520, marginBottom:18}}><Search size={17}/><input value={search} onChange={event => setSearch(event.target.value)} placeholder="گەڕان تەنها بە ژمارە یان ناوی فەرمانبەر..."/></div>
     {error && <p className="error">{error}</p>}
     {loading ? <p className="muted">بارکردنی زانیارییەکان...</p> : <div className="table-wrap"><table><thead><tr><th>کۆدی سەرەکی</th><th>ناوی فەرمانگە</th><th>ناوی چواری فەرمانبەر</th><th>بەرواری دامەزراندن</th><th>ساڵ</th><th>مانگ</th><th>رۆژ</th></tr></thead><tbody>
       {visible.map((item, index) => <tr key={item.row.id || index}><td>{item.mainCode || '—'}</td><td>{item.departmentName || '—'}</td><td>{item.name || '—'}</td><td>{item.appointmentDate || '—'}</td><td>{item.duration ? item.duration.years : item.hasDate ? '—' : '—'}</td><td>{item.duration ? item.duration.months : '—'}</td><td>{item.duration ? item.duration.days : '—'}</td></tr>)}
