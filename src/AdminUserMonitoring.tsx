@@ -56,8 +56,6 @@ export default function AdminUserMonitoring() {
       setRowMessages(current => ({ ...current, [user.user_id]: data?.error || updateError?.message || 'گۆڕینی وشەی نهێنی سەرکەوتوو نەبوو.' }))
     } else {
       setRowMessages(current => ({ ...current, [user.user_id]: 'وشەی نهێنیی نوێ بە سەرکەوتوویی دانرا.' }))
-      setPasswords(current => ({ ...current, [user.user_id]: '' }))
-      setVisible(current => ({ ...current, [user.user_id]: false }))
     }
     setSaving('')
   }
