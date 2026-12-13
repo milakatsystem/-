@@ -78,25 +78,38 @@ export default function AgeDurationPage() {
     input?.select()
   }, [])
 
+  const focusNextDateInput = () => {
+    window.requestAnimationFrame(() => {
+      const nextInput = toDateInputRef.current
+      nextInput?.focus()
+      nextInput?.select()
+    })
+  }
   const handleFromDateChange = (value: string) => {
     const normalized = normalizeDateInput(value)
     setFromDate(normalized ?? value)
-    if (normalized) {
-      window.requestAnimationFrame(() => {
-        const nextInput = toDateInputRef.current
-        nextInput?.focus()
-        nextInput?.select()
-      })
-    }
+    if (normalized) focusNextDateInput()
   }
   const handleToDateChange = (value: string) => {
     const normalized = normalizeDateInput(value)
     setToDate(normalized ?? value)
   }
-  const handleDateKeyDown = (event: React.KeyboardEvent<HTMLInputElement>, value: string, setValue: (value: string) => void, next?: HTMLInputElement | null) => {
+  const handleFromDateBlur = (value: string) => {
+    const normalized = normalizeDateInput(value)
+    if (normalized) setFromDate(normalized)
+  }
+  const handleToDateBlur = (value: string) => {
+    const normalized = normalizeDateInput(value)
+    if (normalized) setToDate(normalized)
+  }
+  const handleDateKeyDown = (
+    event: React.KeyboardEvent<HTMLInputElement>,
+    setValue: (value: string) => void,
+    next?: HTMLInputElement | null
+  ) => {
     if (event.key !== 'Enter') return
     event.preventDefault()
-    const normalized = normalizeDateInput(value)
+    const normalized = normalizeDateInput(event.currentTarget.value)
     if (normalized) setValue(normalized)
     if (next) {
       window.requestAnimationFrame(() => {
@@ -126,11 +139,11 @@ export default function AgeDurationPage() {
       <div style={{display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 240px), 1fr))', gap:15}}>
         <label style={{display:'flex', flexDirection:'column', gap:8, fontWeight:700}}>
           <span>لە ڕێکەوتی</span>
-          <input ref={fromDateInputRef} type="text" inputMode="numeric" autoComplete="off" placeholder="2026/12/14" aria-label="لە ڕێکەوتی" value={fromDate} onChange={event=>handleFromDateChange(event.target.value)} onBlur={()=>{const normalized=normalizeDateInput(fromDate);if(normalized)setFromDate(normalized)}} onKeyDown={event=>handleDateKeyDown(event,fromDate,setFromDate,toDateInputRef.current)} style={inputStyle}/>
+          <input ref={fromDateInputRef} type="text" inputMode="numeric" autoComplete="off" placeholder="2026/12/14" aria-label="لە ڕێکەوتی" value={fromDate} onChange={event=>handleFromDateChange(event.target.value)} onBlur={event=>handleFromDateBlur(event.currentTarget.value)} onKeyDown={event=>handleDateKeyDown(event,setFromDate,toDateInputRef.current)} style={inputStyle}/>
         </label>
         <label style={{display:'flex', flexDirection:'column', gap:8, fontWeight:700}}>
           <span>بۆ ڕێکەوتی</span>
-          <input ref={toDateInputRef} type="text" inputMode="numeric" autoComplete="off" placeholder="2026/12/14" aria-label="بۆ ڕێکەوتی" value={toDate} onChange={event=>handleToDateChange(event.target.value)} onBlur={()=>{const normalized=normalizeDateInput(toDate);if(normalized)setToDate(normalized)}} onKeyDown={event=>handleDateKeyDown(event,toDate,setToDate)} style={inputStyle}/>
+          <input ref={toDateInputRef} type="text" inputMode="numeric" autoComplete="off" placeholder="2026/12/14" aria-label="بۆ ڕێکەوتی" value={toDate} onChange={event=>handleToDateChange(event.target.value)} onBlur={event=>handleToDateBlur(event.currentTarget.value)} onKeyDown={event=>handleDateKeyDown(event,setToDate)} style={inputStyle}/>
         </label>
       </div>
       {result.error && <p className="error" role="alert" style={{marginTop:15}}>{result.error}</p>}
