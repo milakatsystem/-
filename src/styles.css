@@ -2926,3 +2926,7 @@ footer{color:#91a8ba}
 .pfd-actions .pfd-save-all:hover:not(:disabled){background:linear-gradient(135deg,#099268,#087451);box-shadow:0 5px 14px #075c4840;transform:translateY(-1px)}
 .pfd-actions .pfd-save-all:focus-visible{outline:3px solid #80cdb5;outline-offset:3px}
 .pfd-actions .pfd-save-all:disabled{opacity:.78;cursor:wait;transform:none}
+
+
+/* User monitoring table controls */
+.admin-monitoring-search{max-width:520px;margin:0 0 12px}.admin-monitoring-search input{width:100%;min-height:44px;font:inherit}.admin-monitoring-count{font-weight:800;margin-top:8px}.admin-user-monitoring .panel-head{align-items:center}.admin-user-monitoring .panel-head .secondary{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.admin-monitoring-table{min-width:980px}
