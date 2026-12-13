@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type ManagedUser = { user_id: string; username: string; display_name: string }
@@ -7,10 +6,6 @@ type Payload = { users: ManagedUser[] }
 
 export default function AdminUserMonitoring() {
   const [users, setUsers] = useState<ManagedUser[]>([])
-  const [passwords, setPasswords] = useState<Record<string, string>>({})
-  const [visible, setVisible] = useState<Record<string, boolean>>({})
-  const [saving, setSaving] = useState('')
-  const [rowMessages, setRowMessages] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -41,42 +36,35 @@ export default function AdminUserMonitoring() {
     }
   }, [])
 
-  async function savePassword(user: ManagedUser) {
-    const password = passwords[user.user_id] || ''
-    if (!supabase || !password) {
-      setRowMessages(current => ({ ...current, [user.user_id]: 'تکایە وشەی نهێنی بەکارهێنەر بنووسە.' }))
-      return
-    }
-    setSaving(user.user_id)
-    setRowMessages(current => ({ ...current, [user.user_id]: '' }))
-    const { data, error: updateError } = await supabase.functions.invoke('milakat-admin-update-user', {
-      body: { user_id: user.user_id, password }
-    })
-    if (updateError || data?.error) {
-      setRowMessages(current => ({ ...current, [user.user_id]: data?.error || updateError?.message || 'گۆڕینی وشەی نهێنی سەرکەوتوو نەبوو.' }))
-    } else {
-      setRowMessages(current => ({ ...current, [user.user_id]: 'وشەی نهێنیی نوێ بە سەرکەوتوویی دانرا.' }))
-    }
-    setSaving('')
-  }
-
   return <section className="panel admin-user-monitoring" dir="rtl">
     <div className="panel-head"><div><h2>چاودێری بەكارهێنەران</h2></div></div>
     {error && <p className="error">{error}</p>}
     {loading ? <p className="muted">لیستی بەکارهێنەران بار دەکرێت...</p> : <div className="admin-monitoring-table-wrap">
       <table className="admin-monitoring-table">
-        <thead><tr><th>ژمارە</th><th>ناوی بەکارهێنەر</th><th>ناوی خوازراو</th><th>وشەی نهێنی بەکارهێنەر</th></tr></thead>
+        <thead><tr><th>ژمارە</th><th>ناوی بەکارهێنەر</th><th>ناوی خوازراو</th><th>دۆخی وشەی نهێنی</th></tr></thead>
         <tbody>
           {users.map((u, index) => <tr key={u.user_id}>
             <td className="monitoring-number">{index + 1}</td>
             <td>{u.username}</td>
             <td>{u.display_name || '—'}</td>
-            <td><div className="password-field"><input data-password-field="true" dir="ltr" style={{textAlign:'left',minWidth:140}} type={visible[u.user_id] ? 'text' : 'password'} value={passwords[u.user_id] || ''} onChange={e=>setPasswords(current=>({...current,[u.user_id]:e.target.value}))} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();void savePassword(u)}}} placeholder="وشەی نهێنی بەکارهێنەر" autoComplete="new-password" aria-label={`وشەی نهێنی بەکارهێنەر بۆ ${u.username}`} /><button className="password-toggle" type="button" onClick={()=>setVisible(current=>({...current,[u.user_id]:!current[u.user_id]}))} aria-label={visible[u.user_id] ? 'شاردنەوەی وشەی نهێنی' : 'نیشاندانی وشەی نهێنی'} title={visible[u.user_id] ? 'شاردنەوە' : 'نیشاندان'}>{visible[u.user_id] ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div>{saving===u.user_id && <small className="muted" style={{display:'block',marginTop:5}}>پاشەکەوت دەکرێت...</small>}{rowMessages[u.user_id] && <small className="muted" style={{display:'block',marginTop:5}}>{rowMessages[u.user_id]}</small>}</td>
+            <td>
+              <input
+                data-password-field="true"
+                dir="ltr"
+                style={{textAlign:'left',minWidth:220}}
+                type="text"
+                value="وشەی نهێنی بە شێوەی پارێزراو هەڵگیراوە"
+                readOnly
+                aria-label={`دۆخی وشەی نهێنی بۆ ${u.username}`}
+              />
+              <small className="muted" style={{display:'block',marginTop:5}}>
+                وشەی ڕەسەن ناتوانرێت پیشان بدرێت؛ هیچ گۆڕانکارییەک لە وشەی نهێنی ئەم بەشەوە ناکرێت.
+              </small>
+            </td>
           </tr>)}
           {!users.length && <tr><td colSpan={4} className="muted">هیچ بەکارهێنەرێک تۆمار نەکراوە.</td></tr>}
         </tbody>
       </table>
     </div>}
-    <p className="muted">ئەمە خانەی وشەی نهێنیی بەکارهێنەرە؛ وشەی نهێنیی نوێی هەر هەژمارێک لێرە بنووسە و بە دوگمەی چاوی نیشاندان/شاردنەوە بیبینە. بۆ دانان، دوگمەی Enter دابگرە.</p>
   </section>
 }
