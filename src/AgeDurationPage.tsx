@@ -11,9 +11,11 @@ function normalizeDateInput(value: string): string | null {
     .trim()
     .replace(/[.\-\⁄／]/g, '/')
     .replace(/\s+/g, '')
-  const match = raw.match(/^(\d{4})\\/(\d{1,2})\\/(\d{1,2})$/)
+  const pieces = raw.split('/')
+  if (pieces.length !== 3 || !/^\d{4}$/.test(pieces[0]) || !/^\d{1,2}$/.test(pieces[1]) || !/^\d{1,2}$/.test(pieces[2])) return null
+  const match = [raw, pieces[0], pieces[1], pieces[2]] as unknown as RegExpMatchArray
   if (!match) return null
-  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3])
+  const year = Number(pieces[0]), month = Number(pieces[1]), day = Number(pieces[2])
   if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) return null
   const date = new Date(Date.UTC(year, month - 1, day))
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null
