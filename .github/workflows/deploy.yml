@@ -10,8 +10,6 @@ permissions:
   pages: write
   id-token: write
 
-# Use a fresh deployment group to release the current commit from the
-# previously stalled GitHub Pages run.
 concurrency:
   group: github-pages-recovery
   cancel-in-progress: true
@@ -44,13 +42,42 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_attempt_1.outputs.page_url || steps.deployment_attempt_2.outputs.page_url || steps.deployment_attempt_3.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    timeout-minutes: 20
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - name: Deploy attempt 1
+        id: deployment_attempt_1
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+
+      - name: Wait before retry 2
+        if: steps.deployment_attempt_1.outcome != 'success'
+        run: sleep 15
+
+      - name: Deploy attempt 2
+        id: deployment_attempt_2
+        if: steps.deployment_attempt_1.outcome != 'success'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retry 3
+        if: steps.deployment_attempt_1.outcome != 'success' && steps.deployment_attempt_2.outcome != 'success'
+        run: sleep 30
+
+      - name: Deploy attempt 3
+        id: deployment_attempt_3
+        if: steps.deployment_attempt_1.outcome != 'success' && steps.deployment_attempt_2.outcome != 'success'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Fail if all deployment attempts failed
+        if: steps.deployment_attempt_1.outcome != 'success' && steps.deployment_attempt_2.outcome != 'success' && steps.deployment_attempt_3.outcome != 'success'
+        run: |
+          echo "All GitHub Pages deployment attempts failed."
+          exit 1
