@@ -286,8 +286,8 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
   const selectedQrEmployee=rows.find(r=>r.id===selectedQrEmployeeId)||null;
   const qrName=(r:Row)=>['first_name','second_name','third_name','fourth_name'].map(key=>r[key]||r.form_data?.[key]||'').filter(Boolean).join(' ')||r.full_name||r.form_data?.full_name||'';
   const qrSearchValue=normalizeDigitText(latinDigits(search.trim()).toLocaleLowerCase());
-  const qrEmployeeNumber=(r:Row)=>normalizeDigitText(latinDigits(String(r.employee_no??r.form_data?.employee_no??'')).replace(/\s+/g,'').trim());
-  const qrSearchResults=rows.filter(r=>r.employment_type===(isContractQr?'contract':'permanent')&&r.status!=='inactive'&&!String(r.employee_no??'').startsWith('__archived__')&&!String(r.employee_no??'').startsWith('inactive-')&&(!qrSearchValue||(/^\d+$/.test(qrSearchValue)?qrEmployeeNumber(r).includes(qrSearchValue):normalizeDigitText(qrName(r).toLocaleLowerCase()).includes(qrSearchValue))));
+  const qrEmployeeNumber=(r:Row)=>{const value=String(r.employee_no||r.form_data?.employee_no||'').trim();return normalizeDigitText(latinDigits(value).replace(/\s+/g,''))};
+  const qrSearchResults=rows.filter(r=>r.employment_type===(isContractQr?'contract':'permanent')&&r.status!=='inactive'&&!String(r.employee_no??'').startsWith('__archived__')&&!String(r.employee_no??'').startsWith('inactive-')&&(!qrSearchValue||normalizeDigitText(JSON.stringify({...r,...(r.form_data||{})}).toLocaleLowerCase()).includes(qrSearchValue)));
   const qrDepartment=(r:Row)=>r.department_name||departments.find(d=>d.id===r.department_id)?.department_name||r.form_data?.department_name||'';
   const qrDate=(v:any)=>v?dateToUi(String(v)):'';
   const qrValues=selectedQrEmployee?[
