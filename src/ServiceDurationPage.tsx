@@ -214,16 +214,10 @@ function ServiceDurationList({ employmentType, title }: { employmentType: 'perma
   </section>
 }
 export default function ServiceDurationPage() {
-  const [activeTab, setActiveTab] = useState<'service' | 'age'>('service')
   return <div className="module-page">
     <div className="module-heading"><div className="module-heading-icon"><CalendarDays size={22}/></div><div><h1>هەژماری خزمەتی فەرمانبەران</h1><p className="muted">هەژماری ماوەی خزمەت و دەرهاتەی تەمەن</p></div></div>
-    <div role="tablist" aria-label="بەشەکانی هەژماری خزمەت" style={{display:'flex', flexWrap:'wrap', gap:9, marginBottom:18}}>
-      <button type="button" role="tab" aria-selected={activeTab === 'service'} className={activeTab === 'service' ? 'primary' : 'secondary'} onClick={()=>setActiveTab('service')}>هەژماری خزمەتی فەرمانبەران</button>
-      <button type="button" role="tab" aria-selected={activeTab === 'age'} className={activeTab === 'age' ? 'primary' : 'secondary'} onClick={()=>setActiveTab('age')}>دەرهاتەی تەمەن</button>
-    </div>
-    {activeTab === 'service' ? <>
-      <ServiceDurationList employmentType="permanent" title="فەرمانبەرانی هەمیشەیی"/>
-      <ServiceDurationList employmentType="contract" title="فەرمانبەرانی گرێبەست"/>
-    </> : <AgeDurationPage/>}
+    <AgeDurationPage/>
+    <ServiceDurationList employmentType="permanent" title="فەرمانبەرانی هەمیشەیی"/>
+    <ServiceDurationList employmentType="contract" title="فەرمانبەرانی گرێبەست"/>
   </div>
 }
