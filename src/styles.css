@@ -2930,3 +2930,7 @@ footer{color:#91a8ba}
 
 /* User monitoring table controls */
 .admin-monitoring-search{max-width:520px;margin:0 0 12px}.admin-monitoring-search input{width:100%;min-height:44px;font:inherit}.admin-monitoring-count{font-weight:800;margin-top:8px}.admin-user-monitoring .panel-head{align-items:center}.admin-user-monitoring .panel-head .secondary{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.admin-monitoring-table{min-width:980px}
+
+
+/* Keep the standalone user-monitoring navigation label clearly readable. */
+.nav-item.user-monitor-nav{font-size:14px;font-weight:600}
