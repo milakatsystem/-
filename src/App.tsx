@@ -15,10 +15,10 @@ import RetirementPage from './RetirementPage'
 import ServiceDurationPage from './ServiceDurationPage'
 
 const sections = [
-  { id: 'permanent-register', title: 'تۆماری فەرمانبەرانی هەمیشەیی', icon: FileText, group: 'فەرمانبەران' },
   { id: 'contract-register', title: 'تۆماری فەرمانبەرانی گرێبەست', icon: FileText, group: 'فەرمانبەران' },
   { id: 'permanent', title: 'فەرمانبەرانی هەمیشەیی', icon: Users, group: 'فەرمانبەران' },
   { id: 'permanent-print', title: 'چاپی زانیاری فەرمانبەری هەمیشەیی', icon: Printer, group: 'فەرمانبەران' },
+  { id: 'permanent-register', title: 'تۆماری فەرمانبەرانی هەمیشەیی', icon: FileText, group: 'فەرمانبەران' },
   { id: 'contract', title: 'فەرمانبەرانی گرێبەست', icon: Users, group: 'فەرمانبەران' },
   { id: 'contract-print', title: 'چاپی زانیاری فەرمانبەری گرێبەست', icon: Printer, group: 'فەرمانبەران' },
   { id: 'daily', title: 'فەرمانبەرانی کرێی ڕۆژانە', icon: Users, group: 'فەرمانبەران' },
