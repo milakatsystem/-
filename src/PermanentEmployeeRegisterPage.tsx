@@ -8,9 +8,9 @@ const latin=(v:any)=>toLatinDigits(String(v??'')).trim()
 const key=(v:any)=>latin(v).replace(/\s+/g,'')
 const show=(v:any)=>v===null||v===undefined||v===''?'—':toArabicDigits(String(v))
 const date=(v:any)=>v?toArabicDigits(String(v).slice(0,10).replace(/-/g,'/')):''
-const noteKey=(v:any)=>String(v??'').replace(/\\s+/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک')
+const noteKey=(v:any)=>String(v??'').replace(/\s+/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک')
 const isOfficeDelegate=(row:Row)=>{const info=row.registeredInfo||{},form=row.form_data||{};const note=noteKey(info.notes??row.notes??form.notes);return note==='ل.فەرمانگە'||note==='ل.فەرمانگە/بەوەکالەت'}
-const certificateRank=(v:any)=>{const c=String(v??'').replace(/\\s+/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک');if(/دکتۆرا|دکتۆرای|دكتوراه/.test(c))return 0;if(/ماستەر|ماجستیر|ماجستير/.test(c))return 1;if(/بەکالۆریۆس|باکالۆریۆس|بكالوريوس/.test(c))return 2;if(/دبلۆم|دیپلۆم|دبلوم/.test(c))return 3;if(/ئامادەیی|اعدادی|إعدادية/.test(c))return 4;if(/سەرەتایی|ابتدائی|ابتدائية/.test(c))return 5;return 6}
+const certificateRank=(v:any)=>{const c=String(v??'').replace(/\s+/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک');if(/دکتۆرا|دکتۆرای|دكتوراه/.test(c))return 0;if(/ماستەر|ماجستیر|ماجستير/.test(c))return 1;if(/بەکالۆریۆس|باکالۆریۆس|بكالوريوس/.test(c))return 2;if(/دبلۆم|دیپلۆم|دبلوم/.test(c))return 3;if(/ئامادەیی|اعدادی|إعدادية/.test(c))return 4;if(/سەرەتایی|ابتدائی|ابتدائية/.test(c))return 5;return 6}
 const sortRegisterRows=(rows:Row[])=>[...rows].sort((a,b)=>{const special=Number(isOfficeDelegate(b))-Number(isOfficeDelegate(a));if(special)return special;const rank=certificateRank(a.registeredInfo?.certificate??a.certificate??a.form_data?.certificate)-certificateRank(b.registeredInfo?.certificate??b.certificate??b.form_data?.certificate);if(rank)return rank;return String(a.employee_no??'').localeCompare(String(b.employee_no??''),'en',{numeric:true})})
 export default function PermanentEmployeeRegisterPage(){
  const [draft,setDraft]=useState(''),[mainCode,setMainCode]=useState(''),[employees,setEmployees]=useState<Row[]>([]),[index,setIndex]=useState(0),[loading,setLoading]=useState(false),[error,setError]=useState(''),[searched,setSearched]=useState(false),[codeModal,setCodeModal]=useState(true)
