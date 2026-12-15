@@ -7,7 +7,7 @@ const fields = [['employee_no','ژمارە'],['main_code','کۆدی سەرەکی
 const latin=(v:any)=>toLatinDigits(String(v??'')).trim()
 const key=(v:any)=>latin(v).replace(/\s+/g,'')
 const show=(v:any)=>v===null||v===undefined||v===''?'—':toArabicDigits(String(v))
-const formatSalary=(v:any)=>{if(v===null||v===undefined||v==='')return '—';const raw=latin(v).replace(/[,\.\\s]/g,'');if(!/^-?\\d+$/.test(raw))return show(v);return toArabicDigits(raw.replace(/\\B(?=(\\d{3})+(?!\\d))/g,'.'))}
+const formatSalary=(v:any)=>{if(v===null||v===undefined||v==='')return '—';const raw=latin(v).replace(/[,.\s]/g,'');if(!/^-?\d+$/.test(raw))return show(v);return toArabicDigits(raw.replace(/\B(?=(\d{3})+(?!\d))/g,'.'))}
 const date=(v:any)=>v?toArabicDigits(String(v).slice(0,10).replace(/-/g,'/')):''
 const normalizeRegisterText=(v:any)=>String(v??'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/\s+/g,'').replace(/ي/g,'ی').replace(/ى/g,'ی').replace(/ك/g,'ک')
 const firstFilled=(...values:any[])=>values.find(v=>v!==null&&v!==undefined&&String(v).trim()!=='')
