@@ -7,6 +7,7 @@ import { toArabicDigits, toLatinDigits } from './lib/digits'
 const arabic = toArabicDigits
 const latin = toLatinDigits
 const numeric = (v: unknown) => { const n=Number(latin(v)); return Number.isFinite(n)?n:Number.MAX_SAFE_INTEGER }
+const sortNumeric = (v: unknown) => { const s=latin(v).trim(); if(!s)return Number.MAX_SAFE_INTEGER; const n=Number(s); return Number.isFinite(n)?n:Number.MAX_SAFE_INTEGER }
 const dateLabel = (v: unknown) => { if(!v)return ''; const p=String(v).slice(0,10).split(/[-/]/); return p.length===3?arabic(`${p[0]}/${p[1]}/${p[2]}`):arabic(v) }
 const toISO = (value:string) => {
  const v=latin(value).trim().replace(/[.\-]/g,'/').replace(/\s+/g,'')
@@ -49,13 +50,15 @@ export default function RetirementPage({employmentType}:{employmentType:'permane
   const depIds=Array.from(new Set(list.map((x:Employee)=>x.department_id).filter(Boolean)))
   const ids=list.map((x:Employee)=>x.id)
   const [deps,grades]=await Promise.all([
-   depIds.length?supabase.from('departments').select('id,department_name').in('id',depIds):Promise.resolve({data:[],error:null} as any),
+   depIds.length?supabase.from('departments').select('id,department_name,main_code').in('id',depIds):Promise.resolve({data:[],error:null} as any),
    employmentType==='permanent'&&ids.length?supabase.from('permanent_employee_details').select('employee_id,grade').in('employee_id',ids):Promise.resolve({data:[],error:null} as any)
   ])
   if(deps.error||grades.error)setError('هەندێک لە وردەکارییەکان نەخوێندرایەوە.')
-  const dm=new Map((deps.data||[]).map((x:any)=>[x.id,x.department_name]))
+  const dm=new Map((deps.data||[]).map((x:any)=>[String(x.id),x.department_name]))
+  const dcm=new Map((deps.data||[]).map((x:any)=>[String(x.id),x.main_code]))
   const gm=new Map((grades.data||[]).map((x:any)=>[x.employee_id,x.grade]))
-  setRows(list.map((x:Employee)=>({...x,department_label:dm.get(x.department_id)||x.form_data?.department_name||'',grade_label:gm.get(x.id)||x.form_data?.grade||x.grade||''})).sort((a:Employee,b:Employee)=>numeric(a.employee_no)-numeric(b.employee_no)))
+  const enriched=list.map((x:Employee)=>({...x,department_label:dm.get(String(x.department_id??x.form_data?.department_id))||x.form_data?.department_name||'',main_code_sort:x.main_code??x.form_data?.main_code??dcm.get(String(x.department_id??x.form_data?.department_id))??'',grade_label:gm.get(x.id)||x.form_data?.grade||x.grade||''}))
+  setRows(enriched.sort((a:Employee,b:Employee)=>employmentType==='permanent'?(sortNumeric(a.main_code_sort)-sortNumeric(b.main_code_sort)||sortNumeric(a.employee_no??a.form_data?.employee_no)-sortNumeric(b.employee_no??b.form_data?.employee_no)||String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id||'').localeCompare(String(b.id||''))):(numeric(a.employee_no)-numeric(b.employee_no))))
   setLoading(false)
  }
  function openStep(next:DateStep){setStep(next);setDateDraft(next==='first'?from:to);setError('');setModalOpen(true)}
