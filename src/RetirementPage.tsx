@@ -58,7 +58,7 @@ export default function RetirementPage({employmentType}:{employmentType:'permane
   const dcm=new Map((deps.data||[]).map((x:any)=>[String(x.id),x.main_code]))
   const gm=new Map((grades.data||[]).map((x:any)=>[x.employee_id,x.grade]))
   const enriched=list.map((x:Employee)=>({...x,department_label:dm.get(String(x.department_id??x.form_data?.department_id))||x.form_data?.department_name||'',main_code_sort:x.main_code??x.form_data?.main_code??dcm.get(String(x.department_id??x.form_data?.department_id))??'',grade_label:gm.get(x.id)||x.form_data?.grade||x.grade||''}))
-  setRows(enriched.sort((a:Employee,b:Employee)=>employmentType==='permanent'?(sortNumeric(a.main_code_sort)-sortNumeric(b.main_code_sort)||sortNumeric(a.employee_no??a.form_data?.employee_no)-sortNumeric(b.employee_no??b.form_data?.employee_no)||String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id||'').localeCompare(String(b.id||''))):(numeric(a.employee_no)-numeric(b.employee_no))))
+  setRows(enriched.sort((a:Employee,b:Employee)=>sortNumeric(a.main_code_sort)-sortNumeric(b.main_code_sort)||sortNumeric(a.employee_no??a.form_data?.employee_no)-sortNumeric(b.employee_no??b.form_data?.employee_no)||String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id||'').localeCompare(String(b.id||''))))
   setLoading(false)
  }
  function openStep(next:DateStep){setStep(next);setDateDraft(next==='first'?from:to);setError('');setModalOpen(true)}
