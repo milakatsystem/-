@@ -58,18 +58,16 @@ export default function ContractAttachmentsPage() {
     setLoading(true); setError(''); setMessage(''); setSelectedEmployeeId(''); setAttachments([]); setAttachmentUrls({})
     const isNumericSearch = /^\d+$/.test(query)
     const employeeQuery = supabase.from('employees').select('id,employee_no,department_id,employment_type,first_name,second_name,third_name,fourth_name,full_name,gender,date_of_birth,milak_type,employee_address,upn,residence_address,form_data,status').eq('employment_type', 'contract').neq('status', 'inactive')
-    const [departmentResult, employeeResult] = await Promise.all([
-      supabase.from('departments').select('id,main_code,governorate,district,department_name').order('main_code'),
-      employeeQuery.order('employee_no').limit(5000)
-    ])
-    if (departmentResult.error || employeeResult.error) {
+    const departmentResult = await supabase.from('departments').select('id,main_code,governorate,district,department_name').order('main_code')
+    if (departmentResult.error) {
       setError('بارکردنی زانیاری فەرمانبەرانی گرێبەست سەرکەوتوو نەبوو. مۆڵەتی بینینی زانیارییەکان بپشکنە.')
       setLoading(false); setSearchPerformed(true); setEmployeePickerOpen(true); return
     }
     const deps = departmentResult.data || []
-    const allEmployees = employeeResult.data || []
     let numberedEmployees: Employee[] = []
     if (isNumericSearch) {
+      // Match the register page exactly: fetch employees per main code, join registered info
+      // by UPN/employee_no, then apply the same certificate ordering and local sequence.
       const codes = [...new Set(deps.map((dep: Row) => String(dep.main_code ?? '')).filter(Boolean))]
       const infoResult = codes.length
         ? await supabase.from('contract_employee_information').select('*').in('main_code', codes)
@@ -79,29 +77,44 @@ export default function ContractAttachmentsPage() {
         setLoading(false); setSearchPerformed(true); setEmployeePickerOpen(true); return
       }
       const infoRows = infoResult.data || []
-      const byDepartment = new Map<string, Employee[]>()
-      for (const employee of allEmployees) {
-        const dep = deps.find((item: Row) => String(item.id) === String(employee.department_id))
-        if (!dep) continue
-        const depInfo = infoRows.filter((info: Row) => String(info.main_code) === String(dep.main_code))
-        const normalizeKey = (value: any) => toLatinDigits(String(value ?? '')).trim().replace(/\s+/g, '')
-        const info = depInfo.find((item: Row) => item.upn && employee.upn && normalizeKey(item.upn) === normalizeKey(employee.upn))
-          || depInfo.find((item: Row) => item.employee_no && employee.employee_no && normalizeKey(item.employee_no) === normalizeKey(employee.employee_no))
-          || {}
-        const row = { ...employee, registeredInfo: info, department: dep }
-        const key = String(dep.main_code ?? '')
-        if (!byDepartment.has(key)) byDepartment.set(key, [])
-        byDepartment.get(key)!.push(row)
+      const normalizeKey = (value: any) => toLatinDigits(String(value ?? '')).trim().replace(/\s+/g, '')
+      const employeeResults = await Promise.all(codes.map(async code => {
+        const codeDepartments = deps.filter((dep: Row) => String(dep.main_code) === code)
+        const departmentIds = codeDepartments.map((dep: Row) => dep.id)
+        const result = await supabase.from('employees').select('*')
+          .eq('employment_type', 'contract').neq('status', 'inactive')
+          .in('department_id', departmentIds).order('employee_no')
+        return { code, codeDepartments, result }
+      }))
+      if (employeeResults.some(item => item.result.error)) {
+        setError('بارکردنی زانیاری فەرمانبەرانی گرێبەست سەرکەوتوو نەبوو. مۆڵەتی بینینی زانیارییەکان بپشکنە.')
+        setLoading(false); setSearchPerformed(true); setEmployeePickerOpen(true); return
       }
-      for (const group of byDepartment.values()) {
-        group.sort(compareContractRegisterRows)
-        group.forEach((employee, index) => numberedEmployees.push({ ...employee, display_employee_no: index + 1 }))
+      const requestedNumber = Number(toLatinDigits(String(queryValue ?? '')).trim())
+      for (const item of employeeResults) {
+        const infoByUpn = new Map(infoRows.filter((row: Row) => String(row.main_code) === item.code && row.upn)
+          .map((row: Row) => [normalizeKey(row.upn), row]))
+        const infoByNo = new Map(infoRows.filter((row: Row) => String(row.main_code) === item.code && row.employee_no)
+          .map((row: Row) => [normalizeKey(row.employee_no), row]))
+        const ordered = (item.result.data || []).map((employee: Row) => {
+          const dep = item.codeDepartments.find((department: Row) => String(department.id) === String(employee.department_id)) || null
+          const registeredInfo = infoByUpn.get(normalizeKey(employee.upn))
+            || infoByNo.get(normalizeKey(employee.employee_no)) || {}
+          return { ...employee, registeredInfo, department: dep }
+        }).sort(compareContractRegisterRows)
+        ordered.forEach((employee: Employee, index: number) => {
+          if (index + 1 === requestedNumber) numberedEmployees.push({ ...employee, display_employee_no: index + 1 })
+        })
       }
-      numberedEmployees = numberedEmployees.filter(employee => Number(employee.display_employee_no) === Number(query))
     } else {
-      numberedEmployees = allEmployees
+      const employeeResult = await employeeQuery.order('employee_no').limit(5000)
+      if (employeeResult.error) {
+        setError('بارکردنی زانیاری فەرمانبەرانی گرێبەست سەرکەوتوو نەبوو. مۆڵەتی بینینی زانیارییەکان بپشکنە.')
+        setLoading(false); setSearchPerformed(true); setEmployeePickerOpen(true); return
+      }
+      numberedEmployees = (employeeResult.data || [])
         .filter((employee: Row) => normalizeDigitText(employeeName(employee)).includes(query))
-        .map((employee: Row) => ({ ...employee, department: deps.find((dep: Row) => dep.id === employee.department_id) || null }))
+        .map((employee: Row) => ({ ...employee, department: deps.find((dep: Row) => String(dep.id) === String(employee.department_id)) || null }))
     }
     setDepartments(deps)
     setEmployees(numberedEmployees)
