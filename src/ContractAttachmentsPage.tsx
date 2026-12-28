@@ -23,15 +23,7 @@ const certificateRank = (value: any) => {
   if (has('سەرەتایی','ابتدائی','ابتدائية','primary')) return 5
   return 6
 }
-const isOfficeDelegate = (row: Row) => {
-  const info = row.registeredInfo || {}
-  const form = row.form_data || {}
-  const note = normalizeRegisterText(firstFilled(info.notes, row.notes, form.notes))
-  return note === 'ل.فەرمانگە' || note === 'ل.فەرمانگە/بەوەکالەت'
-}
 const compareContractRegisterRows = (a: Row, b: Row) => {
-  const officeOrder = Number(isOfficeDelegate(b)) - Number(isOfficeDelegate(a))
-  if (officeOrder) return officeOrder
   const rank = certificateRank(certificateValue(a)) - certificateRank(certificateValue(b))
   if (rank) return rank
   return String(a.employee_no ?? '').localeCompare(String(b.employee_no ?? ''), 'en', { numeric: true })
