@@ -61,8 +61,8 @@ export const comparePermanentEmployeeRows = (
   const specialNoteOrder = prioritizeNotes && a.employment_type === 'permanent' && b.employment_type === 'permanent'
     ? specialNoteRank(a) - specialNoteRank(b)
     : 0
-  return compareInteger(code(a), code(b))
-    || specialNoteOrder
+  return specialNoteOrder
+    || compareInteger(code(a), code(b))
     || permanentCertificateRank(rowValue(a, 'certificate')) - permanentCertificateRank(rowValue(b, 'certificate'))
     || compareInteger(rowValue(a, 'employee_no'), rowValue(b, 'employee_no'))
     || String(a.created_at || '').localeCompare(String(b.created_at || ''))
@@ -76,12 +76,8 @@ export const getPermanentEmployeeDisplayRanks = (
 ) => {
   const sorted = rows.slice().sort((a, b) => comparePermanentEmployeeRows(a, b, getDepartmentCode))
   const ranks = new Map<string, number>()
-  let zeroCodeRank = 0
   sorted.forEach((row, index) => {
-    const directCode = rowValue(row, 'main_code')
-    const code = String(directCode ?? '').trim() !== '' ? directCode : getDepartmentCode(row)
-    const isZeroCode = employeeType === 'permanent' && integer(code) === 0n
-    ranks.set(String(row.id), isZeroCode ? ++zeroCodeRank : index + 1)
+    ranks.set(String(row.id), index + 1)
   })
   return ranks
 }
