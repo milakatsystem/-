@@ -38,9 +38,11 @@ export default function ContractAttachmentsPage() {
     }
     if (!supabase) { setError('پەیوەندی بە داتابەیس ئامادە نییە.'); setLoading(false); return }
     setLoading(true); setError(''); setMessage(''); setSelectedEmployeeId(''); setAttachments([]); setAttachmentUrls({})
+    const isNumericSearch = /^\\d+$/.test(query)
+    const employeeQuery = supabase.from('employees').select('id,employee_no,department_id,employment_type,first_name,second_name,third_name,fourth_name,full_name,gender,date_of_birth,milak_type,employee_address,upn,residence_address,form_data,status').eq('employment_type', 'contract').neq('status', 'inactive')
     const [departmentResult, employeeResult] = await Promise.all([
       supabase.from('departments').select('id,main_code,governorate,district,department_name').order('main_code'),
-      supabase.from('employees').select('id,employee_no,department_id,employment_type,first_name,second_name,third_name,fourth_name,full_name,gender,date_of_birth,milak_type,employee_address,upn,residence_address,form_data,status').eq('employment_type', 'contract').neq('status', 'inactive').order('employee_no').limit(5000)
+      (isNumericSearch ? employeeQuery.eq('employee_no', query) : employeeQuery.order('employee_no').limit(5000))
     ])
     if (departmentResult.error || employeeResult.error) {
       setError('بارکردنی زانیاری فەرمانبەرانی گرێبەست سەرکەوتوو نەبوو. مۆڵەتی بینینی زانیارییەکان بپشکنە.')
@@ -48,12 +50,9 @@ export default function ContractAttachmentsPage() {
     }
     const deps = departmentResult.data || []
     const allEmployees = employeeResult.data || []
-    const isNumericSearch = /^\\d+$/.test(query)
-    const matchedEmployees = allEmployees.filter((employee: Row) => {
-      const employeeNumber = normalizeDigitText(employee.employee_no ?? '').trim()
-      if (isNumericSearch) return employeeNumber === query
-      return normalizeDigitText(employeeName(employee)).includes(query)
-    })
+    const matchedEmployees = isNumericSearch
+      ? allEmployees
+      : allEmployees.filter((employee: Row) => normalizeDigitText(employeeName(employee)).includes(query))
     setDepartments(deps)
     setEmployees(matchedEmployees.map((employee: Row) => ({ ...employee, department: deps.find((dep: Row) => dep.id === employee.department_id) || null })))
     setSearchPerformed(true); setEmployeePickerOpen(true); setLoading(false)
