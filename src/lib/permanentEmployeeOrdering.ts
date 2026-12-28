@@ -43,9 +43,11 @@ export const comparePermanentEmployeeRows = (
   getDepartmentCode: (row: EmployeeRow) => unknown,
   prioritizeNotes = true
 ) => {
+  // Employee list must be grouped by the department's registered main code.
+  // A main_code stored on an employee row must not override its department code.
   const code = (row: EmployeeRow) => {
-    const direct = rowValue(row, 'main_code')
-    return String(direct ?? '').trim() !== '' ? direct : getDepartmentCode(row)
+    const departmentCode = getDepartmentCode(row)
+    return String(departmentCode ?? '').trim() !== '' ? departmentCode : rowValue(row, 'main_code')
   }
   const compareInteger = (left: unknown, right: unknown) => {
     const l = integer(left), r = integer(right)
@@ -55,8 +57,13 @@ export const comparePermanentEmployeeRows = (
     return 0
   }
   const specialNoteRank = (row: EmployeeRow) => {
-    const note = normalizeCertificate(rowValue(row, 'notes')).replace(/\s*\/\s*/g, '/')
-    return note === 'ل. فەرمانگە' || note === 'ل. فەرمانگە/بەوەکالەت' ? 0 : 1
+    const note = normalizeCertificate(rowValue(row, 'notes'))
+      .replace(/[كک]/g, 'ک')
+      .replace(/[يى]/g, 'ی')
+      .replace(/\s*\/\s*/g, '/')
+      .replace(/\s+/g, ' ')
+      .trim()
+    return note === 'ل. فەرمانگە' || note === 'ل. فەرمانگە/بەوەکالەت' || note === 'ل. فەرمانگە/بەوەكالەت' ? 0 : 1
   }
   const specialNoteOrder = prioritizeNotes && a.employment_type === 'permanent' && b.employment_type === 'permanent'
     ? specialNoteRank(a) - specialNoteRank(b)
@@ -78,8 +85,9 @@ export const getPermanentEmployeeDisplayRanks = (
   const ranks = new Map<string, number>()
   let zeroCodeRank = 0
   sorted.forEach((row, index) => {
+    const departmentCode = getDepartmentCode(row)
     const directCode = rowValue(row, 'main_code')
-    const code = String(directCode ?? '').trim() !== '' ? directCode : getDepartmentCode(row)
+    const code = String(departmentCode ?? '').trim() !== '' ? departmentCode : directCode
     const isZeroCode = employeeType === 'permanent' && integer(code) === 0n
     ranks.set(String(row.id), isZeroCode ? ++zeroCodeRank : index + 1)
   })
