@@ -38,6 +38,9 @@
 .data-module .panel-head{margin-bottom:16px}
 .module-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .module-toolbar .searchbox{flex:1;max-width:420px}
+.address-search-controls{display:flex;align-items:center;gap:8px;flex:1;min-width:0;flex-wrap:nowrap}
+.module-toolbar .address-search-controls .searchbox{flex:1;min-width:0;max-width:420px;width:auto}
+.address-search-controls>button{flex:0 0 112px;width:112px;min-width:112px;height:40px;box-sizing:border-box;padding:0 10px;white-space:nowrap}
 .compact{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:0;padding:10px 14px}
 .record-form{border:1px solid #dce8f2;background:#f8fbfe;border-radius:12px;padding:16px;margin:12px 0 20px}
 .form-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
