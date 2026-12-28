@@ -18,35 +18,45 @@ export default function ContractAttachmentsPage() {
   const [attachmentUrls, setAttachmentUrls] = useState<Record<string, string>>({})
   const [file, setFile] = useState<File | null>(null)
   const [search, setSearch] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [employeePickerOpen, setEmployeePickerOpen] = useState(false)
+  const [searchPerformed, setSearchPerformed] = useState(false)
   const employeeSearchRef = useRef<HTMLInputElement>(null)
 
   const selectedEmployee = employees.find(employee => employee.id === selectedEmployeeId) || null
   const department = selectedEmployee?.department || departments.find(item => item.id === selectedEmployee?.department_id) || null
-  const visibleEmployees = useMemo(() => {
-    const q = normalizeDigitText(search.trim())
-    return employees.filter(employee => !q || [employee.employee_no, employeeName(employee)].some(value => normalizeDigitText(value || '').includes(q)))
-  }, [employees, search])
+  const visibleEmployees = employees
 
-  async function loadEmployees() {
+  async function loadEmployees(queryValue = search) {
+    const query = normalizeDigitText(queryValue).trim()
+    if (!query) {
+      setEmployees([]); setDepartments([]); setSelectedEmployeeId(''); setAttachments([]); setAttachmentUrls({}); setEmployeePickerOpen(false); setSearchPerformed(false)
+      return
+    }
     if (!supabase) { setError('پەیوەندی بە داتابەیس ئامادە نییە.'); setLoading(false); return }
-    setLoading(true); setError('')
+    setLoading(true); setError(''); setMessage(''); setSelectedEmployeeId(''); setAttachments([]); setAttachmentUrls({})
     const [departmentResult, employeeResult] = await Promise.all([
       supabase.from('departments').select('id,main_code,governorate,district,department_name').order('main_code'),
       supabase.from('employees').select('id,employee_no,department_id,employment_type,first_name,second_name,third_name,fourth_name,full_name,gender,date_of_birth,milak_type,employee_address,upn,residence_address,form_data,status').eq('employment_type', 'contract').neq('status', 'inactive').order('employee_no').limit(5000)
     ])
     if (departmentResult.error || employeeResult.error) {
       setError('بارکردنی زانیاری فەرمانبەرانی گرێبەست سەرکەوتوو نەبوو. مۆڵەتی بینینی زانیارییەکان بپشکنە.')
-      setLoading(false); return
+      setLoading(false); setSearchPerformed(true); setEmployeePickerOpen(true); return
     }
     const deps = departmentResult.data || []
+    const allEmployees = employeeResult.data || []
+    const isNumericSearch = /^\\d+$/.test(query)
+    const matchedEmployees = allEmployees.filter((employee: Row) => {
+      const employeeNumber = normalizeDigitText(employee.employee_no ?? '').trim()
+      if (isNumericSearch) return employeeNumber === query
+      return normalizeDigitText(employeeName(employee)).includes(query)
+    })
     setDepartments(deps)
-    setEmployees((employeeResult.data || []).map((employee: Row) => ({ ...employee, department: deps.find((dep: Row) => dep.id === employee.department_id) || null })))
-    setLoading(false)
+    setEmployees(matchedEmployees.map((employee: Row) => ({ ...employee, department: deps.find((dep: Row) => dep.id === employee.department_id) || null })))
+    setSearchPerformed(true); setEmployeePickerOpen(true); setLoading(false)
   }
 
   async function loadAttachments(employeeId: string) {
@@ -64,7 +74,6 @@ export default function ContractAttachmentsPage() {
     setAttachmentUrls(Object.fromEntries(urlEntries))
   }
 
-  useEffect(() => { void loadEmployees() }, [])
   useEffect(() => { if (!loading) employeeSearchRef.current?.focus() }, [loading])
   useEffect(() => { void loadAttachments(selectedEmployeeId) }, [selectedEmployeeId])
   const selectedFilePreview = useMemo(() => file && file.type.startsWith('image/') ? URL.createObjectURL(file) : '', [file])
@@ -148,12 +157,12 @@ export default function ContractAttachmentsPage() {
     <div className="record-form">
       <div className="form-heading"><h3>هەڵبژاردنی فەرمانبەر</h3></div>
       <div className="record-grid">
-        <label className="permanent-employee-picker"><span>فەرمانبەری گرێبەست (گەڕان بە ژمارە یان ناوی فەرمانبەر)</span><div className="permanent-employee-searchbar"><input className="permanent-employee-search-input" ref={employeeSearchRef} value={toArabicDigits(search)} onFocus={() => setEmployeePickerOpen(true)} onChange={event => { setSearch(digits(event.target.value)); setSelectedEmployeeId(''); setEmployeePickerOpen(true) }} onKeyDown={event => { if (event.key === 'F2') { event.preventDefault(); setEmployeePickerOpen(true); employeeSearchRef.current?.focus() } if (event.key === 'Escape') setEmployeePickerOpen(false); if (event.key === 'Enter' && employeePickerOpen && visibleEmployees.length) { event.preventDefault(); setSelectedEmployeeId(visibleEmployees[0].id); setSearch(employeeName(visibleEmployees[0])); setEmployeePickerOpen(false) } }} placeholder="ژمارە یان ناوی فەرمانبەر بنووسە..." disabled={loading}/><button className="primary permanent-employee-search-button" type="button" disabled={loading} onClick={() => { setEmployeePickerOpen(true); employeeSearchRef.current?.focus() }}><Search size={17}/> گەڕان</button><button className="secondary permanent-employee-clear-button" type="button" disabled={loading && !search} onClick={() => { setSearch(''); setSelectedEmployeeId(''); setEmployeePickerOpen(false); employeeSearchRef.current?.focus() }}><X size={16}/> پاککردنەوە</button></div>
+        <label className="permanent-employee-picker"><span>فەرمانبەری گرێبەست (گەڕان بە ژمارە یان ناوی فەرمانبەر)</span><div className="permanent-employee-searchbar"><input className="permanent-employee-search-input" ref={employeeSearchRef} value={toArabicDigits(search)} onChange={event => { setSearch(digits(event.target.value)); setSelectedEmployeeId(''); setEmployees([]); setDepartments([]); setAttachments([]); setAttachmentUrls({}); setEmployeePickerOpen(false); setSearchPerformed(false) }} onKeyDown={event => { if (event.key === 'F2') { event.preventDefault(); void loadEmployees(); employeeSearchRef.current?.focus() } if (event.key === 'Escape') setEmployeePickerOpen(false); if (event.key === 'Enter') { event.preventDefault(); if (employeePickerOpen && visibleEmployees.length) { setSelectedEmployeeId(visibleEmployees[0].id); setSearch(employeeName(visibleEmployees[0])); setEmployeePickerOpen(false) } else { void loadEmployees() } } }} placeholder="ژمارە یان ناوی فەرمانبەر بنووسە..." disabled={loading}/><button className="primary permanent-employee-search-button" type="button" disabled={loading} onClick={() => { void loadEmployees(); employeeSearchRef.current?.focus() }}><Search size={17}/> گەڕان</button><button className="secondary permanent-employee-clear-button" type="button" disabled={loading && !search} onClick={() => { setSearch(''); setSelectedEmployeeId(''); setEmployees([]); setDepartments([]); setAttachments([]); setAttachmentUrls({}); setEmployeePickerOpen(false); setSearchPerformed(false); setError(''); setMessage(''); employeeSearchRef.current?.focus() }}><X size={16}/> پاککردنەوە</button></div>
           {employeePickerOpen && !loading && <div className="permanent-employee-options" role="listbox">{visibleEmployees.slice(0,100).map(employee => <button type="button" role="option" aria-selected={selectedEmployeeId===employee.id} key={employee.id} onMouseDown={event => event.preventDefault()} onClick={() => { setSelectedEmployeeId(employee.id); setSearch(employeeName(employee)); setEmployeePickerOpen(false); }}>{employee.employee_no || '—'} | {employeeName(employee)}</button>)}{visibleEmployees.length===0 && <p>هیچ فەرمانبەرێک بەو ژمارە یان ناوە نەدۆزرایەوە.</p>}{visibleEmployees.length>100 && <p>بۆ وردترکردنەوەی گەڕان، ژمارە یان ناوی فەرمانبەر تەواوتر بنووسە.</p>}</div>}
         </label>
       </div>
       {loading && <p className="muted">چاوەڕێ بکە...</p>}
-      {!loading && employees.length === 0 && <p className="muted">هیچ فەرمانبەرێکی گرێبەست نەدۆزرایەوە.</p>}
+      {!loading && searchPerformed && employees.length === 0 && <p className="muted">هیچ فەرمانبەرێکی گرێبەست بەو ژمارە یان ناوە نەدۆزرایەوە.</p>}
       {selectedEmployee && <div className="record-grid attachment-employee-details locked-employee-details" onCopy={event => event.preventDefault()} onCut={event => event.preventDefault()} onContextMenu={event => event.preventDefault()}>{fields.map(([label, value]) => <label key={label}><span>{label}</span><div className="locked-employee-value" aria-readonly="true" tabIndex={-1}><LockKeyhole size={14}/><span>{value || '—'}</span></div></label>)}</div>}
     </div>
     {selectedEmployee && <>
