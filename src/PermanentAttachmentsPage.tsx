@@ -55,9 +55,14 @@ export default function PermanentAttachmentsPage() {
     setLoading(true); setError('')
     const [departmentResult, employeeResult] = await Promise.all([
       supabase.from('departments').select('id,main_code,governorate,district,department_name').order('main_code'),
-      supabase.from('employees').select('id,employee_no,department_id,employment_type,first_name,second_name,third_name,fourth_name,full_name,gender,date_of_birth,milak_type,employee_address,upn,residence_address,form_data,status,certificate,notes,main_code,created_at').eq('employment_type', 'permanent').neq('status', 'inactive').order('employee_no').limit(5000)
+      supabase.from('employees').select('id,employee_no,department_id,employment_type,first_name,second_name,third_name,fourth_name,full_name,gender,date_of_birth,milak_type,employee_address,upn,residence_address,form_data,status,certificate,notes').eq('employment_type', 'permanent').neq('status', 'inactive').order('employee_no').limit(5000)
     ])
     if (departmentResult.error || employeeResult.error) {
+      // Keep the user-facing message generic; retain the exact PostgREST error for diagnosis.
+      console.error('Permanent attachments employee loading failed', {
+        departments: departmentResult.error,
+        employees: employeeResult.error
+      })
       setError('بارکردنی زانیاری فەرمانبەرانی هەمیشەیی سەرکەوتوو نەبوو. مۆڵەتی بینینی زانیارییەکان بپشکنە.')
       setLoading(false); return
     }
