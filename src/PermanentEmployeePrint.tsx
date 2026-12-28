@@ -68,7 +68,7 @@ export default function PermanentEmployeePrint() {
         .select('*')
         .eq('employment_type', 'permanent')
         .neq('status', 'inactive')
-        .order('created_at', { ascending: false })
+        .order('employee_no', { ascending: true })
         .range(offset, offset + pageSize - 1)
       if (employeeError) {
         setError('بارکردنی زانیاریی فەرمانبەرانی هەمیشەیی سەرکەوتوو نەبوو. تکایە پەیوەندی داتابەیس بپشکنە و دووبارە هەوڵ بدە.')
