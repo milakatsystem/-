@@ -89,7 +89,7 @@ export default function ContractAttachmentsPage() {
           || depInfo.find((item: Row) => item.employee_no && employee.employee_no && normalizeKey(item.employee_no) === normalizeKey(employee.employee_no))
           || {}
         const row = { ...employee, registeredInfo: info, department: dep }
-        const key = String(employee.department_id)
+        const key = String(dep.main_code ?? '')
         if (!byDepartment.has(key)) byDepartment.set(key, [])
         byDepartment.get(key)!.push(row)
       }
