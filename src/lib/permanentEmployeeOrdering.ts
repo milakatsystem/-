@@ -26,7 +26,7 @@ const certificateGroups = [
   ['بێ بڕوانامە','بدون شهادة']
 ]
 const normalizeCertificate = (value: unknown) => String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/[\u064B-\u065F\u0670]/g, '').replace(/[\sـ]+/g, ' ').trim()
-const certificateRank = (value: unknown) => {
+export const permanentCertificateRank = (value: unknown) => {
   const raw = normalizeCertificate(value)
   if (!raw) return 12
   const index = certificateGroups.findIndex(group => group.some(alias => {
@@ -63,7 +63,7 @@ export const comparePermanentEmployeeRows = (
     : 0
   return compareInteger(code(a), code(b))
     || specialNoteOrder
-    || certificateRank(rowValue(a, 'certificate')) - certificateRank(rowValue(b, 'certificate'))
+    || permanentCertificateRank(rowValue(a, 'certificate')) - permanentCertificateRank(rowValue(b, 'certificate'))
     || compareInteger(rowValue(a, 'employee_no'), rowValue(b, 'employee_no'))
     || String(a.created_at || '').localeCompare(String(b.created_at || ''))
     || String(a.id || '').localeCompare(String(b.id || ''))
