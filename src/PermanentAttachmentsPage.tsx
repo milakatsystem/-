@@ -29,14 +29,18 @@ export default function PermanentAttachmentsPage() {
   const selectedEmployee = employees.find(employee => employee.id === selectedEmployeeId) || null
   const department = selectedEmployee?.department || departments.find(item => item.id === selectedEmployee?.department_id) || null
   const visibleEmployees = useMemo(() => {
-    const q = normalizeDigitText(digits(search).trim())
-    if (!q) return []
-    const isEmployeeNumber = /^\d+$/.test(q)
-    return employees.filter(employee => {
-      const number = normalizeDigitText(digits(String(employee.employee_no ?? '').trim()))
-      if (isEmployeeNumber) return number === q
-      return normalizeDigitText(employeeName(employee)).includes(q)
-    })
+    const rawQuery = digits(search).normalize('NFKC').trim()
+    if (!rawQuery) return []
+    // Numeric input is an exact employee-number lookup, never a partial match.
+    if (/^\d+$/.test(rawQuery)) {
+      const queryNumber = rawQuery.replace(/\s+/g, '')
+      return employees.filter(employee => {
+        const employeeNumber = digits(String(employee.employee_no ?? '')).normalize('NFKC').trim().replace(/\s+/g, '')
+        return /^\d+$/.test(employeeNumber) && employeeNumber === queryNumber
+      })
+    }
+    const nameQuery = normalizeDigitText(rawQuery)
+    return employees.filter(employee => normalizeDigitText(employeeName(employee)).includes(nameQuery))
   }, [employees, search])
 
   async function loadEmployees() {
@@ -72,6 +76,8 @@ export default function PermanentAttachmentsPage() {
   }
 
   useEffect(() => { void loadEmployees() }, [])
+  // Focus the search box as soon as this section finishes loading.
+  useEffect(() => { if (!loading) employeeSearchRef.current?.focus() }, [loading])
   useEffect(() => { void loadAttachments(selectedEmployeeId) }, [selectedEmployeeId])
   const selectedFilePreview = useMemo(() => file && file.type.startsWith('image/') ? URL.createObjectURL(file) : '', [file])
   useEffect(() => () => { if (selectedFilePreview) URL.revokeObjectURL(selectedFilePreview) }, [selectedFilePreview])
