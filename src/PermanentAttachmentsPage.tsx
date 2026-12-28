@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Archive, Download, FilePlus2, RefreshCw, Search, X, LockKeyhole } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import { toArabicDigits, toLatinDigits, normalizeDigitText } from './lib/digits'
+import { getPermanentEmployeeDisplayRanks } from './lib/permanentEmployeeOrdering'
 
 type Row = Record<string, any>
 type Employee = Row & { department?: Row | null }
@@ -31,24 +32,30 @@ export default function PermanentAttachmentsPage() {
   const visibleEmployees = useMemo(() => {
     const rawQuery = digits(search).normalize('NFKC').trim()
     if (!rawQuery) return []
-    // Numeric input is an exact employee-number lookup, never a partial match.
+    // The number shown in the main permanent-employee list is its display rank,
+    // not the raw employees.employee_no value. Use the same ranking algorithm here.
+    const getDepartmentCode = (employee: Employee) =>
+      employee.department?.main_code ??
+      departments.find(item => String(item.id) === String(employee.department_id))?.main_code ??
+      employee.form_data?.main_code ?? ''
+    const displayRanks = getPermanentEmployeeDisplayRanks(employees, getDepartmentCode, 'permanent')
     if (/^\d+$/.test(rawQuery)) {
-      const queryNumber = rawQuery.replace(/\s+/g, '')
+      const queryNumber = rawQuery.replace(/^0+(?=\d)/, '')
       return employees.filter(employee => {
-        const employeeNumber = digits(String(employee.employee_no ?? '')).normalize('NFKC').trim().replace(/\s+/g, '')
-        return /^\d+$/.test(employeeNumber) && employeeNumber === queryNumber
+        const displayNumber = String(displayRanks.get(String(employee.id)) ?? '')
+        return displayNumber === queryNumber
       })
     }
     const nameQuery = normalizeDigitText(rawQuery)
     return employees.filter(employee => normalizeDigitText(employeeName(employee)).includes(nameQuery))
-  }, [employees, search])
+  }, [employees, departments, search])
 
   async function loadEmployees() {
     if (!supabase) { setError('پەیوەندی بە داتابەیس ئامادە نییە.'); setLoading(false); return }
     setLoading(true); setError('')
     const [departmentResult, employeeResult] = await Promise.all([
       supabase.from('departments').select('id,main_code,governorate,district,department_name').order('main_code'),
-      supabase.from('employees').select('id,employee_no,department_id,employment_type,first_name,second_name,third_name,fourth_name,full_name,gender,date_of_birth,milak_type,employee_address,upn,residence_address,form_data,status').eq('employment_type', 'permanent').neq('status', 'inactive').order('employee_no').limit(5000)
+      supabase.from('employees').select('id,employee_no,department_id,employment_type,first_name,second_name,third_name,fourth_name,full_name,gender,date_of_birth,milak_type,employee_address,upn,residence_address,form_data,status,certificate,notes,main_code,created_at').eq('employment_type', 'permanent').neq('status', 'inactive').order('employee_no').limit(5000)
     ])
     if (departmentResult.error || employeeResult.error) {
       setError('بارکردنی زانیاری فەرمانبەرانی هەمیشەیی سەرکەوتوو نەبوو. مۆڵەتی بینینی زانیارییەکان بپشکنە.')
