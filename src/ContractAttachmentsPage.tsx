@@ -9,7 +9,7 @@ type Employee = Row & { department?: Row | null }
 const digits = toLatinDigits
 const employeeName = (employee: Employee) => [employee.first_name, employee.second_name, employee.third_name, employee.fourth_name].filter(Boolean).join(' ') || employee.full_name || ''
 const dateLabel = (value: any) => value ? String(value).slice(0, 10).replace(/-/g, '/') : ''
-const normalizeRegisterText = (value: any) => String(value ?? '').normalize('NFKC').replace(/[\\u064B-\\u065F\\u0670]/g, '').replace(/\\s+/g, '').replace(/ي/g, 'ی').replace(/ى/g, 'ی').replace(/ك/g, 'ک')
+const normalizeRegisterText = (value: any) => String(value ?? '').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g, '').replace(/\s+/g, '').replace(/ي/g, 'ی').replace(/ى/g, 'ی').replace(/ك/g, 'ک')
 const certificateValue = (row: Row) => row.certificate || row.form_data?.certificate || row.education_level || row.qualification || row.registeredInfo?.certificate || ''
 const certificateRank = (value: any) => {
   const c = normalizeRegisterText(value)
@@ -56,7 +56,7 @@ export default function ContractAttachmentsPage() {
     }
     if (!supabase) { setError('پەیوەندی بە داتابەیس ئامادە نییە.'); setLoading(false); return }
     setLoading(true); setError(''); setMessage(''); setSelectedEmployeeId(''); setAttachments([]); setAttachmentUrls({})
-    const isNumericSearch = /^\\d+$/.test(query)
+    const isNumericSearch = /^\d+$/.test(query)
     const employeeQuery = supabase.from('employees').select('id,employee_no,department_id,employment_type,first_name,second_name,third_name,fourth_name,full_name,gender,date_of_birth,milak_type,employee_address,upn,residence_address,form_data,status').eq('employment_type', 'contract').neq('status', 'inactive')
     const [departmentResult, employeeResult] = await Promise.all([
       supabase.from('departments').select('id,main_code,governorate,district,department_name').order('main_code'),
@@ -84,7 +84,7 @@ export default function ContractAttachmentsPage() {
         const dep = deps.find((item: Row) => String(item.id) === String(employee.department_id))
         if (!dep) continue
         const depInfo = infoRows.filter((info: Row) => String(info.main_code) === String(dep.main_code))
-        const normalizeKey = (value: any) => toLatinDigits(String(value ?? '')).trim().replace(/\\s+/g, '')
+        const normalizeKey = (value: any) => toLatinDigits(String(value ?? '')).trim().replace(/\s+/g, '')
         const info = depInfo.find((item: Row) => item.upn && employee.upn && normalizeKey(item.upn) === normalizeKey(employee.upn))
           || depInfo.find((item: Row) => item.employee_no && employee.employee_no && normalizeKey(item.employee_no) === normalizeKey(employee.employee_no))
           || {}
