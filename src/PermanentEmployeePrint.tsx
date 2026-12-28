@@ -30,16 +30,31 @@ const fieldValue = (r: Row | null, key: string) => r ? (r[key] || r.form_data?.[
 const permanentPrintDigit = (value: any) => String(value ?? '').normalize('NFKC').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
 const permanentPrintInteger = (value: any): bigint | null => { const raw=permanentPrintDigit(value).trim(); if(!/^\d+$/.test(raw)) return null; try{return BigInt(raw)}catch{return null} }
 const permanentPrintCertificateGroups = [
- ['دکتۆرا','دکتۆرای','دكتوراه'],['ماستەر','ماجستير'],['دبلۆمی باڵا','دبلوم عالي','دبلۆمی بەرز'],
- ['بەکالۆریۆس','بكالوریوس','بكالوريوس','بەکالۆریۆس'],['دبلۆم','دبلوم'],['ئامادەیی پیشەسازی','اعدادية صناعية','پیشەسازی'],
- ['ئامادەیی بازرگانی','اعدادية تجارية','بازرگانی'],['ئامادەیی گشتی','اعدادية عامة','گشتی'],['ئامادەیی کشتوکاڵی','اعدادية زراعية','کشتوکاڵی'],
- ['ئامادەیی خوێندنی ئیسلامی','اعدادية اسلامية','خوێندنی ئیسلامی'],['ناوەندی','متوسطة'],['سەرەتایی','ابتدائية'],['بێ بڕوانامە','بدون شهادة']
+ ['پرۆفیسۆر','بروفيسور','أستاذ','استاذ'],
+ ['بۆرد','بورد','Board'],
+ ['دکتۆرا','دکتۆرای','دكتوراه'],
+ ['ماستەر','ماجستير'],
+ ['دبلۆمی باڵا','دبلوم عالي','دبلۆمی بەرز'],
+ ['بەکالۆریۆس','بكالوریوس','بكالوريوس','بەکالۆریۆس'],
+ ['دبلۆم','دبلوم'],
+ ['ئامادەیی پیشەسازی','اعدادية صناعية','پیشەسازی'],
+ ['ئامادەیی بازرگانی','اعدادية تجارية','بازرگانی'],
+ ['ئامادەیی گشتی','اعدادية عامة','گشتی'],
+ ['ئامادەیی کشتوکاڵی','اعدادية زراعية','کشتوکاڵی'],
+ ['ئامادەیی خوێندنی ئیسلامی','اعدادية اسلامية','خوێندنی ئیسلامی'],
+ ['ناوەندی','متوسطة'],
+ ['سەرەتایی','ابتدائية'],
+ ['بێ بڕوانامە','بدون شهادة']
 ]
-const permanentPrintCertificateRank = (value: any) => { const raw=String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[\\sـ]+/g,' ').trim(); if(!raw)return 12; const index=permanentPrintCertificateGroups.findIndex(group=>group.some(alias=>{const normalized=alias.normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[\\sـ]+/g,' ').trim();return raw===normalized||raw.includes(normalized)})); return index<0?13:index }
+const normalizePermanentPrintCertificate = (value: any) => String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[\\sـ]+/g,' ').trim()
+const permanentPrintCertificateRank = (value: any) => { const raw=normalizePermanentPrintCertificate(value); if(!raw)return 12; const index=permanentPrintCertificateGroups.findIndex(group=>group.some(alias=>{const normalized=normalizePermanentPrintCertificate(alias);return raw===normalized||raw.includes(normalized)})); return index<0?13:index }
 const comparePermanentPrintRows = (a: Row, b: Row, departmentCode: (row: Row)=>any) => {
  const code=(row:Row)=>{const direct=row.main_code??row.form_data?.main_code;return String(direct??'').trim()!==''?direct:departmentCode(row)}
  const ac=permanentPrintInteger(code(a)),bc=permanentPrintInteger(code(b))
  if(ac===null&&bc!==null)return 1;if(bc===null&&ac!==null)return -1;if(ac!==null&&bc!==null&&ac!==bc)return ac<bc?-1:1
+ const noteRank=(row:Row)=>{const note=normalizePermanentPrintCertificate(row.notes??row.form_data?.notes).replace(/\\s*\\/\\s*/g,'/');return note==='ل. فەرمانگە'||note==='ل. فەرمانگە/بەوەکالەت'?0:1}
+ const specialNoteDiff=a.employment_type==='permanent'&&b.employment_type==='permanent'?noteRank(a)-noteRank(b):0
+ if(specialNoteDiff)return specialNoteDiff
  const certificateDiff=permanentPrintCertificateRank(a.certificate??a.form_data?.certificate)-permanentPrintCertificateRank(b.certificate??b.form_data?.certificate)
  if(certificateDiff)return certificateDiff
  const an=permanentPrintInteger(a.employee_no??a.form_data?.employee_no),bn=permanentPrintInteger(b.employee_no??b.form_data?.employee_no)
