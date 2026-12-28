@@ -55,6 +55,7 @@ export default function ContractAttachmentsPage() {
       return
     }
     if (!supabase) { setError('پەیوەندی بە داتابەیس ئامادە نییە.'); setLoading(false); return }
+    const client = supabase
     setLoading(true); setError(''); setMessage(''); setSelectedEmployeeId(''); setAttachments([]); setAttachmentUrls({})
     const isNumericSearch = /^\d+$/.test(query)
     const employeeQuery = supabase.from('employees').select('id,employee_no,department_id,employment_type,first_name,second_name,third_name,fourth_name,full_name,gender,date_of_birth,milak_type,employee_address,upn,residence_address,form_data,status').eq('employment_type', 'contract').neq('status', 'inactive')
@@ -81,7 +82,7 @@ export default function ContractAttachmentsPage() {
       const employeeResults = await Promise.all(codes.map(async code => {
         const codeDepartments = deps.filter((dep: Row) => String(dep.main_code) === code)
         const departmentIds = codeDepartments.map((dep: Row) => dep.id)
-        const result = await supabase.from('employees').select('*')
+        const result = await client.from('employees').select('*')
           .eq('employment_type', 'contract').neq('status', 'inactive')
           .in('department_id', departmentIds).order('employee_no')
         return { code, codeDepartments, result }
