@@ -4,6 +4,7 @@ import { Search, Printer, Eraser, RefreshCw, Scissors, Copy, ClipboardPaste, Bol
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
 import { supabase } from './lib/supabase'
+import { comparePermanentEmployeeRows, getPermanentEmployeeDisplayRanks } from './lib/permanentEmployeeOrdering'
 
 type Row = Record<string, any>
 const latinDigits = (value: string) => String(value ?? '').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
@@ -27,36 +28,6 @@ const dateToUi = (value: any) => latinDigits(normalizeDateValue(String(value ?? 
 const currentDate = (date = new Date()) => `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, '0')}/${String(date.getDate()).padStart(2, '0')}`
 const employeeName = (r: Row) => ['first_name', 'second_name', 'third_name', 'fourth_name'].map(key => r[key] || r.form_data?.[key] || '').filter(Boolean).join(' ') || r.full_name || r.form_data?.full_name || ''
 const fieldValue = (r: Row | null, key: string) => r ? (r[key] || r.form_data?.[key] || (key === 'residence_address' ? r.residence_place || r.form_data?.residence_place : '') || '') : ''
-const permanentPrintDigit = (value: any) => String(value ?? '').normalize('NFKC').replace(/[٠-٩۰-۹]/g, d => String('٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10))
-const permanentPrintInteger = (value: any): bigint | null => { const raw=permanentPrintDigit(value).trim(); if(!/^\d+$/.test(raw)) return null; try{return BigInt(raw)}catch{return null} }
-const permanentPrintCertificateGroups = [
- ['پرۆفیسۆر','بروفيسور','أستاذ','استاذ'],
- ['بۆرد','بورد','Board'],
- ['دکتۆرا','دکتۆرای','دكتوراه'],
- ['ماستەر','ماجستير'],
- ['دبلۆمی باڵا','دبلوم عالي','دبلۆمی بەرز'],
- ['بەکالۆریۆس','بكالوریوس','بكالوريوس','بەکالۆریۆس'],
- ['دبلۆم','دبلوم'],
- ['ئامادەیی پیشەسازی','اعدادية صناعية','پیشەسازی'],
- ['ئامادەیی بازرگانی','اعدادية تجارية','بازرگانی'],
- ['ئامادەیی گشتی','اعدادية عامة','گشتی'],
- ['ئامادەیی کشتوکاڵی','اعدادية زراعية','کشتوکاڵی'],
- ['ئامادەیی خوێندنی ئیسلامی','اعدادية اسلامية','خوێندنی ئیسلامی'],
- ['ناوەندی','متوسطة'],
- ['سەرەتایی','ابتدائية'],
- ['بێ بڕوانامە','بدون شهادة']
-]
-const normalizePermanentPrintCertificate = (value: any) => String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/[\u064B-\u065F\u0670]/g,'').replace(/[\sـ]+/g,' ').trim()
-const permanentPrintCertificateRank = (value: any) => { const raw=normalizePermanentPrintCertificate(value); if(!raw)return 12; const index=permanentPrintCertificateGroups.findIndex(group=>group.some(alias=>{const normalized=normalizePermanentPrintCertificate(alias);return raw===normalized||raw.includes(normalized)})); return index<0?13:index }
-const permanentPrintRowValue = (row: Row, key: string) => row?.[key] ?? row?.form_data?.[key] ?? ''
-const comparePermanentPrintRows = (a: Row, b: Row, getDepartmentCode: (row: Row)=>any) => {
- const code=(row:Row)=>{const direct=permanentPrintRowValue(row,'main_code');return String(direct??'').trim()!==''?direct:getDepartmentCode(row)}
- const compareInteger=(left:any,right:any)=>{const l=permanentPrintInteger(left),r=permanentPrintInteger(right);if(l===null&&r!==null)return 1;if(r===null&&l!==null)return -1;if(l!==null&&r!==null&&l!==r)return l<r?-1:1;return 0}
- const specialNoteRank=(row:Row)=>{const note=normalizePermanentPrintCertificate(permanentPrintRowValue(row,'notes')).replace(/\s*\/\s*/g,'/');return note==='ل. فەرمانگە'||note==='ل. فەرمانگە/بەوەکالەت'?0:1}
- const specialNoteOrder=a.employment_type==='permanent'&&b.employment_type==='permanent'?specialNoteRank(a)-specialNoteRank(b):0
- return compareInteger(code(a),code(b))||specialNoteOrder||permanentPrintCertificateRank(permanentPrintRowValue(a,'certificate'))-permanentPrintCertificateRank(permanentPrintRowValue(b,'certificate'))||compareInteger(permanentPrintRowValue(a,'employee_no'),permanentPrintRowValue(b,'employee_no'))||String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id||'').localeCompare(String(b.id||''))
-}
-
 export default function PermanentEmployeePrint() {
   const [employees, setEmployees] = useState<Row[]>([])
   const [departments, setDepartments] = useState<Row[]>([])
@@ -130,7 +101,7 @@ export default function PermanentEmployeePrint() {
     const activeEmployees = employeeRows
       .filter((row: Row) => row.status !== 'inactive')
       .map((row: Row) => ({ ...row, ...(gradeByEmployee.get(row.id) || {}) }))
-      .sort((a: Row, b: Row) => comparePermanentPrintRows(a, b, (row: Row) => departmentCodes.get(String(row.department_id ?? row.form_data?.department_id)) ?? ''))
+      .sort((a: Row, b: Row) => comparePermanentEmployeeRows(a, b, (row: Row) => departmentCodes.get(String(row.department_id ?? row.form_data?.department_id)) ?? '')
     setEmployees(activeEmployees)
     setDepartments(departmentRows)
     if (departmentResult.error) {
@@ -146,7 +117,7 @@ export default function PermanentEmployeePrint() {
     window.requestAnimationFrame(() => searchRef.current?.focus())
   }, [])
 
-  const employeeRankById = useMemo(() => new Map(employees.map((row, index) => [String(row.id), index + 1])), [employees])
+  const employeeRankById = useMemo(() => getPermanentEmployeeDisplayRanks(employees, (row: Row) => departments.find(department => String(department.id) === String(row.department_id ?? row.form_data?.department_id))?.main_code ?? '', 'permanent'), [employees, departments])
   const employeeNumber = (row: Row) => employeeRankById.get(String(row.id)) ?? ''
   const searchMatches = useMemo(() => {
     const q = latinDigits(search.trim()).replace(/\s+/g, '')
