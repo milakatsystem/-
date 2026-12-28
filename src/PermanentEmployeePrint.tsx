@@ -101,7 +101,7 @@ export default function PermanentEmployeePrint() {
     const activeEmployees = employeeRows
       .filter((row: Row) => row.status !== 'inactive')
       .map((row: Row) => ({ ...row, ...(gradeByEmployee.get(row.id) || {}) }))
-      .sort((a: Row, b: Row) => comparePermanentEmployeeRows(a, b, (row: Row) => departmentCodes.get(String(row.department_id ?? row.form_data?.department_id)) ?? '')
+      .sort((a: Row, b: Row) => comparePermanentEmployeeRows(a, b, (row: Row) => departmentCodes.get(String(row.department_id ?? row.form_data?.department_id)) ?? ''))
     setEmployees(activeEmployees)
     setDepartments(departmentRows)
     if (departmentResult.error) {
