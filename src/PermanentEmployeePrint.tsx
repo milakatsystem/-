@@ -46,20 +46,15 @@ const permanentPrintCertificateGroups = [
  ['سەرەتایی','ابتدائية'],
  ['بێ بڕوانامە','بدون شهادة']
 ]
-const normalizePermanentPrintCertificate = (value: any) => String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[\\sـ]+/g,' ').trim()
+const normalizePermanentPrintCertificate = (value: any) => String(value??'').normalize('NFKC').toLocaleLowerCase().replace(/[\u064B-\u065F\u0670]/g,'').replace(/[\sـ]+/g,' ').trim()
 const permanentPrintCertificateRank = (value: any) => { const raw=normalizePermanentPrintCertificate(value); if(!raw)return 12; const index=permanentPrintCertificateGroups.findIndex(group=>group.some(alias=>{const normalized=normalizePermanentPrintCertificate(alias);return raw===normalized||raw.includes(normalized)})); return index<0?13:index }
-const comparePermanentPrintRows = (a: Row, b: Row, departmentCode: (row: Row)=>any) => {
- const code=(row:Row)=>{const direct=row.main_code??row.form_data?.main_code;return String(direct??'').trim()!==''?direct:departmentCode(row)}
- const ac=permanentPrintInteger(code(a)),bc=permanentPrintInteger(code(b))
- if(ac===null&&bc!==null)return 1;if(bc===null&&ac!==null)return -1;if(ac!==null&&bc!==null&&ac!==bc)return ac<bc?-1:1
- const noteRank=(row:Row)=>{const note=normalizePermanentPrintCertificate(row.notes??row.form_data?.notes).replace(/\\s*\\/\\s*/g,'/');return note==='ل. فەرمانگە'||note==='ل. فەرمانگە/بەوەکالەت'?0:1}
- const specialNoteDiff=a.employment_type==='permanent'&&b.employment_type==='permanent'?noteRank(a)-noteRank(b):0
- if(specialNoteDiff)return specialNoteDiff
- const certificateDiff=permanentPrintCertificateRank(a.certificate??a.form_data?.certificate)-permanentPrintCertificateRank(b.certificate??b.form_data?.certificate)
- if(certificateDiff)return certificateDiff
- const an=permanentPrintInteger(a.employee_no??a.form_data?.employee_no),bn=permanentPrintInteger(b.employee_no??b.form_data?.employee_no)
- if(an===null&&bn!==null)return 1;if(bn===null&&an!==null)return -1;if(an!==null&&bn!==null&&an!==bn)return an<bn?-1:1
- return String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id||'').localeCompare(String(b.id||''))
+const permanentPrintRowValue = (row: Row, key: string) => row?.[key] ?? row?.form_data?.[key] ?? ''
+const comparePermanentPrintRows = (a: Row, b: Row, getDepartmentCode: (row: Row)=>any) => {
+ const code=(row:Row)=>{const direct=permanentPrintRowValue(row,'main_code');return String(direct??'').trim()!==''?direct:getDepartmentCode(row)}
+ const compareInteger=(left:any,right:any)=>{const l=permanentPrintInteger(left),r=permanentPrintInteger(right);if(l===null&&r!==null)return 1;if(r===null&&l!==null)return -1;if(l!==null&&r!==null&&l!==r)return l<r?-1:1;return 0}
+ const specialNoteRank=(row:Row)=>{const note=normalizePermanentPrintCertificate(permanentPrintRowValue(row,'notes')).replace(/\s*\/\s*/g,'/');return note==='ل. فەرمانگە'||note==='ل. فەرمانگە/بەوەکالەت'?0:1}
+ const specialNoteOrder=a.employment_type==='permanent'&&b.employment_type==='permanent'?specialNoteRank(a)-specialNoteRank(b):0
+ return compareInteger(code(a),code(b))||specialNoteOrder||permanentPrintCertificateRank(permanentPrintRowValue(a,'certificate'))-permanentPrintCertificateRank(permanentPrintRowValue(b,'certificate'))||compareInteger(permanentPrintRowValue(a,'employee_no'),permanentPrintRowValue(b,'employee_no'))||String(a.created_at||'').localeCompare(String(b.created_at||''))||String(a.id||'').localeCompare(String(b.id||''))
 }
 
 export default function PermanentEmployeePrint() {
