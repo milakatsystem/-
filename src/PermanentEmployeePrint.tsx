@@ -91,7 +91,7 @@ export default function PermanentEmployeePrint() {
     // Read the employee table in pages so records beyond the first 2,000 are not silently omitted.
     const employeeRows: Row[] = []
     const pageSize = 1000
-    for (let offset = 0; offset < 10000; offset += pageSize) {
+    for (let offset = 0; ; offset += pageSize) {
       const { data, error: employeeError } = await db
         .from('employees')
         .select('*')
@@ -128,7 +128,7 @@ export default function PermanentEmployeePrint() {
     const departmentRows = departmentResult.data || []
     const departmentCodes = new Map(departmentRows.map((department: Row) => [String(department.id), department.main_code]))
     const activeEmployees = employeeRows
-      .filter((row: Row) => row.status !== 'inactive' && !String(row.employee_no ?? '').startsWith('__archived__') && !String(row.employee_no ?? '').startsWith('inactive-'))
+      .filter((row: Row) => row.status !== 'inactive')
       .map((row: Row) => ({ ...row, ...(gradeByEmployee.get(row.id) || {}) }))
       .sort((a: Row, b: Row) => comparePermanentPrintRows(a, b, (row: Row) => departmentCodes.get(String(row.department_id ?? row.form_data?.department_id)) ?? ''))
     setEmployees(activeEmployees)
