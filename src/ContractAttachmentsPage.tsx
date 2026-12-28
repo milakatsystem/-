@@ -10,7 +10,8 @@ const digits = toLatinDigits
 const employeeName = (employee: Employee) => [employee.first_name, employee.second_name, employee.third_name, employee.fourth_name].filter(Boolean).join(' ') || employee.full_name || ''
 const dateLabel = (value: any) => value ? String(value).slice(0, 10).replace(/-/g, '/') : ''
 const normalizeRegisterText = (value: any) => String(value ?? '').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g, '').replace(/\s+/g, '').replace(/ي/g, 'ی').replace(/ى/g, 'ی').replace(/ك/g, 'ک')
-const certificateValue = (row: Row) => row.certificate || row.form_data?.certificate || row.education_level || row.qualification || row.registeredInfo?.certificate || ''
+const firstFilled = (...values: any[]) => values.find(value => value !== null && value !== undefined && String(value).trim() !== '')
+const certificateValue = (row: Row) => firstFilled(row.certificate, row.form_data?.certificate, row.education_level, row.qualification, row.registeredInfo?.certificate)
 const certificateRank = (value: any) => {
   const c = normalizeRegisterText(value)
   const has = (...terms: string[]) => terms.some(term => c.includes(normalizeRegisterText(term)))
@@ -91,7 +92,8 @@ export default function ContractAttachmentsPage() {
         setError('بارکردنی زانیاری فەرمانبەرانی گرێبەست سەرکەوتوو نەبوو. مۆڵەتی بینینی زانیارییەکان بپشکنە.')
         setLoading(false); setSearchPerformed(true); setEmployeePickerOpen(true); return
       }
-      const requestedNumber = Number(toLatinDigits(String(queryValue ?? '')).trim())
+      const requestedNumberText = toLatinDigits(String(queryValue ?? '')).trim()
+      const requestedNumber = /^\d+$/.test(requestedNumberText) ? Number(requestedNumberText) : NaN
       for (const item of employeeResults) {
         const infoByUpn = new Map(infoRows.filter((row: Row) => String(row.main_code) === item.code && row.upn)
           .map((row: Row) => [normalizeKey(row.upn), row]))
