@@ -38,7 +38,7 @@ export default function ContractAttachmentsPage() {
     }
     if (!supabase) { setError('پەیوەندی بە داتابەیس ئامادە نییە.'); setLoading(false); return }
     setLoading(true); setError(''); setMessage(''); setSelectedEmployeeId(''); setAttachments([]); setAttachmentUrls({})
-    const isNumericSearch = /^\\d+$/.test(query)
+    const isNumericSearch = /^\d+$/.test(query)
     const employeeQuery = supabase.from('employees').select('id,employee_no,department_id,employment_type,first_name,second_name,third_name,fourth_name,full_name,gender,date_of_birth,milak_type,employee_address,upn,residence_address,form_data,status').eq('employment_type', 'contract').neq('status', 'inactive')
     const [departmentResult, employeeResult] = await Promise.all([
       supabase.from('departments').select('id,main_code,governorate,district,department_name').order('main_code'),
