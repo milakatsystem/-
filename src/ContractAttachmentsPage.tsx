@@ -50,48 +50,57 @@ export default function ContractAttachmentsPage() {
   const visibleEmployees = employees
 
   async function loadEmployees(queryValue = search) {
-    const query = toLatinDigits(String(queryValue ?? '')).trim()
-    if (!/^\d+$/.test(query)) {
+    const query = normalizeDigitText(String(queryValue ?? '')).trim()
+    if (!/^\\d+$/.test(query)) {
       setEmployees([]); setSelectedEmployeeId(''); setAttachments([]); setAttachmentUrls({})
       setSearchPerformed(true); setEmployeePickerOpen(false)
-      setError(query ? 'تکایە تەنها ژمارەی فەرمانبەر بنووسە.' : 'تکایە ژمارەی فەرمانبەر بنووسە.')
+      setError('تکایە تەنها ژمارەی فەرمانبەر بنووسە.')
       return
     }
     if (!supabase) { setError('پەیوەندی بە داتابەیس ئامادە نییە.'); setLoading(false); return }
     setLoading(true); setError(''); setMessage(''); setSelectedEmployeeId(''); setAttachments([]); setAttachmentUrls({})
     try {
-      // Exact employee_no match only: never reconstruct a serial number from
-      // department/main-code ordering, which can select another employee.
-      const [employeeResult, departmentResult] = await Promise.all([
+      // The displayed contract employee number is a generated register sequence,
+      // not employees.employee_no. Rebuild that same sequence across all codes.
+      const [departmentResult, employeeResult] = await Promise.all([
+        supabase.from('departments').select('id,main_code,governorate,district,department_name').order('main_code'),
         supabase.from('employees')
           .select('id,employee_no,department_id,employment_type,first_name,second_name,third_name,fourth_name,full_name,gender,date_of_birth,milak_type,employee_address,upn,residence_address,form_data,status')
           .eq('employment_type', 'contract')
           .neq('status', 'inactive')
-          .eq('employee_no', query)
-          .limit(2),
-        supabase.from('departments').select('id,main_code,governorate,district,department_name')
+          .order('employee_no')
+          .limit(10000)
       ])
-      if (employeeResult.error || departmentResult.error) {
-        setError('بارکردنی زانیاری فەرمانبەری گرێبەست سەرکەوتوو نەبوو. مۆڵەتی بینینی زانیارییەکان بپشکنە.')
-        setEmployees([]); setDepartments([]); setSearchPerformed(true); setEmployeePickerOpen(false); return
-      }
-      const matches = employeeResult.data || []
-      if (matches.length > 1) {
-        setError('ئەم ژمارەیە بۆ زیاتر لە یەک فەرمانبەر تۆمار کراوە؛ بۆ ڕێگریکردن لە هەڵبژاردنی هەڵە، هیچ فەرمانبەرێک هەڵنەبژێردرا.')
-        setEmployees([]); setDepartments(departmentResult.data || []); setSearchPerformed(true); setEmployeePickerOpen(false); return
-      }
+      if (departmentResult.error || employeeResult.error) throw departmentResult.error || employeeResult.error
       const deps = departmentResult.data || []
-      const exactMatches = matches.map((employee: Row) => ({
-        ...employee,
-        department: deps.find((dep: Row) => String(dep.id) === String(employee.department_id)) || null
-      }))
+      const rawEmployees = employeeResult.data || []
+      const codes = [...new Set(deps.map((dep: Row) => String(dep.main_code ?? '')).filter(Boolean))]
+      const infoResult = codes.length
+        ? await supabase.from('contract_employee_information').select('*').in('main_code', codes).limit(10000)
+        : { data: [], error: null }
+      if (infoResult.error) throw infoResult.error
+      const infoRows = infoResult.data || []
+      const prepared = rawEmployees.map((employee: Row) => {
+        const dep = deps.find((item: Row) => String(item.id) === String(employee.department_id)) || null
+        const code = String(dep?.main_code ?? '')
+        const infoByUpn = infoRows.find((row: Row) => String(row.main_code) === code && row.upn && normalizeRegisterText(row.upn) === normalizeRegisterText(employee.upn))
+        const infoByNo = infoRows.find((row: Row) => String(row.main_code) === code && row.employee_no && normalizeDigitText(row.employee_no) === normalizeDigitText(employee.employee_no))
+        return { ...employee, registeredInfo: infoByUpn || infoByNo || {}, department: dep, main_code: code }
+      })
+      prepared.sort((a: Row, b: Row) => {
+        const codeOrder = String(a.main_code ?? '').localeCompare(String(b.main_code ?? ''), 'en', { numeric: true })
+        return codeOrder || compareContractRegisterRows(a, b)
+      })
+      const requestedNumber = Number(query)
+      const found = requestedNumber >= 1 && requestedNumber <= prepared.length ? prepared[requestedNumber - 1] : null
+      const exactMatches = found ? [{ ...found, display_employee_no: requestedNumber }] : []
       setDepartments(deps)
       setEmployees(exactMatches)
       setSearchPerformed(true)
       setEmployeePickerOpen(exactMatches.length === 1)
     } catch {
-      setError('گەڕان بە ژمارەی فەرمانبەر سەرکەوتوو نەبوو.')
-      setEmployees([]); setSearchPerformed(true); setEmployeePickerOpen(false)
+      setError('بارکردنی زانیاریی فەرمانبەرانی گرێبەست سەرکەوتوو نەبوو. تکایە دووبارە هەوڵ بدە.')
+      setEmployees([]); setDepartments([]); setSearchPerformed(true); setEmployeePickerOpen(false)
     } finally {
       setLoading(false)
     }
