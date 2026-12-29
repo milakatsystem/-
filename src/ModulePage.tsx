@@ -268,7 +268,7 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
    }
    if(headerIndex<0||!columns)throw new Error('سەردێڕەکانی ستوونەکان نەدۆزرایەوە. پێویستە سێ ستوونی «زمان»، «کۆدی ناونیشان»، «ناونیشانی فەرمانبەرێتی» هەبن.');
    const parsed:Row[]=[];
-   const byCode=new Map<string,string>();
+   const seenRows=new Set<string>();
    let ignoredLanguage=0,emptyRows=0;
    for(const row of matrix.slice(headerIndex+1)){
     const language=String(row[columns.language]??'').trim();
@@ -277,17 +277,16 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
     if(!language&&!code&&!title){emptyRows++;continue}
     if(!['عەرەبی','عربي','عربی','العربية','عربى','عربيّة'].includes(norm(language))){ignoredLanguage++;continue}
     if(!code||!title)throw new Error('لە ڕیزی ناونیشانی عەرەبی، کۆدی ناونیشان یان ناونیشان بەتاڵە.');
-    const key=code.replace(/\s+/g,'');
-    const prior=byCode.get(key);
-    if(prior!==undefined){if(prior!==title)throw new Error('کۆدی ناونیشانی «'+code+'» لە فایلەکەدا بە دوو ناونیشانی جیاواز هاتووە. تکایە فایلەکە ڕاست بکەرەوە.');continue}
-    byCode.set(key,title);
+    const key=code.replace(/\s+/g,'')+'|'+title.replace(/\s+/g,' ').trim();
+    if(seenRows.has(key))continue;
+    seenRows.add(key);
     parsed.push({language_code:'عەرەبی',address_code:code,address_title:title});
    }
    if(!parsed.length)throw new Error('هیچ ڕیزی ناونیشانی عەرەبیی دروست لە فایلەکەدا نەدۆزرایەوە.');
-   const existing=await supabase.from('employee_addresses').select('address_code,language_code');
+   const existing=await supabase.from('employee_addresses').select('address_code,address_title,language_code');
    if(existing.error)throw existing.error;
-   const existingCodes=new Set((existing.data||[]).filter((r:any)=>['عەرەبی','عربي','عربی','العربية'].includes(norm(r.language_code))).map((r:any)=>String(r.address_code??'').trim().replace(/\s+/g,'')));
-   const fresh=parsed.filter(r=>!existingCodes.has(String(r.address_code).replace(/\s+/g,'')));
+   const existingRows=new Set((existing.data||[]).filter((r:any)=>['عەرەبی','عربي','عربی','العربية'].includes(norm(r.language_code))).map((r:any)=>String(r.address_code??'').trim().replace(/\s+/g,'')+'|'+String(r.address_title??'').replace(/\s+/g,' ').trim()));
+   const fresh=parsed.filter(r=>!existingRows.has(String(r.address_code).replace(/\s+/g,'')+'|'+String(r.address_title).replace(/\s+/g,' ').trim()));
    const skipped=parsed.length-fresh.length;
    if(fresh.length){
     const inserted=await supabase.from('employee_addresses').insert(fresh);
