@@ -51,7 +51,7 @@ export default function ContractAttachmentsPage() {
 
   async function loadEmployees(queryValue = search) {
     const query = toLatinDigits(String(queryValue ?? '')).trim()
-    if (!/^\\d+$/.test(query)) {
+    if (!/^\d+$/.test(query)) {
       setEmployees([]); setSelectedEmployeeId(''); setAttachments([]); setAttachmentUrls({})
       setSearchPerformed(true); setEmployeePickerOpen(false)
       setError(query ? 'تکایە تەنها ژمارەی فەرمانبەر بنووسە.' : 'تکایە ژمارەی فەرمانبەر بنووسە.')
