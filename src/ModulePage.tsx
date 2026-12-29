@@ -280,12 +280,12 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
     const key=code.replace(/\s+/g,'')+'|'+title.replace(/\s+/g,' ').trim();
     if(seenRows.has(key))continue;
     seenRows.add(key);
-    parsed.push({language_code:'عەرەبی',address_code:code,address_title:title});
+    parsed.push({language_code:'ar',address_code:code,address_title:title});
    }
    if(!parsed.length)throw new Error('هیچ ڕیزی ناونیشانی عەرەبیی دروست لە فایلەکەدا نەدۆزرایەوە.');
    const existing=await supabase.from('employee_addresses').select('address_code,address_title,language_code');
    if(existing.error)throw existing.error;
-   const existingRows=new Set((existing.data||[]).filter((r:any)=>['عەرەبی','عربي','عربی','العربية'].includes(norm(r.language_code))).map((r:any)=>String(r.address_code??'').trim().replace(/\s+/g,'')+'|'+String(r.address_title??'').replace(/\s+/g,' ').trim()));
+   const existingRows=new Set((existing.data||[]).filter((r:any)=>r.language_code==='ar').map((r:any)=>String(r.address_code??'').trim().replace(/\s+/g,'')+'|'+String(r.address_title??'').replace(/\s+/g,' ').trim()));
    const fresh=parsed.filter(r=>!existingRows.has(String(r.address_code).replace(/\s+/g,'')+'|'+String(r.address_title).replace(/\s+/g,' ').trim()));
    const skipped=parsed.length-fresh.length;
    if(fresh.length){
