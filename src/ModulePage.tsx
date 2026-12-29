@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
+import * as XLSX from 'xlsx'
 import type { FormEvent, KeyboardEvent, ChangeEvent } from 'react'
 import { Search, Plus, Save, RefreshCw, Archive, X, Trash2, ChevronsRight, ChevronLeft, ChevronRight, ChevronsLeft } from 'lucide-react'
 import { supabase } from './lib/supabase'
@@ -118,7 +119,7 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
  const qrSearchInputRef=useRef<HTMLInputElement|null>(null)
  const addressSearchInputRef=useRef<HTMLInputElement|null>(null)
  const permanentMainCodeSearchRef=useRef<HTMLInputElement|null>(null)
- const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[focusMainCode,setFocusMainCode]=useState(false),[addressFocusRequest,setAddressFocusRequest]=useState(0),[upnWarning,setUpnWarning]=useState(false),[identityWarning,setIdentityWarning]=useState(''),[duplicateUpnWarning,setDuplicateUpnWarning]=useState(false)
+ const [loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[focusMainCode,setFocusMainCode]=useState(false),[addressFocusRequest,setAddressFocusRequest]=useState(0),[upnWarning,setUpnWarning]=useState(false),[identityWarning,setIdentityWarning]=useState(''),[duplicateUpnWarning,setDuplicateUpnWarning]=useState(false),[addressImporting,setAddressImporting]=useState(false),[addressImportSummary,setAddressImportSummary]=useState('')
  const employeeType=moduleId==='permanent'?'permanent':moduleId==='contract'?'contract':moduleId==='daily'?'daily_wage':null
  const isMovement=Boolean(movementTypes[moduleId]),config=configs[moduleId]
  const isInfo=moduleId==='permanent-info'||moduleId==='contract-info'||moduleId==='qr'||moduleId==='contract-qr'||moduleId==='attachments'
@@ -244,6 +245,60 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
   setSaving(false)
  }
  
+ async function importArabicAddresses(file:File){
+  if(!supabase||moduleId!=='addresses')return;
+  setAddressImporting(true);setAddressImportSummary('');setError('');setMessage('');
+  try{
+   const workbook=XLSX.read(await file.arrayBuffer(),{type:'array'});
+   const sheetName=workbook.SheetNames[0];
+   if(!sheetName)throw new Error('فایلەکە هیچ پەڕەیەکی تێدا نییە.');
+   const matrix=XLSX.utils.sheet_to_json<any[]>(workbook.Sheets[sheetName],{header:1,defval:'',raw:false});
+   const norm=(v:any)=>String(v??'').trim().replace(/[\u064B-\u065F\u0670]/g,'').replace(/\s+/g,' ').toLocaleLowerCase();
+   const headerAliases={
+    language:['زمان','اللغة','language'],
+    code:['کۆدی ناونیشان','كۆدی ناونیشان','کۆد ناونیشان','كود العنوان','رمز العنوان','address code'],
+    title:['ناونیشانی فەرمانبەرێتی','ناونیشانی فەرمانبەر','عنوان الوظيفة','عنوان الوظيفية','address title']
+   };
+   let headerIndex=-1,columns:{language:number;code:number;title:number}|null=null;
+   for(let i=0;i<Math.min(matrix.length,20);i++){
+    const cells=(matrix[i]||[]).map(norm);
+    const find=(keys:string[])=>cells.findIndex((v:string)=>keys.some(k=>v===norm(k)));
+    const language=find(headerAliases.language),code=find(headerAliases.code),title=find(headerAliases.title);
+    if(language>=0&&code>=0&&title>=0){headerIndex=i;columns={language,code,title};break}
+   }
+   if(headerIndex<0||!columns)throw new Error('سەردێڕەکانی ستوونەکان نەدۆزرایەوە. پێویستە سێ ستوونی «زمان»، «کۆدی ناونیشان»، «ناونیشانی فەرمانبەرێتی» هەبن.');
+   const parsed:Row[]=[];
+   const byCode=new Map<string,string>();
+   let ignoredLanguage=0,emptyRows=0;
+   for(const row of matrix.slice(headerIndex+1)){
+    const language=String(row[columns.language]??'').trim();
+    const code=String(row[columns.code]??'').trim();
+    const title=String(row[columns.title]??'').trim();
+    if(!language&&!code&&!title){emptyRows++;continue}
+    if(!['عەرەبی','عربي','عربی','العربية','عربى','عربيّة'].includes(norm(language))){ignoredLanguage++;continue}
+    if(!code||!title)throw new Error('لە ڕیزی ناونیشانی عەرەبی، کۆدی ناونیشان یان ناونیشان بەتاڵە.');
+    const key=code.replace(/\s+/g,'');
+    const prior=byCode.get(key);
+    if(prior!==undefined){if(prior!==title)throw new Error('کۆدی ناونیشانی «'+code+'» لە فایلەکەدا بە دوو ناونیشانی جیاواز هاتووە. تکایە فایلەکە ڕاست بکەرەوە.');continue}
+    byCode.set(key,title);
+    parsed.push({language_code:'عەرەبی',address_code:code,address_title:title});
+   }
+   if(!parsed.length)throw new Error('هیچ ڕیزی ناونیشانی عەرەبیی دروست لە فایلەکەدا نەدۆزرایەوە.');
+   const existing=await supabase.from('employee_addresses').select('address_code,language_code');
+   if(existing.error)throw existing.error;
+   const existingCodes=new Set((existing.data||[]).filter((r:any)=>['عەرەبی','عربي','عربی','العربية'].includes(norm(r.language_code))).map((r:any)=>String(r.address_code??'').trim().replace(/\s+/g,'')));
+   const fresh=parsed.filter(r=>!existingCodes.has(String(r.address_code).replace(/\s+/g,'')));
+   const skipped=parsed.length-fresh.length;
+   if(fresh.length){
+    const inserted=await supabase.from('employee_addresses').insert(fresh);
+    if(inserted.error)throw inserted.error;
+   }
+   setAddressImportSummary('هاوردەکردن تەواو بوو. '+fresh.length+' ناونیشانی عەرەبی زیاد کرا؛ '+skipped+' کۆدی پێشتر هەبوو و دووبارە تۆمار نەکرا. '+ignoredLanguage+' ڕیزی زمانی تر پشتگوێ خرا.');
+   setMessage('زانیارییەکانی ناونیشانی عەرەبی بە سەرکەوتوویی هاوردە کران.');
+   await load();
+  }catch(err:any){setError(err?.message||'خوێندنەوە یان تۆمارکردنی فایلەکە سەرکەوتوو نەبوو.');}
+  finally{setAddressImporting(false);}
+ }
  async function remove(id:string){if(!supabase||!confirm('دڵنیایت لە سڕینەوەی ئەم تۆمارە؟'))return;let result:any;if(isIndependentInfo)result=await supabase.from(isPermanentInfo?'permanent_employee_information':'contract_employee_information').delete().eq('id',id);else if(employeeType==='permanent'||employeeType==='contract'){const target=rows.find(r=>r.id===id);if(!target||target.employment_type!==employeeType){setError('تۆماری فەرمانبەرەکە لەم بەشەدا نەدۆزرایەوە.');return}
    const [permanentFiles,contractFiles]=await Promise.all([
     supabase.from('employee_attachments').select('storage_path').eq('employee_id',id),
@@ -264,6 +319,7 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
  if(isIndependentInfo)return <section className="panel data-module" dir="rtl">
   <ModuleHeader title={title} onRefresh={load}/>
   <div className="module-toolbar"><div className="searchbox"><Search size={16}/><input value={toArabicDigits(search)} onChange={e=>setSearch(latinDigits(e.target.value))} placeholder="گەڕان بە کۆدی سەرەکی یان ناوی چواری"/></div><button className="primary compact" onClick={startNew}><Plus size={15}/> تۆماری نوێ</button></div>
+  {addressImportSummary&&moduleId==='addresses'&&<p className="success">{addressImportSummary}</p>}
   {error&&<p className="error">{error}</p>}{message&&<p className="success">{message}</p>}
   {duplicateUpnWarning&&<div className="milakat-warning-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="duplicate-upn-title"><div className="milakat-warning-card"><h3 id="duplicate-upn-title">سەرپەرشتیاری میلاكات</h3><p>ئاگاداربە! ئەم كۆدی UPNەی تۆمارت كردووە دووبارەیە و كۆدی UPNی فەرمانبەرێكی دیكەیە، تكایە بگەڕێرەوە بۆ خانەی كۆدی UPN و هەڵەكەت چارەسەر بكە.</p><button type="button" className="primary compact" onClick={()=>{setDuplicateUpnWarning(false);window.requestAnimationFrame(()=>{const input=document.getElementById(`${moduleId}-upn`) as HTMLInputElement|null;input?.focus();input?.select()})}}>باشە</button></div></div>}
   {identityWarning&&<div className="milakat-warning-backdrop" role="alertdialog" aria-modal="true"><div className="milakat-warning-card"><h3>سەرپەرشتیاری میلاكات</h3><p>{identityWarning==='national_card_no'?'ئاگاداربە! ژمارەی کارتی نیشتمانی دەبێت تەواو 12 ژمارە بێت.':'ئاگاداربە! ژمارەی خێزانی دەبێت تەواو 18 پیت و ژمارە بێت.'}</p><button type="button" className="primary compact" onClick={()=>{const key=identityWarning;setIdentityWarning('');window.setTimeout(()=>document.getElementById(`${moduleId}-${key}`)?.focus(),0)}}>باشە</button></div></div>}{upnWarning&&<div className="milakat-warning-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="upn-warning-title"><div className="milakat-warning-card"><h3 id="upn-warning-title">سەرپەرشتیاری میلاكات</h3><p>ئاگاداربە! ئەم خانەیە تایبەت كراوە بۆ (13 ) ژمارە و بەهیچ جۆرێك كەمتر یاخود بۆشایی نێوان ژمارەكان قبوڵ ناكات، تكایە بگەڕێرەوە بۆ خانەی UPN و هەڵەكەت چارەسەر بكە.</p><button type="button" className="primary compact" onClick={()=>{setUpnWarning(false);window.setTimeout(()=>document.getElementById(`${moduleId}-upn`)?.focus(),0)}}>باشە</button></div></div>}
@@ -345,7 +401,7 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
      <div className="salary-search-item"><label htmlFor="salary-search-amount">گەڕان بە بڕی مووچە</label><input id="salary-search-amount" inputMode="numeric" value={toArabicDigits(formatSalarySearchAmount(salaryAmountSearch))} onChange={e=>setSalaryAmountSearch(latinDigits(e.target.value).replace(/[^0-9]/g,''))} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('salary-search-submit')?.focus()}}}/></div>
     </div>
     <div className="salary-search-buttons"><button id="salary-search-submit" type="button" className="primary compact" onClick={()=>{setSalaryGradeFilter(salaryGradeSearch.trim());setSalaryStageFilter(salaryStageSearch.trim());setSalaryAmountFilter(salaryAmountSearch.trim());setSalarySearchSubmitted(true);setEmployeePage(0)}}><Search size={15}/> گەڕان</button><button type="button" className="secondary compact" onClick={()=>{const hasGrade=!!salaryGradeSearch.trim(),hasStage=!!salaryStageSearch.trim(),hasAmount=!!salaryAmountSearch.trim();let target='salary-search-grade';if(hasGrade&& !hasStage && !hasAmount){setSalaryGradeSearch('');setSalaryGradeFilter('');target='salary-search-grade'}else if(!hasGrade&&hasStage&&!hasAmount){setSalaryStageSearch('');setSalaryStageFilter('');target='salary-search-stage'}else if(!hasGrade&&!hasStage&&hasAmount){setSalaryAmountSearch('');setSalaryAmountFilter('');target='salary-search-amount'}else{setSalaryGradeSearch('');setSalaryStageSearch('');setSalaryAmountSearch('');setSalaryGradeFilter('');setSalaryStageFilter('');setSalaryAmountFilter('');setSalarySearchSubmitted(false);target='salary-search-grade'}setEmployeePage(0);window.requestAnimationFrame(()=>document.getElementById(target)?.focus())}}><Trash2 size={15}/> پاککردنەوە</button></div>
-   </> : moduleId==='addresses'?<div className="address-search-controls" dir="rtl"><div className="searchbox"><Search size={16}/><input ref={addressSearchInputRef} value={toArabicDigits(search)} onChange={e=>{setSearch(latinDigits(e.target.value));setAddressSearchSubmitted(false)}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();setAddressSearchSubmitted(Boolean(search.trim()));addressSearchInputRef.current?.focus()}}} placeholder="کۆدی ناونیشان بنووسە..."/></div><button type="button" className="primary compact" onClick={()=>{setAddressSearchSubmitted(Boolean(search.trim()));addressSearchInputRef.current?.focus()}}><Search size={15}/> گەڕان</button><button type="button" className="secondary compact" onClick={()=>{setSearch('');setAddressSearchSubmitted(false);addressSearchInputRef.current?.focus()}}>پاککردنەوە</button></div>:<><div className="searchbox"><Search size={16}/><input value={toArabicDigits(search)} onChange={e=>{setSearch(latinDigits(e.target.value));setEmployeePage(0)}} placeholder="گەڕان لە تۆمارەکان..."/></div><button className="primary compact" onClick={startNew}><Plus size={15}/> تۆماری نوێ</button></>}
+   </> : moduleId==='addresses'?<><div className="address-search-controls" dir="rtl"><div className="searchbox"><Search size={16}/><input ref={addressSearchInputRef} value={toArabicDigits(search)} onChange={e=>{setSearch(latinDigits(e.target.value));setAddressSearchSubmitted(false)}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();setAddressSearchSubmitted(Boolean(search.trim()));addressSearchInputRef.current?.focus()}}} placeholder="کۆدی ناونیشان بنووسە..."/></div><button type="button" className="primary compact" onClick={()=>{setAddressSearchSubmitted(Boolean(search.trim()));addressSearchInputRef.current?.focus()}}><Search size={15}/> گەڕان</button><button type="button" className="secondary compact" onClick={()=>{setSearch('');setAddressSearchSubmitted(false);addressSearchInputRef.current?.focus()}}>پاککردنەوە</button><label className="secondary compact" style={{display:'inline-flex',alignItems:'center',gap:6,cursor:addressImporting?'wait':'pointer',opacity:addressImporting?0.6:1}}><span>{addressImporting?'هاوردەکردن...':'هاوردەکردنی عەرەبی لە Excel'}</span><input type="file" accept=".xlsx,.xls,.csv" disabled={addressImporting} style={{display:'none'}} onChange={e=>{const file=e.target.files?.[0];if(file)void importArabicAddresses(file);e.currentTarget.value=''}}/></label></div></>:<><div className="searchbox"><Search size={16}/><input value={toArabicDigits(search)} onChange={e=>{setSearch(latinDigits(e.target.value));setEmployeePage(0)}} placeholder="گەڕان لە تۆمارەکان..."/></div><button className="primary compact" onClick={startNew}><Plus size={15}/> تۆماری نوێ</button></>}
   </div>
   {error&&<p className="error">{error}</p>}{message&&<p className="success">{message}</p>}
   {duplicateUpnWarning&&<div className="milakat-warning-backdrop" role="alertdialog" aria-modal="true" aria-labelledby="duplicate-upn-title"><div className="milakat-warning-card"><h3 id="duplicate-upn-title">سەرپەرشتیاری میلاكات</h3><p>ئاگاداربە! ئەم كۆدی UPNەی تۆمارت كردووە دووبارەیە و كۆدی UPNی فەرمانبەرێكی دیكەیە، تكایە بگەڕێرەوە بۆ خانەی كۆدی UPN و هەڵەكەت چارەسەر بكە.</p><button type="button" className="primary compact" onClick={()=>{setDuplicateUpnWarning(false);window.setTimeout(()=>{const input=document.getElementById(`${moduleId}-upn`) as HTMLInputElement|null;input?.focus();input?.select()},50)}}>باشە</button></div></div>}
