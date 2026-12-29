@@ -290,7 +290,7 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
   const qrSearchResults=rows.filter(r=>{
    if(r.employment_type!==(isContractQr?'contract':'permanent')||r.status==='inactive'||String(r.employee_no??'').startsWith('__archived__')||String(r.employee_no??'').startsWith('inactive-'))return false;
    if(!qrSearchValue)return false;
-   if(isContractQr)return /^\\d+$/.test(qrSearchValue)&&qrEmployeeNumber(r)===qrSearchValue.replace(/^0+(?=\\d)/,'');
+   if(isContractQr)return /^\d+$/.test(qrSearchValue)&&qrEmployeeNumber(r)===qrSearchValue.replace(/^0+(?=\d)/,'');
    return /^\d+$/.test(qrSearchValue)&&String(qrPermanentRanks.get(String(r.id))??'')===qrSearchValue.replace(/^0+(?=\d)/,'');
   });
   const qrDisplayedEmployeeNumber=(r:Row)=>isContractQr?qrEmployeeNumber(r):String(qrPermanentRanks.get(String(r.id))??'');
