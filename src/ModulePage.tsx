@@ -290,7 +290,7 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
   const qrSearchResults=rows.filter(r=>{
    if(r.employment_type!==(isContractQr?'contract':'permanent')||r.status==='inactive'||String(r.employee_no??'').startsWith('__archived__')||String(r.employee_no??'').startsWith('inactive-'))return false;
    if(!qrSearchValue)return false;
-   if(isContractQr)return normalizeDigitText(JSON.stringify({...r,...(r.form_data||{})}).toLocaleLowerCase()).includes(qrSearchValue);
+   if(isContractQr)return /^\\d+$/.test(qrSearchValue)&&qrEmployeeNumber(r)===qrSearchValue.replace(/^0+(?=\\d)/,'');
    return /^\d+$/.test(qrSearchValue)&&String(qrPermanentRanks.get(String(r.id))??'')===qrSearchValue.replace(/^0+(?=\d)/,'');
   });
   const qrDisplayedEmployeeNumber=(r:Row)=>isContractQr?qrEmployeeNumber(r):String(qrPermanentRanks.get(String(r.id))??'');
@@ -311,9 +311,9 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
   return <section className="panel data-module employee-qr-module" dir="rtl">
    <ModuleHeader title={qrSectionTitle} onRefresh={()=>{setSelectedQrEmployeeId('');setSearch('');void load()}}/>
    <div className="employee-qr-search">
-    <label htmlFor="employee-qr-search-input">{isContractQr?'گەڕان بە ژمارە یان ناوی فەرمانبەر':'گەڕان تەنها بە ژمارەی فەرمانبەر'}</label>
+    <label htmlFor="employee-qr-search-input">گەڕان تەنها بە ژمارەی فەرمانبەر</label>
     <div className="employee-qr-searchbar">
-     <div className="employee-qr-searchbox"><Search size={19}/><input ref={qrSearchInputRef} id="employee-qr-search-input" inputMode="numeric" value={toArabicDigits(search)} onChange={e=>{const value=latinDigits(e.target.value);setSearch(isContractQr?value:value.replace(/[^0-9]/g,''));setSelectedQrEmployeeId('')}} placeholder={isContractQr?'ژمارە یان ناوی فەرمانبەر بنووسە...':'ژمارەی فەرمانبەر بنووسە...'} autoComplete="off"/></div>
+     <div className="employee-qr-searchbox"><Search size={19}/><input ref={qrSearchInputRef} id="employee-qr-search-input" inputMode="numeric" value={toArabicDigits(search)} onChange={e=>{setSearch(latinDigits(e.target.value).replace(/[^0-9]/g,''));setSelectedQrEmployeeId('')}} placeholder="ژمارەی فەرمانبەر بنووسە..." autoComplete="off"/></div>
      <button type="button" className="employee-qr-clear-button" onClick={()=>{setSearch('');setSelectedQrEmployeeId('');qrSearchInputRef.current?.focus()}}>پاککردنەوە</button>
     </div>
     {search.trim()!==''&&!selectedQrEmployeeId&&<div className="employee-qr-results">{qrSearchResults.slice(0,80).map(r=><button type="button" key={r.id} onClick={()=>{setSelectedQrEmployeeId(r.id);setSearch('')}}>{toArabicDigits(qrDisplayedEmployeeNumber(r)||'—')} | {qrName(r)}</button>)}{qrSearchResults.length===0&&<p>هیچ {qrEmployeeLabel} بەو ژمارەیە نەدۆزرایەوە.</p>}</div>}
