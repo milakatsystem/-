@@ -283,9 +283,17 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
   const qrEmployeeLabel=isContractQr?'فەرمانبەرێکی گرێبەست':'فەرمانبەرێکی هەمیشەیی';
   const selectedQrEmployee=rows.find(r=>r.id===selectedQrEmployeeId)||null;
   const qrName=(r:Row)=>['first_name','second_name','third_name','fourth_name'].map(key=>r[key]||r.form_data?.[key]||'').filter(Boolean).join(' ')||r.full_name||r.form_data?.full_name||'';
-  const qrSearchValue=normalizeDigitText(latinDigits(search.trim()).toLocaleLowerCase());
-  const qrEmployeeNumber=(r:Row)=>{const value=String(r.employee_no||r.form_data?.employee_no||'').trim();return normalizeDigitText(latinDigits(value).replace(/\s+/g,''))};
-  const qrSearchResults=rows.filter(r=>r.employment_type===(isContractQr?'contract':'permanent')&&r.status!=='inactive'&&!String(r.employee_no??'').startsWith('__archived__')&&!String(r.employee_no??'').startsWith('inactive-')&&(!qrSearchValue||normalizeDigitText(JSON.stringify({...r,...(r.form_data||{})}).toLocaleLowerCase()).includes(qrSearchValue)));
+  const qrSearchValue=normalizeDigitText(latinDigits(search.trim()).replace(/\s+/g,''));
+  const qrEmployeeNumber=(r:Row)=>{const value=String(r.employee_no??r.form_data?.employee_no??'').trim();return normalizeDigitText(latinDigits(value).replace(/\s+/g,''))};
+  const qrDepartmentCode=(r:Row)=>departments.find(d=>String(d.id)===String(r.department_id??r.form_data?.department_id))?.main_code??r.form_data?.main_code??'';
+  const qrPermanentRanks=getPermanentEmployeeDisplayRanks(rows.filter(r=>r.employment_type==='permanent'&&r.status!=='inactive'),qrDepartmentCode,'permanent');
+  const qrSearchResults=rows.filter(r=>{
+   if(r.employment_type!==(isContractQr?'contract':'permanent')||r.status==='inactive'||String(r.employee_no??'').startsWith('__archived__')||String(r.employee_no??'').startsWith('inactive-'))return false;
+   if(!qrSearchValue)return false;
+   if(isContractQr)return normalizeDigitText(JSON.stringify({...r,...(r.form_data||{})}).toLocaleLowerCase()).includes(qrSearchValue);
+   return /^\d+$/.test(qrSearchValue)&&String(qrPermanentRanks.get(String(r.id))??'')===qrSearchValue.replace(/^0+(?=\d)/,'');
+  });
+  const qrDisplayedEmployeeNumber=(r:Row)=>isContractQr?qrEmployeeNumber(r):String(qrPermanentRanks.get(String(r.id))??'');
   const qrDepartment=(r:Row)=>r.department_name||departments.find(d=>d.id===r.department_id)?.department_name||r.form_data?.department_name||'';
   const qrDate=(v:any)=>v?dateToUi(String(v)):'';
   const qrValues=selectedQrEmployee?[
@@ -303,12 +311,12 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
   return <section className="panel data-module employee-qr-module" dir="rtl">
    <ModuleHeader title={qrSectionTitle} onRefresh={()=>{setSelectedQrEmployeeId('');setSearch('');void load()}}/>
    <div className="employee-qr-search">
-    <label htmlFor="employee-qr-search-input">گەڕان بە ژمارە یان ناوی چواری فەرمانبەر</label>
+    <label htmlFor="employee-qr-search-input">{isContractQr?'گەڕان بە ژمارە یان ناوی فەرمانبەر':'گەڕان تەنها بە ژمارەی فەرمانبەر'}</label>
     <div className="employee-qr-searchbar">
-     <div className="employee-qr-searchbox"><Search size={19}/><input ref={qrSearchInputRef} id="employee-qr-search-input" value={toArabicDigits(search)} onChange={e=>{setSearch(latinDigits(e.target.value));setSelectedQrEmployeeId('')}} placeholder="ژمارە یان ناوی چواری فەرمانبەر بنووسە..." autoComplete="off"/></div>
+     <div className="employee-qr-searchbox"><Search size={19}/><input ref={qrSearchInputRef} id="employee-qr-search-input" inputMode="numeric" value={toArabicDigits(search)} onChange={e=>{const value=latinDigits(e.target.value);setSearch(isContractQr?value:value.replace(/[^0-9]/g,''));setSelectedQrEmployeeId('')}} placeholder={isContractQr?'ژمارە یان ناوی فەرمانبەر بنووسە...':'ژمارەی فەرمانبەر بنووسە...'} autoComplete="off"/></div>
      <button type="button" className="employee-qr-clear-button" onClick={()=>{setSearch('');setSelectedQrEmployeeId('');qrSearchInputRef.current?.focus()}}>پاککردنەوە</button>
     </div>
-    {search.trim()!==''&&!selectedQrEmployeeId&&<div className="employee-qr-results">{qrSearchResults.slice(0,80).map(r=><button type="button" key={r.id} onClick={()=>{setSelectedQrEmployeeId(r.id);setSearch('')}}>{qrEmployeeNumber(r)||'—'} | {qrName(r)}</button>)}{qrSearchResults.length===0&&<p>هیچ {qrEmployeeLabel} بەو ناو یان ژمارەیە نەدۆزرایەوە.</p>}</div>}
+    {search.trim()!==''&&!selectedQrEmployeeId&&<div className="employee-qr-results">{qrSearchResults.slice(0,80).map(r=><button type="button" key={r.id} onClick={()=>{setSelectedQrEmployeeId(r.id);setSearch('')}}>{toArabicDigits(qrDisplayedEmployeeNumber(r)||'—')} | {qrName(r)}</button>)}{qrSearchResults.length===0&&<p>هیچ {qrEmployeeLabel} بەو ژمارەیە نەدۆزرایەوە.</p>}</div>}
    </div>
    {loading?<p className="muted">چاوەڕێ بکە...</p>:selectedQrEmployee?<div className="employee-qr-content">
     <div className="employee-qr-fields" onCopy={preventCopy} onCut={preventCopy} onPaste={preventCopy} onContextMenu={preventCopy} onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&['a','c','x'].includes(e.key.toLowerCase()))e.preventDefault()}}>
