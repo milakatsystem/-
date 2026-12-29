@@ -272,7 +272,9 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
    let ignoredLanguage=0,emptyRows=0;
    for(const row of matrix.slice(headerIndex+1)){
     const language=String(row[columns.language]??'').trim();
-    const code=String(row[columns.code]??'').trim();
+    const rawCode=String(row[columns.code]??'').trim();
+    // Excel currency formatting can expose an address code as "$1"; normalize only that exact numeric pattern.
+    const code=rawCode.replace(/^\$\s*(\d+)(?:\.0+)?$/,'$1');
     const title=String(row[columns.title]??'').trim();
     if(!language&&!code&&!title){emptyRows++;continue}
     if(!['عەرەبی','عربي','عربی','العربية','عربى','عربيّة'].includes(norm(language))){ignoredLanguage++;continue}
