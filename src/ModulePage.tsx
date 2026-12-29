@@ -287,13 +287,16 @@ function ModulePageInstance({moduleId}:{moduleId:string}){
   const qrEmployeeNumber=(r:Row)=>{const value=String(r.employee_no??r.form_data?.employee_no??'').trim();return normalizeDigitText(latinDigits(value).replace(/\s+/g,''))};
   const qrDepartmentCode=(r:Row)=>departments.find(d=>String(d.id)===String(r.department_id??r.form_data?.department_id))?.main_code??r.form_data?.main_code??'';
   const qrPermanentRanks=getPermanentEmployeeDisplayRanks(rows.filter(r=>r.employment_type==='permanent'&&r.status!=='inactive'),qrDepartmentCode,'permanent');
+  const qrContractCertificateRank=(value:any)=>{const c=String(value??'').normalize('NFKC').replace(/[\u064B-\u065F\u0670]/g,'').replace(/\s+/g,'').replace(/ي/g,'ی').replace(/ى/g,'ی').replace(/ك/g,'ک');const has=(...terms:string[])=>terms.some(term=>c.includes(term));if(has('دکتۆرا','دکتۆرای','دکتورا','دكتوراه','phd','ph.d'))return 0;if(has('ماستەر','ماجستیر','ماجستير','master'))return 1;if(has('بەکالۆریۆس','باکالۆریۆس','بكالوریوس','بكالوريوس','لیسانس','ليسانس','bachelor'))return 2;if(has('دبلۆم','دیپلۆم','دبلوم','diploma'))return 3;if(has('ئامادەیی','اعدادی','إعدادية','ثانوی','ثانوية','secondary'))return 4;if(has('سەرەتایی','ابتدائی','ابتدائية','primary'))return 5;return 6};
+  const qrContractRows=rows.filter(r=>r.employment_type==='contract'&&r.status!=='inactive'&&!String(r.employee_no??'').startsWith('__archived__')&&!String(r.employee_no??'').startsWith('inactive-')).sort((a,b)=>{const rank=qrContractCertificateRank(a.certificate||a.form_data?.certificate||a.education_level||a.qualification)-qrContractCertificateRank(b.certificate||b.form_data?.certificate||b.education_level||b.qualification);if(rank)return rank;return String(a.employee_no??'').localeCompare(String(b.employee_no??''),'en',{numeric:true})});
+  const qrContractRanks=new Map(qrContractRows.map((r,i)=>[String(r.id),String(i+1)]));
   const qrSearchResults=rows.filter(r=>{
    if(r.employment_type!==(isContractQr?'contract':'permanent')||r.status==='inactive'||String(r.employee_no??'').startsWith('__archived__')||String(r.employee_no??'').startsWith('inactive-'))return false;
    if(!qrSearchValue)return false;
-   if(isContractQr)return /^\d+$/.test(qrSearchValue)&&qrEmployeeNumber(r)===qrSearchValue.replace(/^0+(?=\d)/,'');
-   return /^\d+$/.test(qrSearchValue)&&String(qrPermanentRanks.get(String(r.id))??'')===qrSearchValue.replace(/^0+(?=\d)/,'');
+   const number=isContractQr?qrContractRanks.get(String(r.id)):String(qrPermanentRanks.get(String(r.id))??'');
+   return /^\d+$/.test(qrSearchValue)&&number===qrSearchValue.replace(/^0+(?=\d)/,'');
   });
-  const qrDisplayedEmployeeNumber=(r:Row)=>isContractQr?qrEmployeeNumber(r):String(qrPermanentRanks.get(String(r.id))??'');
+  const qrDisplayedEmployeeNumber=(r:Row)=>isContractQr?String(qrContractRanks.get(String(r.id))??''):String(qrPermanentRanks.get(String(r.id))??'');
   const qrDepartment=(r:Row)=>r.department_name||departments.find(d=>d.id===r.department_id)?.department_name||r.form_data?.department_name||'';
   const qrDate=(v:any)=>v?dateToUi(String(v)):'';
   const qrValues=selectedQrEmployee?[
