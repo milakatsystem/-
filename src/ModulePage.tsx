@@ -57,10 +57,10 @@ const dailyFields:Field[]=[
  f('main_code','کۆدی سەرەکی','text',true),f('full_name','ناوی چواری','text',true),f('mother_three_name','ناوی سیانی دایک'),
  f('gender','ڕەگەز'),f('date_of_birth','بەرواری لەدایکبوون','date'),
  f('job_address','ناونیشانی کار'),f('family_status','باری خێزانی'),f('certificate','بڕوانامە'),
- f('residence_address','ناونیشانی نیشتەجێبوون'),f('driver_license_type','جۆری مۆڵەتی شۆفێری'),f('driver_license_number','ژمارەی مۆڵەتی شۆفێری'),
+ f('residence_address','ناونیشانی نیشتەجێبوون'),f('driver_license_type','جۆری مۆڵەتی شۆفێری'),f('driver_license_number','ژمارەی مۆڵەتی شۆفێری','text'),
  f('appointment_order_no','ژمارەی فەرمانی دامەزراندن'),f('appointment_order_date','بەرواری فەرمانی دامەزراندن','date'),
  f('department_name','ناوی فەرمانگە'),f('national_card_no','ژمارەی کارتی نیشتمانی'),f('family_card_no','ژمارەی خێزانی'),
- f('upn','کۆدی UPN'),f('first_start_date','ڕێکەوتی یەکەم دەستبەکاربوون','date'),f('annual_start_date','دەستبەکاربوونی ساڵانە','date'),f('notes','تێبینی','textarea')
+ f('upn','کۆدی UPN'),f('first_start_date','ڕێکەوتی یەکەم دەستبەکاربوون','date'),f('annual_start_date','دەستبەکاربوونی ساڵانە','date'),{...f('notes','تێبینی','textarea'),wide:true}
 ]
 const movementFields:Record<string,Field[]>={
  'add-permanent':[...common,...grade,...names,...identity,f('milak_change','گۆڕانکاری میلاكات'),f('institution_name','ناوی دامەزراوە'),f('effective_date','بەرواری دەستبەکاربوون','date'),f('related_party','لایەنی پەیوەندیدار'),note],
